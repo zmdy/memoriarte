@@ -61,6 +61,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const sizeClasses = ['polaroid-normal', 'polaroid-instax', 'polaroid-instax-square', 'polaroid-horizontal', 'polaroid-mini'];
     const frameClasses = ['frame-classic', 'frame-vintage', 'frame-pink', 'frame-dark', 'frame-floral'];
 
+    // Efeito elegante de escrita à mão na legenda
+    function typeCaption(card, text) {
+        const captionElement = card.querySelector('.caption');
+        if (!captionElement) return;
+        
+        captionElement.textContent = '';
+        let charIndex = 0;
+        
+        function typeChar() {
+            if (!card.parentNode) return; // Se o card foi removido
+            if (charIndex < text.length) {
+                captionElement.textContent += text.charAt(charIndex);
+                charIndex++;
+                setTimeout(typeChar, 80 + Math.random() * 50); // Velocidade humana variável
+            }
+        }
+        
+        typeChar();
+    }
+
     function createHeroPolaroid(photoData, index, total) {
         const card = document.createElement('div');
         
@@ -70,12 +90,12 @@ document.addEventListener('DOMContentLoaded', () => {
         
         card.className = `polaroid-card ${sizeClass} ${frameClass}`;
         
-        // Estrutura HTML da Polaroid gerada
+        // Estrutura HTML da Polaroid gerada (legenda começa vazia para animar)
         card.innerHTML = `
             <div class="photo-container">
                 <img src="${photoData.src}" alt="${photoData.caption}">
             </div>
-            <div class="caption">${photoData.caption}</div>
+            <div class="caption"></div>
         `;
         
         // Posicionar a polaroid em quadrantes para evitar sobreposição excessiva na Hero
@@ -180,6 +200,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     duration: 1.2,
                     delay: idx * 0.15,
                     ease: "back.out(1.5)",
+                    onStart: () => {
+                        // Iniciar efeito de escrita com um pequeno atraso após o card começar a surgir
+                        setTimeout(() => {
+                            typeCaption(card, photoData.caption);
+                        }, 400);
+                    },
                     onComplete: () => {
                         // Iniciar flutuação sutil contínua
                         startFloatingAnimation(card);
@@ -212,54 +238,6 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(cycleHeroPolaroids, 9000);
 
     // ==========================================================================
-    // HERO - ÍMÃS ARRASTÁVEIS NA GELADEIRA VIRTUAL
-    // ==========================================================================
-    const fridgeContainer = document.getElementById('fridge-magnets-container');
-    const magnetPhotos = ['assets/sunset.jpg', 'assets/pet.jpg', 'assets/friends.jpg'];
-    const magnetPositions = [
-        { left: 30, top: 40, rotation: -5, shape: 'square' },
-        { left: 160, top: 80, rotation: 8, shape: 'round' },
-        { left: 60, top: 260, rotation: -12, shape: 'square' }
-    ];
-
-    magnetPositions.forEach((pos, idx) => {
-        const mag = document.createElement('div');
-        const shapeClass = pos.shape === 'round' ? 'magnet-round' : 'magnet-square';
-        mag.className = `magnet-card ${shapeClass}`;
-        mag.style.position = 'absolute';
-        mag.style.left = `${pos.left}px`;
-        mag.style.top = `${pos.top}px`;
-        mag.style.width = '90px';
-        mag.style.height = '90px';
-        mag.style.zIndex = '3';
-        
-        mag.innerHTML = `<img src="${magnetPhotos[idx]}" alt="Imã" style="width:100%; height:100%; object-fit:cover;">`;
-        
-        fridgeContainer.appendChild(mag);
-
-        gsap.set(mag, { rotation: pos.rotation });
-
-        // Habilitar arrasto na geladeira
-        Draggable.create(mag, {
-            type: "x,y",
-            edgeResistance: 0.85,
-            bounds: document.getElementById('hero-fridge'),
-            onClick: function() {
-                gsap.set(mag, { zIndex: ++maxZIndex });
-            },
-            onDragStart: function() {
-                gsap.set(mag, { zIndex: ++maxZIndex });
-                // Efeito sonoro / físico rápido de descolar
-                gsap.to(mag, { scale: 1.08, shadow: "0 15px 25px rgba(0,0,0,0.3)", duration: 0.15 });
-            },
-            onDragEnd: function() {
-                // Som de fixação sutil / snap físico
-                gsap.to(mag, { scale: 1, shadow: "0 8px 15px rgba(0,0,0,0.15)", duration: 0.15 });
-            }
-        });
-    });
-
-    // ==========================================================================
     // INTERAÇÕES GERAIS DE NAVEGAÇÃO E ANIMAÇÃO ENTRADA (GSAP)
     // ==========================================================================
     
@@ -279,7 +257,6 @@ document.addEventListener('DOMContentLoaded', () => {
     gsap.from("#hero-paragraph", { opacity: 0, y: 20, duration: 0.8, delay: 0.6 });
     gsap.from(".hero-btns", { opacity: 0, y: 20, duration: 0.8, delay: 0.8 });
     gsap.from(".hero-highlights", { opacity: 0, y: 20, duration: 0.8, delay: 1 });
-    gsap.from(".fridge-door-simulator", { opacity: 0, scale: 0.9, duration: 1.2, delay: 0.8, ease: "power3.out" });
 
     // ScrollTrigger para outras seções
     gsap.from(".how-step", {
@@ -304,18 +281,6 @@ document.addEventListener('DOMContentLoaded', () => {
         stagger: 0.2,
         duration: 0.8,
         ease: "power2.out"
-    });
-
-    // Parallax simples na geladeira
-    gsap.to(".fridge-door-simulator", {
-        scrollTrigger: {
-            trigger: ".hero",
-            start: "top top",
-            end: "bottom top",
-            scrub: true
-        },
-        y: 60,
-        ease: "none"
     });
 
     // ==========================================================================
@@ -732,7 +697,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
     }
-    setupCopyCoupon('btn-copy-coupon-hero', state.couponCode);
     setupCopyCoupon('btn-copy-coupon-footer', state.couponCode);
 
     // Finalizar compra (simulação completa)

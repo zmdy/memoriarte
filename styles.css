@@ -2,7 +2,7 @@
    FOTOAFETO - ESTILOS GERAIS & DESIGN SYSTEM
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap');
 
 :root {
     /* Color Palette */
@@ -356,16 +356,17 @@ nav ul li:hover .dropdown-menu {
 }
 
 .polaroid-card .caption {
-    font-family: 'Outfit', sans-serif;
-    font-weight: 500;
-    color: #333;
+    font-family: 'Caveat', cursive;
+    font-weight: 700;
+    color: #2d3436;
     text-align: center;
-    margin-top: 10px;
-    font-size: 13px;
+    margin-top: 6px;
+    font-size: 20px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    min-height: 18px;
+    min-height: 28px;
+    letter-spacing: 0.5px;
 }
 
 /* Custom border frames */
