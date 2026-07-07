@@ -427,11 +427,10 @@ nav ul li:hover .dropdown-menu {
 
 .hero-title {
     font-size: 50px;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-main);
     line-height: 1.15;
     margin-bottom: 24px;
-    font-family: var(--font-heading);
 }
 
 .hero-desc {
@@ -559,7 +558,6 @@ nav ul li:hover .dropdown-menu {
 
 .how-header h2 {
     font-size: 34px;
-    font-family: var(--font-heading);
 }
 
 .how-nav {
@@ -654,7 +652,6 @@ nav ul li:hover .dropdown-menu {
 
 .section-title {
     font-size: 32px;
-    font-family: var(--font-heading);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -697,7 +694,6 @@ nav ul li:hover .dropdown-menu {
 
 .product-info h3 {
     font-size: 30px;
-    font-family: var(--font-heading);
     margin-bottom: 12px;
 }
 
@@ -830,7 +826,6 @@ nav ul li:hover .dropdown-menu {
     font-size: 36px;
     line-height: 1.2;
     margin-bottom: 16px;
-    font-family: var(--font-heading);
 }
 
 .inspiration-desc {
@@ -876,7 +871,6 @@ nav ul li:hover .dropdown-menu {
 }
 
 .ins-label {
-    font-family: var(--font-heading);
     font-size: 18px;
     color: var(--text-main);
     text-align: center;
@@ -919,7 +913,6 @@ nav ul li:hover .dropdown-menu {
 
 .badge-item h3 {
     font-size: 24px;
-    font-family: var(--font-heading);
     color: var(--text-main);
     margin-bottom: 4px;
 }
@@ -1023,7 +1016,6 @@ nav ul li:hover .dropdown-menu {
 
 .promo-text h2 {
     font-size: 22px;
-    font-family: var(--font-heading);
     margin-bottom: 4px;
 }
 
@@ -1225,7 +1217,6 @@ footer {
 
 .cart-header h3 {
     font-size: 20px;
-    font-family: var(--font-heading);
 }
 
 .close-cart-btn {
@@ -1483,7 +1474,6 @@ footer {
 
 .customizer-controls h3 {
     font-size: 24px;
-    font-family: var(--font-heading);
 }
 
 .control-group {
