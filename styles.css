@@ -54,9 +54,9 @@ body {
 }
 
 h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-heading);
-    font-weight: 600;
-    line-height: 1.15;
+    font-family: var(--font-body); /* Default to clean Sans-Serif */
+    font-weight: 700;
+    line-height: 1.2;
     color: var(--text-main);
 }
 
@@ -105,7 +105,11 @@ img {
     padding: 0 24px;
 }
 
+.serif-italic,
 .accent-text {
+    font-family: var(--font-heading); /* Serif font for elegant highlights */
+    font-style: italic;
+    font-weight: 500;
     color: var(--accent-caramel);
 }
 
