@@ -7,6 +7,128 @@ document.addEventListener('DOMContentLoaded', () => {
     gsap.registerPlugin(ScrollTrigger, Draggable);
 
     // ==========================================================================
+    // 🌟 ANIMAÇÃO DE PARTICULAS (Efeito Golden/Beige Dust Premium na Hero)
+    // ==========================================================================
+    const heroVisual = document.getElementById('hero-interactive-stage');
+    const heroSection = document.querySelector('.hero');
+    
+    function initParticles() {
+        if (!heroSection || !heroVisual) return;
+        
+        // Criar dois conjuntos de partículas: um geral e um focado na coluna das polaroids
+        createParticlesInContainer(heroSection, 15, false); // Fundo geral
+        createParticlesInContainer(heroVisual, 12, true);   // Focado no deck
+    }
+
+    function createParticlesInContainer(container, count, isRightSide) {
+        for (let i = 0; i < count; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            
+            const size = Math.random() * 8 + 4; // 4px a 12px
+            const opacity = Math.random() * 0.35 + 0.1;
+            const blur = Math.random() * 2 + 1;
+            
+            const colors = [
+                'rgba(166, 122, 100, ', // Caramelo
+                'rgba(224, 216, 207, ', // Bege/Creme
+                'rgba(212, 175, 55, '   // Dourado suave
+            ];
+            const colorPrefix = colors[Math.floor(Math.random() * colors.length)];
+            
+            gsap.set(particle, {
+                width: size,
+                height: size,
+                opacity: opacity,
+                filter: `blur(${blur}px)`,
+                backgroundColor: colorPrefix + opacity + ')',
+                left: isRightSide ? (Math.random() * 80 + 10) + '%' : (Math.random() * 100) + '%',
+                top: (Math.random() * 100) + '%',
+                scale: Math.random() * 0.5 + 0.5
+            });
+            
+            container.appendChild(particle);
+            animateParticle(particle);
+        }
+    }
+
+    function animateParticle(p) {
+        const duration = Math.random() * 12 + 10; // De 10 a 22 segundos
+        const driftX = (Math.random() * 60) - 30;
+        const driftY = -(Math.random() * 180 + 120);
+        
+        gsap.to(p, {
+            y: driftY,
+            x: `+=${driftX}`,
+            opacity: 0,
+            scale: Math.random() * 0.4 + 0.1,
+            duration: duration,
+            ease: "sine.inOut",
+            onComplete: () => {
+                // Reiniciar e recomeçar
+                gsap.set(p, {
+                    y: 0,
+                    x: 0,
+                    left: Math.random() * 100 + '%',
+                    top: Math.random() * 30 + 70 + '%',
+                    opacity: Math.random() * 0.35 + 0.1
+                });
+                animateParticle(p);
+            }
+        });
+    }
+    
+    initParticles();
+
+    // ==========================================================================
+    // ✍️ DIVISOR DE TEXTO PARA ANIMAÇÃO DE LETRAS (Anime.js)
+    // ==========================================================================
+    function splitTextNodes(element) {
+        if (!element) return;
+        
+        const childNodes = Array.from(element.childNodes);
+        childNodes.forEach(node => {
+            if (node.nodeType === Node.TEXT_NODE) {
+                const text = node.textContent;
+                const fragment = document.createDocumentFragment();
+                
+                for (let i = 0; i < text.length; i++) {
+                    const char = text[i];
+                    if (char.trim() === '') {
+                        fragment.appendChild(document.createTextNode(char));
+                    } else {
+                        const span = document.createElement('span');
+                        span.className = 'letter';
+                        span.textContent = char;
+                        fragment.appendChild(span);
+                    }
+                }
+                
+                node.parentNode.replaceChild(fragment, node);
+            } else if (node.nodeType === Node.ELEMENT_NODE && node.tagName !== 'BR') {
+                splitTextNodes(node);
+            }
+        });
+    }
+
+    // Executar revelação tipográfica na Hero
+    const heroHeading = document.getElementById('hero-heading');
+    if (heroHeading) {
+        splitTextNodes(heroHeading);
+        
+        anime({
+            targets: '#hero-heading .letter',
+            opacity: [0, 1],
+            translateY: [35, 0],
+            rotateX: [-45, 0],
+            filter: ['blur(12px)', 'blur(0px)'],
+            delay: anime.stagger(20, {start: 350}),
+            duration: 1100,
+            easing: 'easeOutExpo'
+        });
+    }
+
+    // ==========================================================================
     // ESTADO GLOBAL DA APLICAÇÃO (CARRINHO E DADOS DE PRODUTOS)
     // ==========================================================================
     const state = {
@@ -251,36 +373,42 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Animação de entrada dos blocos (FadeInUp)
-    gsap.from("#hero-badge", { opacity: 0, y: -20, duration: 0.8, delay: 0.2 });
-    gsap.from("#hero-heading", { opacity: 0, y: 30, duration: 1, delay: 0.4 });
-    gsap.from("#hero-paragraph", { opacity: 0, y: 20, duration: 0.8, delay: 0.6 });
-    gsap.from(".hero-btns", { opacity: 0, y: 20, duration: 0.8, delay: 0.8 });
-    gsap.from(".hero-highlights", { opacity: 0, y: 20, duration: 0.8, delay: 1 });
+    // Animação de entrada dos blocos secundários da Hero (Blur-in + Fade-in)
+    gsap.from("#hero-badge", { opacity: 0, filter: "blur(8px)", y: -15, duration: 0.8, delay: 0.2 });
+    gsap.from("#hero-paragraph", { opacity: 0, filter: "blur(8px)", y: 15, duration: 0.8, delay: 0.7 });
+    gsap.from(".hero-btns", { opacity: 0, filter: "blur(8px)", y: 15, duration: 0.8, delay: 0.9 });
+    gsap.from(".hero-highlights", { opacity: 0, filter: "blur(8px)", y: 15, duration: 0.8, delay: 1.1 });
+    gsap.from("#hero-photo-deck", { opacity: 0, filter: "blur(12px)", scale: 0.95, duration: 1.5, delay: 0.5, ease: "power3.out" });
 
-    // ScrollTrigger para outras seções
-    gsap.from(".how-step", {
-        scrollTrigger: {
-            trigger: ".how-it-works",
-            start: "top 80%"
-        },
-        opacity: 0,
-        y: 40,
-        stagger: 0.2,
-        duration: 0.8,
-        ease: "power2.out"
-    });
-
-    gsap.from(".product-card", {
-        scrollTrigger: {
-            trigger: ".products-section",
-            start: "top 80%"
-        },
-        opacity: 0,
-        y: 40,
-        stagger: 0.2,
-        duration: 0.8,
-        ease: "power2.out"
+    // 🌪️ EFEITO BLUR-IN + FADE-IN PROGRAMÁTICO PARA TODAS AS CAMADAS DO SITE
+    const revealTargets = [
+        '.how-header h2',
+        '.how-step',
+        '.section-header',
+        '.product-card',
+        '.inspiration-info',
+        '.ins-card',
+        '.badges-bar',
+        '.testimonial-card',
+        '.promo-card',
+        'footer .footer-grid > *'
+    ];
+    
+    revealTargets.forEach(selector => {
+        gsap.utils.toArray(selector).forEach(el => {
+            gsap.from(el, {
+                scrollTrigger: {
+                    trigger: el,
+                    start: "top 88%",
+                    toggleActions: "play none none none"
+                },
+                opacity: 0,
+                filter: "blur(15px)",
+                y: 35,
+                duration: 1.2,
+                ease: "power2.out"
+            });
+        });
     });
 
     // ==========================================================================

@@ -1738,3 +1738,26 @@ footer {
         border-top: 1px solid var(--border-color);
     }
 }
+
+/* ==========================================================================
+   PARTICLES & ANIMATION HELPER CLASSES
+   ========================================================================== */
+.particle {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(166, 122, 100, 0.22);
+    pointer-events: none;
+    will-change: transform, opacity;
+    z-index: 1;
+}
+
+.letter {
+    display: inline-block;
+    transform-origin: bottom center;
+    white-space: pre;
+}
+
+.word {
+    display: inline-block;
+    white-space: nowrap;
+}
