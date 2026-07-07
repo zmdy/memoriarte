@@ -88,6 +88,74 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================================================
+    // 🎨 GERADOR DE ELEMENTOS DE SHAPE ALEATÓRIOS (assets/shapes_png/)
+    // ==========================================================================
+    const shapesContainer = document.getElementById('hero-shapes-container');
+    
+    function initBackgroundShapes() {
+        if (!shapesContainer) return;
+        
+        const shapeCount = 6;
+        const totalAvailableShapes = 38;
+        
+        for (let i = 0; i < shapeCount; i++) {
+            const randomNum = Math.floor(Math.random() * totalAvailableShapes) + 1;
+            const numStr = randomNum < 10 ? `0${randomNum}` : `${randomNum}`;
+            const shapeImgSrc = `assets/shapes_png/Abstract modern trendy shapes set png-${numStr}.png`;
+            
+            const img = document.createElement('img');
+            img.src = shapeImgSrc;
+            img.className = 'bg-shape';
+            img.alt = `Shape Decorativo ${numStr}`;
+            
+            const size = Math.random() * 120 + 80;
+            const left = Math.random() * 85 + 5;
+            const top = Math.random() * 80 + 10;
+            const rotation = Math.random() * 360;
+            const scale = Math.random() * 0.4 + 0.8;
+            
+            gsap.set(img, {
+                width: size,
+                height: size,
+                left: `${left}%`,
+                top: `${top}%`,
+                rotation: rotation,
+                scale: scale,
+                xPercent: -50,
+                yPercent: -50
+            });
+            
+            shapesContainer.appendChild(img);
+            animateBackgroundShape(img);
+        }
+    }
+    
+    function animateBackgroundShape(img) {
+        const floatDuration = Math.random() * 15 + 15;
+        const rotationDuration = Math.random() * 40 + 40;
+        const moveX = (Math.random() * 40) - 20;
+        const moveY = (Math.random() * 40) - 20;
+        
+        gsap.to(img, {
+            rotation: "+=360",
+            duration: rotationDuration,
+            ease: "none",
+            repeat: -1
+        });
+        
+        gsap.to(img, {
+            x: `+=${moveX}`,
+            y: `+=${moveY}`,
+            duration: floatDuration,
+            ease: "sine.inOut",
+            yoyo: true,
+            repeat: -1
+        });
+    }
+    
+    initBackgroundShapes();
+
+    // ==========================================================================
     // ✍️ DIVISOR DE TEXTO PARA ANIMAÇÃO DE LETRAS (Anime.js)
     // ==========================================================================
     function splitTextNodes(element) {
