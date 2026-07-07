@@ -108,7 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
             img.className = 'bg-shape';
             img.alt = `Shape Decorativo ${numStr}`;
             
-            const size = Math.random() * 120 + 80;
+            const size = Math.random() * 50 + 40;
             const left = Math.random() * 85 + 5;
             const top = Math.random() * 80 + 10;
             const rotation = Math.random() * 360;
