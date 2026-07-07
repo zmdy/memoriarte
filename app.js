@@ -92,41 +92,72 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================================================
     const shapesContainer = document.getElementById('hero-shapes-container');
     
-    function initBackgroundShapes() {
+    function cycleBackgroundShapes() {
         if (!shapesContainer) return;
         
-        const shapeCount = 6;
-        const totalAvailableShapes = 38;
+        const oldShapes = Array.from(shapesContainer.querySelectorAll('.bg-shape'));
         
-        for (let i = 0; i < shapeCount; i++) {
-            const randomNum = Math.floor(Math.random() * totalAvailableShapes) + 1;
-            const numStr = randomNum < 10 ? `0${randomNum}` : `${randomNum}`;
-            const shapeImgSrc = `assets/shapes_png/Abstract modern trendy shapes set png-${numStr}.png`;
-            
-            const img = document.createElement('img');
-            img.src = shapeImgSrc;
-            img.className = 'bg-shape';
-            img.alt = `Shape Decorativo ${numStr}`;
-            
-            const size = Math.random() * 50 + 40;
-            const left = Math.random() * 85 + 5;
-            const top = Math.random() * 80 + 10;
-            const rotation = Math.random() * 360;
-            const scale = Math.random() * 0.4 + 0.8;
-            
-            gsap.set(img, {
-                width: size,
-                height: size,
-                left: `${left}%`,
-                top: `${top}%`,
-                rotation: rotation,
-                scale: scale,
-                xPercent: -50,
-                yPercent: -50
+        if (oldShapes.length > 0) {
+            // Animar saída das formas antigas
+            gsap.to(oldShapes, {
+                opacity: 0,
+                scale: 0.4,
+                duration: 1.0,
+                stagger: 0.05,
+                ease: "power2.inOut",
+                onComplete: () => {
+                    oldShapes.forEach(s => s.remove());
+                    renderNewShapes();
+                }
             });
+        } else {
+            renderNewShapes();
+        }
+        
+        function renderNewShapes() {
+            const shapeCount = 5 + Math.floor(Math.random() * 2);
+            const totalAvailableShapes = 38;
             
-            shapesContainer.appendChild(img);
-            animateBackgroundShape(img);
+            for (let i = 0; i < shapeCount; i++) {
+                const randomNum = Math.floor(Math.random() * totalAvailableShapes) + 1;
+                const numStr = randomNum < 10 ? `0${randomNum}` : `${randomNum}`;
+                const shapeImgSrc = `assets/shapes_png/Abstract modern trendy shapes set png-${numStr}.png`;
+                
+                const img = document.createElement('img');
+                img.src = shapeImgSrc;
+                img.className = 'bg-shape';
+                img.alt = `Shape Decorativo ${numStr}`;
+                
+                const size = Math.random() * 50 + 40;
+                const left = Math.random() * 85 + 5;
+                const top = Math.random() * 80 + 10;
+                const rotation = Math.random() * 360;
+                const finalScale = Math.random() * 0.4 + 0.8;
+                
+                gsap.set(img, {
+                    width: size,
+                    height: size,
+                    left: `${left}%`,
+                    top: `${top}%`,
+                    rotation: rotation,
+                    scale: 0.3,
+                    opacity: 0,
+                    xPercent: -50,
+                    yPercent: -50
+                });
+                
+                shapesContainer.appendChild(img);
+                
+                gsap.to(img, {
+                    opacity: 0.12,
+                    scale: finalScale,
+                    duration: 1.2,
+                    ease: "power2.out",
+                    delay: i * 0.08
+                });
+                
+                animateBackgroundShape(img);
+            }
         }
     }
     
@@ -153,7 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     
-    initBackgroundShapes();
+    cycleBackgroundShapes();
 
     // ==========================================================================
     // ✍️ DIVISOR DE TEXTO PARA ANIMAÇÃO DE LETRAS (Anime.js)
@@ -345,6 +376,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Iniciar ou trocar rodada de fotos flutuantes
     function cycleHeroPolaroids() {
         const count = 4 + Math.floor(Math.random() * 2); // Mostra 4 ou 5 fotos
+        
+        // Trocar os shapes de fundo em sincronia com as polaroids
+        cycleBackgroundShapes();
         
         // Animação de saída das fotos atuais
         if (currentHeroCards.length > 0) {
