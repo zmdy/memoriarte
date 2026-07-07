@@ -380,42 +380,109 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Animação de entrada dos blocos secundários da Hero (Blur-in + Fade-in)
-    gsap.from("#hero-badge", { opacity: 0, filter: "blur(8px)", y: -15, duration: 0.8, delay: 0.2 });
-    gsap.from("#hero-paragraph", { opacity: 0, filter: "blur(8px)", y: 15, duration: 0.8, delay: 0.7 });
-    gsap.from(".hero-btns", { opacity: 0, filter: "blur(8px)", y: 15, duration: 0.8, delay: 0.9 });
-    gsap.from(".hero-highlights", { opacity: 0, filter: "blur(8px)", y: 15, duration: 0.8, delay: 1.1 });
-    gsap.from("#hero-photo-deck", { opacity: 0, filter: "blur(12px)", scale: 0.95, duration: 1.5, delay: 0.5, ease: "power3.out" });
+    // Animação de entrada dos blocos secundários da Hero (Slide + Fade suave)
+    gsap.from("#hero-badge", { opacity: 0, y: -15, duration: 0.8, delay: 0.2, ease: "power2.out" });
+    gsap.from("#hero-paragraph", { opacity: 0, y: 15, duration: 0.8, delay: 0.6, ease: "power2.out" });
+    gsap.from(".hero-btns", { opacity: 0, y: 15, duration: 0.8, delay: 0.8, ease: "power2.out" });
+    gsap.from(".hero-highlights", { opacity: 0, y: 15, duration: 0.8, delay: 1.0, ease: "power2.out" });
+    gsap.from("#hero-photo-deck", { opacity: 0, scale: 0.96, duration: 1.2, delay: 0.4, ease: "power3.out" });
 
-    // 🌪️ EFEITO BLUR-IN + FADE-IN PROGRAMÁTICO PARA TODAS AS CAMADAS DO SITE
-    const revealTargets = [
-        '.how-header h2',
-        '.how-step',
-        '.section-header',
-        '.product-card',
-        '.inspiration-info',
-        '.ins-card',
-        '.badges-bar',
-        '.testimonial-card',
-        '.promo-card',
-        'footer .footer-grid > *'
-    ];
-    
-    revealTargets.forEach(selector => {
-        gsap.utils.toArray(selector).forEach(el => {
-            gsap.from(el, {
-                scrollTrigger: {
-                    trigger: el,
-                    start: "top 88%",
-                    toggleActions: "play none none none"
-                },
-                opacity: 0,
-                filter: "blur(15px)",
-                y: 35,
-                duration: 1.2,
-                ease: "power2.out"
-            });
-        });
+    // 🌪️ OTIMIZAÇÃO PERFORMANCE: REVEAL SUAVE NO SCROLL COM STAGGER POR SEÇÃO (Sem Blurs Pesados)
+    // Seção Como Funciona
+    gsap.from(".how-header h2, .how-step", {
+        scrollTrigger: {
+            trigger: ".how-it-works",
+            start: "top 85%",
+            toggleActions: "play none none none"
+        },
+        opacity: 0,
+        y: 25,
+        stagger: 0.1,
+        duration: 0.8,
+        ease: "power2.out"
+    });
+
+    // Seção Produtos
+    gsap.from(".products-section .section-header, .product-card", {
+        scrollTrigger: {
+            trigger: ".products-section",
+            start: "top 85%",
+            toggleActions: "play none none none"
+        },
+        opacity: 0,
+        y: 25,
+        stagger: 0.15,
+        duration: 0.8,
+        ease: "power2.out"
+    });
+
+    // Seção Inspirações
+    gsap.from(".inspiration-info, .ins-card", {
+        scrollTrigger: {
+            trigger: ".inspiration-section",
+            start: "top 85%",
+            toggleActions: "play none none none"
+        },
+        opacity: 0,
+        y: 25,
+        stagger: 0.15,
+        duration: 0.8,
+        ease: "power2.out"
+    });
+
+    // Seção Estatísticas
+    gsap.from(".badges-bar .badge-item", {
+        scrollTrigger: {
+            trigger: ".trust-badges",
+            start: "top 90%",
+            toggleActions: "play none none none"
+        },
+        opacity: 0,
+        y: 20,
+        stagger: 0.1,
+        duration: 0.7,
+        ease: "power2.out"
+    });
+
+    // Seção Depoimentos
+    gsap.from(".testimonials-section .section-title, .testimonial-card", {
+        scrollTrigger: {
+            trigger: ".testimonials-section",
+            start: "top 85%",
+            toggleActions: "play none none none"
+        },
+        opacity: 0,
+        y: 25,
+        stagger: 0.15,
+        duration: 0.8,
+        ease: "power2.out"
+    });
+
+    // Banner de Desconto
+    gsap.from(".promo-card", {
+        scrollTrigger: {
+            trigger: ".promo-banner",
+            start: "top 90%",
+            toggleActions: "play none none none"
+        },
+        opacity: 0,
+        y: 25,
+        duration: 0.8,
+        ease: "power2.out"
+    });
+
+    // Rodapé
+    gsap.from("footer .footer-grid > *", {
+        scrollTrigger: {
+            trigger: "footer",
+            start: "top 95%",
+            toggleActions: "play none none none"
+        },
+        opacity: 0,
+        y: 20,
+        stagger: 0.08,
+        duration: 0.8,
+        ease: "power2.out"
     });
 
     // ==========================================================================
