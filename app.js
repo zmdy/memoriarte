@@ -30,24 +30,24 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // Pool de fotos para a Hero (incluindo fallbacks de alta qualidade se necessário)
+    // Pool de fotos para a Hero
     const photoPool = [
-        { src: 'assets/travel.jpg', caption: 'Viagem dos sonhos ✈' },
-        { src: 'assets/couple.jpg', caption: 'Love is in the air' },
-        { src: 'assets/pet.jpg', caption: 'Meu melhor amigo 🐾' },
-        { src: 'assets/sunset.jpg', caption: 'Fim de tarde de ouro' },
-        { src: 'assets/friends.jpg', caption: 'Melhores risadas!' }
+        { src: 'assets/couple.jpg', caption: 'Com você, tudo faz sentido ♡' },
+        { src: 'assets/sunset.jpg', caption: 'Pôr do sol ☀️' },
+        { src: 'assets/pet.jpg', caption: 'Meu melhor amigo ♡' },
+        { src: 'assets/travel.jpg', caption: 'Viajar faz bem! ♡' },
+        { src: 'assets/friends.jpg', caption: 'Melhores risadas! ♡' }
     ];
 
     const captionsPool = [
-        'Colecionando momentos',
-        'Melhor dia de todos!',
-        'Saudade desse dia ♥',
-        'Viver é uma aventura',
-        'Felicidade em foto',
-        'Gratidão sempre',
-        'Minha pessoa favorita',
-        'Momentos que ficam'
+        'Colecionando histórias ♡',
+        'Dias de sol ☀️',
+        'Momentos especiais ♡',
+        'Tudo fica bem com você ♡',
+        'Agradecer sempre ✨',
+        'Melhor dia de todos ♡',
+        'Meu lugar favorito ☀️',
+        'Nossa história ♡'
     ];
 
     // ==========================================================================
