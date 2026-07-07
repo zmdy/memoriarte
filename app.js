@@ -7,78 +7,85 @@ document.addEventListener('DOMContentLoaded', () => {
     gsap.registerPlugin(ScrollTrigger, Draggable);
 
     // ==========================================================================
-    // 🌟 ANIMAÇÃO DE PARTICULAS (Efeito Golden/Beige Dust Premium na Hero)
+    // 🌟 CONFIGURAÇÃO DO PARTICLES.JS (Efeito Caramel Bokeh Dust)
     // ==========================================================================
-    const heroVisual = document.getElementById('hero-interactive-stage');
-    const heroSection = document.querySelector('.hero');
-    
-    function initParticles() {
-        if (!heroSection || !heroVisual) return;
-        
-        // Criar dois conjuntos de partículas: um geral e um focado na coluna das polaroids
-        createParticlesInContainer(heroSection, 15, false); // Fundo geral
-        createParticlesInContainer(heroVisual, 12, true);   // Focado no deck
-    }
-
-    function createParticlesInContainer(container, count, isRightSide) {
-        for (let i = 0; i < count; i++) {
-            const particle = document.createElement('div');
-            particle.className = 'particle';
-            
-            const size = Math.random() * 8 + 4; // 4px a 12px
-            const opacity = Math.random() * 0.35 + 0.1;
-            const blur = Math.random() * 2 + 1;
-            
-            const colors = [
-                'rgba(166, 122, 100, ', // Caramelo
-                'rgba(224, 216, 207, ', // Bege/Creme
-                'rgba(212, 175, 55, '   // Dourado suave
-            ];
-            const colorPrefix = colors[Math.floor(Math.random() * colors.length)];
-            
-            gsap.set(particle, {
-                width: size,
-                height: size,
-                opacity: opacity,
-                filter: `blur(${blur}px)`,
-                backgroundColor: colorPrefix + opacity + ')',
-                left: isRightSide ? (Math.random() * 80 + 10) + '%' : (Math.random() * 100) + '%',
-                top: (Math.random() * 100) + '%',
-                scale: Math.random() * 0.5 + 0.5
-            });
-            
-            container.appendChild(particle);
-            animateParticle(particle);
-        }
-    }
-
-    function animateParticle(p) {
-        const duration = Math.random() * 12 + 10; // De 10 a 22 segundos
-        const driftX = (Math.random() * 60) - 30;
-        const driftY = -(Math.random() * 180 + 120);
-        
-        gsap.to(p, {
-            y: driftY,
-            x: `+=${driftX}`,
-            opacity: 0,
-            scale: Math.random() * 0.4 + 0.1,
-            duration: duration,
-            ease: "sine.inOut",
-            onComplete: () => {
-                // Reiniciar e recomeçar
-                gsap.set(p, {
-                    y: 0,
-                    x: 0,
-                    left: Math.random() * 100 + '%',
-                    top: Math.random() * 30 + 70 + '%',
-                    opacity: Math.random() * 0.35 + 0.1
-                });
-                animateParticle(p);
-            }
+    if (typeof particlesJS !== 'undefined') {
+        particlesJS('particles-js', {
+            "particles": {
+                "number": {
+                    "value": 35,
+                    "density": {
+                        "enable": true,
+                        "value_area": 800
+                    }
+                },
+                "color": {
+                    "value": "#a67a64" // var(--accent-caramel)
+                },
+                "shape": {
+                    "type": "circle"
+                },
+                "opacity": {
+                    "value": 0.25,
+                    "random": true,
+                    "anim": {
+                        "enable": true,
+                        "speed": 0.5,
+                        "opacity_min": 0.05,
+                        "sync": false
+                    }
+                },
+                "size": {
+                    "value": 6,
+                    "random": true,
+                    "anim": {
+                        "enable": true,
+                        "speed": 2,
+                        "size_min": 2,
+                        "sync": false
+                    }
+                },
+                "line_linked": {
+                    "enable": false // Desabilitar linhas teias para manter minimalista e chic
+                },
+                "move": {
+                    "enable": true,
+                    "speed": 1.2,
+                    "direction": "top", // Drift ascendente clássico e chique
+                    "random": true,
+                    "straight": false,
+                    "out_mode": "out",
+                    "bounce": false,
+                    "attract": {
+                        "enable": false
+                    }
+                }
+            },
+            "interactivity": {
+                "detect_on": "canvas",
+                "events": {
+                    "onhover": {
+                        "enable": true,
+                        "mode": "bubble" // Efeito suave de repulsão/bolha ao passar o mouse
+                    },
+                    "onclick": {
+                        "enable": false
+                    },
+                    "resize": true
+                },
+                "modes": {
+                    "bubble": {
+                        "distance": 120,
+                        "size": 8,
+                        "duration": 2,
+                        "opacity": 0.4,
+                        "speed": 3
+                    }
+                }
+            },
+            "retina_detect": true
         });
     }
-    
-    initParticles();
 
     // ==========================================================================
     // ✍️ DIVISOR DE TEXTO PARA ANIMAÇÃO DE LETRAS (Anime.js)
