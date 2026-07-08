@@ -212,35 +212,51 @@ document.addEventListener('DOMContentLoaded', () => {
         typeChar();
     }
 
-    // Scattered 2D+depth positions - dispersed across the stage (not a single line)
-    // Each slot defines: % from top-left of deck, rotation, z-depth, size class, zIndex
-    const scatteredSlots = [
-        // Top-left cluster
-        { left: '5%',  top: '8%',  rZ: -12, z: -60,  size: 'polaroid-instax',        zIndex: 11 },
-        { left: '18%', top: '2%',  rZ: 6,   z: -30,  size: 'polaroid-mini',          zIndex: 12 },
-        // Top-right cluster
-        { left: '62%', top: '5%',  rZ: 8,   z: -50,  size: 'polaroid-instax-square', zIndex: 12 },
-        { left: '78%', top: '0%',  rZ: -5,  z: -80,  size: 'polaroid-mini',          zIndex: 11 },
-        // Center-left
-        { left: '2%',  top: '42%', rZ: -8,  z: -20,  size: 'polaroid-normal',        zIndex: 13 },
-        // Center
-        { left: '38%', top: '28%', rZ: 3,   z: 40,   size: 'polaroid-normal',        zIndex: 15 },
-        // Center-right
-        { left: '72%', top: '35%', rZ: 10,  z: -30,  size: 'polaroid-instax',        zIndex: 13 },
-        // Bottom-left
-        { left: '8%',  top: '72%', rZ: -14, z: -60,  size: 'polaroid-mini',          zIndex: 11 },
-        { left: '22%', top: '65%', rZ: 7,   z: -20,  size: 'polaroid-horizontal',    zIndex: 12 },
-        // Bottom-center
-        { left: '45%', top: '68%', rZ: -4,  z: -40,  size: 'polaroid-instax-square', zIndex: 12 },
-        // Bottom-right
-        { left: '75%', top: '62%', rZ: 12,  z: -55,  size: 'polaroid-normal',        zIndex: 13 },
-        { left: '88%', top: '55%', rZ: -7,  z: -80,  size: 'polaroid-mini',          zIndex: 11 },
+    // Pre-arranged layouts with carefully distributed coordinates to prevent overlapping
+    const prearrangedLayouts = [
+        // Layout A
+        [
+            { left: '8%',  top: '8%',  rZ: -12, z: -50, size: 'polaroid-instax',        zIndex: 11 },
+            { left: '26%', top: '55%', rZ: 6,   z: 10,  size: 'polaroid-normal',        zIndex: 14 },
+            { left: '50%', top: '15%', rZ: -4,  z: 40,  size: 'polaroid-instax-square', zIndex: 15 },
+            { left: '72%', top: '58%', rZ: 10,  z: -30, size: 'polaroid-horizontal',    zIndex: 12 },
+            { left: '84%', top: '10%', rZ: -8,  z: -70, size: 'polaroid-mini',          zIndex: 10 }
+        ],
+        // Layout B
+        [
+            { left: '10%', top: '22%', rZ: 8,   z: -20, size: 'polaroid-normal',        zIndex: 12 },
+            { left: '26%', top: '65%', rZ: -14, z: -60, size: 'polaroid-mini',          zIndex: 11 },
+            { left: '46%', top: '38%', rZ: -3,  z: 50,  size: 'polaroid-instax-square', zIndex: 15 },
+            { left: '68%', top: '8%',  rZ: 6,   z: -30, size: 'polaroid-instax',        zIndex: 13 },
+            { left: '82%', top: '52%', rZ: -10, z: -50, size: 'polaroid-normal',        zIndex: 12 }
+        ],
+        // Layout C
+        [
+            { left: '6%',  top: '6%',  rZ: -6,  z: -80, size: 'polaroid-mini',          zIndex: 10 },
+            { left: '18%', top: '48%', rZ: 10,  z: 20,  size: 'polaroid-horizontal',    zIndex: 14 },
+            { left: '42%', top: '12%', rZ: -4,  z: -10, size: 'polaroid-normal',        zIndex: 13 },
+            { left: '65%', top: '58%', rZ: 4,   z: 40,  size: 'polaroid-instax-square', zIndex: 15 },
+            { left: '84%', top: '22%', rZ: -12, z: -40, size: 'polaroid-instax',        zIndex: 11 }
+        ],
+        // Layout D
+        [
+            { left: '8%',  top: '55%', rZ: -10, z: -40, size: 'polaroid-instax-square', zIndex: 12 },
+            { left: '24%', top: '12%', rZ: 6,   z: 15,  size: 'polaroid-normal',        zIndex: 14 },
+            { left: '48%', top: '52%', rZ: -5,  z: 50,  size: 'polaroid-horizontal',    zIndex: 15 },
+            { left: '72%', top: '18%', rZ: 8,   z: -20, size: 'polaroid-instax',        zIndex: 13 },
+            { left: '85%', top: '58%', rZ: -8,  z: -70, size: 'polaroid-mini',          zIndex: 11 }
+        ]
     ];
 
-    // Cards shown per round - picks a varied subset of slots
-    function getRandomSlots(count) {
-        const shuffled = [...scatteredSlots].sort(() => Math.random() - 0.5);
-        return shuffled.slice(0, count);
+    let lastLayoutIdx = -1;
+
+    function getSpacedSlots() {
+        let idx;
+        do {
+            idx = Math.floor(Math.random() * prearrangedLayouts.length);
+        } while (idx === lastLayoutIdx && prearrangedLayouts.length > 1);
+        lastLayoutIdx = idx;
+        return prearrangedLayouts[idx];
     }
 
     function createHeroScatteredPolaroid(photoData, slot, hasCaption) {
@@ -303,7 +319,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         function renderRound() {
-            const slots = getRandomSlots(count);
+            const slots = getSpacedSlots();
 
             slots.forEach((slot, idx) => {
                 const photo = photoPool[photoIndex % photoPool.length];
