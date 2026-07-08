@@ -165,7 +165,7 @@ header {
 }
 
 header.scrolled {
-    background: rgba(252, 251, 248, 0.9);
+    background: rgba(253, 252, 251, 0.92);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border-color);
