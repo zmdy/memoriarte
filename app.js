@@ -212,153 +212,147 @@ document.addEventListener('DOMContentLoaded', () => {
         typeChar();
     }
 
-    // 3D coordinates for polaroids in the arc
-    const pos3D = [
-        { x: -260, y: -20, z: -160, rX: 4, rY: 28, rZ: -8, zIndex: 11 },
-        { x: -130, y: 15, z: -70, rX: -2, rY: 14, rZ: -3, zIndex: 12 },
-        { x: 0, y: -15, z: 30, rX: 5, rY: -2, rZ: 4, zIndex: 13 },
-        { x: 130, y: 20, z: -70, rX: -4, rY: -14, rZ: 2, zIndex: 12 },
-        { x: 260, y: -10, z: -160, rX: 3, rY: -28, rZ: 8, zIndex: 11 }
+    // Scattered 2D+depth positions - dispersed across the stage (not a single line)
+    // Each slot defines: % from top-left of deck, rotation, z-depth, size class, zIndex
+    const scatteredSlots = [
+        // Top-left cluster
+        { left: '5%',  top: '8%',  rZ: -12, z: -60,  size: 'polaroid-instax',        zIndex: 11 },
+        { left: '18%', top: '2%',  rZ: 6,   z: -30,  size: 'polaroid-mini',          zIndex: 12 },
+        // Top-right cluster
+        { left: '62%', top: '5%',  rZ: 8,   z: -50,  size: 'polaroid-instax-square', zIndex: 12 },
+        { left: '78%', top: '0%',  rZ: -5,  z: -80,  size: 'polaroid-mini',          zIndex: 11 },
+        // Center-left
+        { left: '2%',  top: '42%', rZ: -8,  z: -20,  size: 'polaroid-normal',        zIndex: 13 },
+        // Center
+        { left: '38%', top: '28%', rZ: 3,   z: 40,   size: 'polaroid-normal',        zIndex: 15 },
+        // Center-right
+        { left: '72%', top: '35%', rZ: 10,  z: -30,  size: 'polaroid-instax',        zIndex: 13 },
+        // Bottom-left
+        { left: '8%',  top: '72%', rZ: -14, z: -60,  size: 'polaroid-mini',          zIndex: 11 },
+        { left: '22%', top: '65%', rZ: 7,   z: -20,  size: 'polaroid-horizontal',    zIndex: 12 },
+        // Bottom-center
+        { left: '45%', top: '68%', rZ: -4,  z: -40,  size: 'polaroid-instax-square', zIndex: 12 },
+        // Bottom-right
+        { left: '75%', top: '62%', rZ: 12,  z: -55,  size: 'polaroid-normal',        zIndex: 13 },
+        { left: '88%', top: '55%', rZ: -7,  z: -80,  size: 'polaroid-mini',          zIndex: 11 },
     ];
 
-    function getResponsiveX(baseX) {
-        const width = window.innerWidth;
-        if (width < 480) return baseX * 0.35;
-        if (width < 768) return baseX * 0.65;
-        return baseX;
+    // Cards shown per round - picks a varied subset of slots
+    function getRandomSlots(count) {
+        const shuffled = [...scatteredSlots].sort(() => Math.random() - 0.5);
+        return shuffled.slice(0, count);
     }
 
-    function createHeroPolaroid3D(photoData, index) {
+    function createHeroScatteredPolaroid(photoData, slot, hasCaption) {
         const card = document.createElement('div');
-        
-        // Randomize the frame style slightly for visual richness, but keep normal size
-        const sizeClass = 'polaroid-normal';
-        const frameClass = frameClasses[index % frameClasses.length];
-        
-        card.className = `polaroid-card ${sizeClass} ${frameClass}`;
-        
+        const frameClass = frameClasses[Math.floor(Math.random() * frameClasses.length)];
+
+        card.className = `polaroid-card ${slot.size} ${frameClass}`;
+
         card.innerHTML = `
             <div class="photo-container">
                 <img src="${photoData.src}" alt="${photoData.caption}">
             </div>
             <div class="caption"></div>
         `;
-        
-        const pos = pos3D[index];
-        const responsiveX = getResponsiveX(pos.x);
-        
-        gsap.set(card, {
-            left: "50%",
-            top: "50%",
-            xPercent: -50,
-            yPercent: -50,
-            x: responsiveX,
-            y: pos.y,
-            z: pos.z,
-            rotationX: pos.rX,
-            rotationY: pos.rY,
-            rotationZ: pos.rZ,
-            zIndex: pos.zIndex
-        });
-        
+
+        // Position: use left/top percentages directly from slot
+        card.style.position = 'absolute';
+        card.style.left = slot.left;
+        card.style.top = slot.top;
+
         heroDeck.appendChild(card);
-        
-        // Add click zoom-in interaction matching the video focus transitions
-        card.addEventListener('click', () => {
-            maxZIndex++;
-            gsap.to(card, {
-                z: 160,
-                x: 0,
-                y: 0,
-                rotationX: 0,
-                rotationY: 0,
-                rotationZ: (Math.random() * 8) - 4,
-                duration: 0.8,
-                ease: "power3.out",
-                overwrite: "auto",
-                onComplete: () => {
-                    setTimeout(() => {
-                        gsap.to(card, {
-                            x: getResponsiveX(pos.x),
-                            y: pos.y,
-                            z: pos.z,
-                            rotationX: pos.rX,
-                            rotationY: pos.rY,
-                            rotationZ: pos.rZ,
-                            duration: 0.8,
-                            ease: "power3.out",
-                            overwrite: "auto"
-                        });
-                    }, 2500);
-                }
-            });
+
+        // Set 3D transforms via GSAP (relative to positioned left/top)
+        gsap.set(card, {
+            rotationZ: slot.rZ,
+            z: slot.z,
+            zIndex: slot.zIndex,
+            opacity: 0,
+            scale: 0.5
         });
-        
+
         return card;
     }
 
     let maxZIndex = 20;
 
-    function init3DGallery() {
+    function cycleHeroScattered() {
         if (!heroDeck) return;
-        
-        heroDeck.innerHTML = '';
-        currentHeroCards = [];
-        
-        // Create 5 cards (matching the pool size)
-        const count = Math.min(photoPool.length, 5);
-        for (let i = 0; i < count; i++) {
-            const photoData = photoPool[i];
-            const customCaption = Math.random() > 0.4 ? photoData.caption : captionsPool[Math.floor(Math.random() * captionsPool.length)];
-            
-            const card = createHeroPolaroid3D({ src: photoData.src, caption: customCaption }, i);
-            currentHeroCards.push(card);
-            
-            // Entrance animation (3D fly-in)
-            gsap.from(card, {
+
+        const count = 5 + Math.floor(Math.random() * 3); // 5–7 cards per round
+
+        // Exit animation for current cards
+        if (currentHeroCards.length > 0) {
+            gsap.to(currentHeroCards, {
                 opacity: 0,
-                scale: 0.2,
-                z: -600,
-                x: (Math.random() * 200) - 100,
-                y: (Math.random() * 200) - 100,
-                rotationX: (Math.random() * 120) - 60,
-                rotationY: (Math.random() * 120) - 60,
-                rotationZ: (Math.random() * 90) - 45,
-                duration: 1.8,
-                delay: i * 0.15,
-                ease: "power4.out",
-                onStart: () => {
-                    setTimeout(() => {
-                        typeCaption(card, customCaption);
-                    }, 500);
-                },
+                scale: 0.4,
+                rotationZ: (i) => (Math.random() * 60) - 30,
+                y: (i) => i % 2 === 0 ? -120 : 120,
+                duration: 0.9,
+                stagger: 0.07,
+                ease: 'power2.inOut',
                 onComplete: () => {
-                    startFloatingAnimation3D(card, i);
+                    currentHeroCards.forEach(c => c.remove());
+                    currentHeroCards = [];
+                    renderRound();
                 }
+            });
+        } else {
+            renderRound();
+        }
+
+        function renderRound() {
+            const slots = getRandomSlots(count);
+
+            slots.forEach((slot, idx) => {
+                const photo = photoPool[photoIndex % photoPool.length];
+                photoIndex++;
+
+                // ~40% chance of no caption
+                const hasCaption = Math.random() > 0.4;
+                const captionText = hasCaption
+                    ? (Math.random() > 0.5 ? photo.caption : captionsPool[Math.floor(Math.random() * captionsPool.length)])
+                    : '';
+
+                const card = createHeroScatteredPolaroid({ src: photo.src, caption: captionText }, slot, hasCaption);
+                currentHeroCards.push(card);
+
+                // Entrance animation: fly in from behind/sides with bounce
+                gsap.to(card, {
+                    opacity: 1,
+                    scale: 1,
+                    duration: 1.3,
+                    delay: idx * 0.12,
+                    ease: 'back.out(1.4)',
+                    onComplete: () => {
+                        // Typewriter caption only if card has one
+                        if (hasCaption && captionText) {
+                            typeCaption(card, captionText);
+                        }
+                        startFloatingScattered(card);
+                    }
+                });
             });
         }
     }
 
-    function startFloatingAnimation3D(card, index) {
+    function startFloatingScattered(card) {
         if (!card.parentNode) return;
-        
-        const floatY = (Math.random() * 12) + 6;
-        const floatX = (Math.random() * 6) - 3;
-        const rotX = (Math.random() * 3) - 1.5;
-        const rotY = (Math.random() * 3) - 1.5;
-        const rotZ = (Math.random() * 2) - 1;
-        const duration = (Math.random() * 2) + 4;
+
+        const floatY = (Math.random() * 14) + 6;
+        const floatX = (Math.random() * 8) - 4;
+        const floatRot = (Math.random() * 4) - 2;
+        const duration = (Math.random() * 2.5) + 3.5;
 
         gsap.to(card, {
             x: `+=${floatX}`,
             y: `+=${floatY}`,
-            rotationX: `+=${rotX}`,
-            rotationY: `+=${rotY}`,
-            rotationZ: `+=${rotZ}`,
+            rotationZ: `+=${floatRot}`,
             duration: duration,
             yoyo: true,
             repeat: -1,
-            ease: "sine.inOut"
+            ease: 'sine.inOut'
         });
     }
 
@@ -366,7 +360,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
     let camera = { rx: 0, ry: 0, z: 0 };
     let autoCamera = { rx: 0, ry: 0, z: 0 };
-    
+
     // Auto drift animation (simulating slow camera moves)
     gsap.to(autoCamera, {
         rx: 2.5,
@@ -375,35 +369,35 @@ document.addEventListener('DOMContentLoaded', () => {
         duration: 12,
         yoyo: true,
         repeat: -1,
-        ease: "sine.inOut"
+        ease: 'sine.inOut'
     });
-    
+
     const heroSection = document.querySelector('.hero');
     if (heroSection) {
         heroSection.addEventListener('mousemove', (e) => {
             const rect = heroSection.getBoundingClientRect();
             const normX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
             const normY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-            
-            mouse.targetX = normX * 10; // max rotation Y (degrees)
-            mouse.targetY = -normY * 6; // max rotation X (degrees)
+
+            mouse.targetX = normX * 10;
+            mouse.targetY = -normY * 6;
         });
-        
+
         heroSection.addEventListener('mouseleave', () => {
             mouse.targetX = 0;
             mouse.targetY = 0;
         });
     }
-    
+
     // Smooth frame tick update
     gsap.ticker.add(() => {
         mouse.x += (mouse.targetX - mouse.x) * 0.06;
         mouse.y += (mouse.targetY - mouse.y) * 0.06;
-        
+
         camera.rx = autoCamera.rx + mouse.y;
         camera.ry = autoCamera.ry + mouse.x;
         camera.z = autoCamera.z;
-        
+
         const scene = document.getElementById('hero-3d-scene');
         if (scene) {
             gsap.set(scene, {
@@ -414,8 +408,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Initialize 3D gallery
-    init3DGallery();
+    // Initialize cycling gallery (cycle every 9s)
+    cycleHeroScattered();
+    setInterval(cycleHeroScattered, 9000);
 
     // ==========================================================================
     // INTERAÇÕES GERAIS DE NAVEGAÇÃO E ANIMAÇÃO ENTRADA (GSAP)
