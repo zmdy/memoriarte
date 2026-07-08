@@ -302,7 +302,7 @@ nav ul li:hover .dropdown-menu {
     position: relative;
     user-select: none;
     cursor: grab;
-    transition: box-shadow 0.3s ease, transform 0.3s ease;
+    transition: box-shadow 0.3s ease, transform 0.3s ease, width 0.5s cubic-bezier(0.25, 1, 0.5, 1), height 0.5s cubic-bezier(0.25, 1, 0.5, 1), padding 0.5s cubic-bezier(0.25, 1, 0.5, 1);
     transform-style: preserve-3d;
     backface-visibility: hidden;
 }
@@ -835,29 +835,132 @@ nav ul li:hover .dropdown-menu {
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    border: 1.5px solid var(--text-main);
-    background: transparent;
-    color: var(--text-main);
-    font-family: var(--font-body);
-    transition: background 0.22s ease, color 0.22s ease, transform 0.18s ease;
-    opacity: 0;
-    transform: translateY(6px);
-    pointer-events: none;
-    transition: background 0.22s ease, color 0.22s ease,
-                opacity 0.3s ease, transform 0.3s ease;
 }
 
-/* Show CTA on item hover */
-.lineup-item:hover .btn-lineup-cta {
+/* Image dimensions sublabel */
+.lineup-img-dims {
+    font-size: 10px;
+    color: var(--text-muted);
+    opacity: 0.85;
+    white-space: nowrap;
+}
+
+/* Selected/Active state styling for lineup item */
+.lineup-item.active .lineup-demo-card {
+    border-color: var(--accent-caramel);
+    box-shadow: 0 0 0 3px rgba(192, 124, 42, 0.2), 0 20px 40px rgba(28, 28, 26, 0.15) !important;
+}
+
+/* ---- Details box below lineup ---- */
+.size-details-box {
+    margin: 50px auto 0;
+    max-width: 680px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 30px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    position: relative;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.size-details-box.visible {
     opacity: 1;
     transform: translateY(0);
-    pointer-events: auto;
 }
 
-.btn-lineup-cta:hover {
-    background: var(--text-main);
-    color: var(--bg-light);
-    transform: translateY(-2px) !important;
+.details-box-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    border-bottom: 1px dashed var(--border-color);
+    padding-bottom: 15px;
+}
+
+.details-badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    background: #fdf3e8;
+    color: #c07c2a;
+    border: 1px solid #f2d7a8;
+    padding: 4px 10px;
+    border-radius: 50px;
+}
+
+.details-box-header h3 {
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0;
+}
+
+.details-dims {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin: 0;
+    margin-left: auto;
+}
+
+.details-box-body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+#details-desc {
+    font-size: 14px;
+    color: var(--text-body);
+    line-height: 1.6;
+    margin: 0;
+}
+
+.details-price-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.details-price {
+    font-size: 13px;
+    color: var(--text-body);
+}
+
+.details-price strong {
+    font-size: 20px;
+    color: var(--text-main);
+    font-family: var(--font-heading);
+    font-weight: 700;
+}
+
+.btn-restore-sizes {
+    position: absolute;
+    top: -40px;
+    right: 0;
+    background: transparent;
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-caramel);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.2s ease;
+}
+
+.btn-restore-sizes:hover {
+    color: var(--text-main);
 }
 
 

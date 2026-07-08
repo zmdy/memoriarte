@@ -424,10 +424,93 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(cycleHeroScattered, 9000);
 
     // ==========================================================================
-    // SIZES SECTION - Scroll Reveal via IntersectionObserver
+    // SIZES COMPARISON LINEUP SECTION
     // ==========================================================================
-    const sizeItems = document.querySelectorAll('.lineup-item');
-    if (sizeItems.length > 0) {
+    const sizesData = {
+        'mini': {
+            badge: 'COMPACTA',
+            title: 'Mini Polaroid',
+            dims: '4,6 × 4,6 cm (Foto: 3,4 × 3,4 cm)',
+            price: 'R$ 0,79',
+            desc: 'A menor da família, ideal para carregar na carteira, colar no verso do celular ou criar varais de recordações super delicados.'
+        },
+        'instax': {
+            badge: 'DELICADA',
+            title: 'Instax Mini',
+            dims: '5,4 × 8,6 cm (Foto: 4,6 × 6,2 cm)',
+            price: 'R$ 0,99',
+            desc: 'O formato clássico das câmeras instantâneas Instax. Retangular vertical, excelente para álbuns de viagem e painéis magnéticos.'
+        },
+        'instax-square': {
+            badge: 'QUADRADA',
+            title: 'Instax Square',
+            dims: '6,2 × 6,2 cm (Foto: 6,2 × 6,2 cm)',
+            price: 'R$ 1,09',
+            desc: 'O charme quadrado perfeito. Excelente para retratos centralizados e composições minimalistas modernas.'
+        },
+        'horizontal': {
+            badge: 'PANORÂMICA',
+            title: 'Polaroid Horizontal (Wide)',
+            dims: '10,2 × 7,6 cm (Foto: 9,0 × 6,2 cm)',
+            price: 'R$ 1,19',
+            desc: 'O formato wide dá uma atmosfera cinematográfica única. Perfeito para fotos de paisagem, horizontes e grandes fotos de grupo com amigos.'
+        },
+        'normal': {
+            badge: 'CLÁSSICA',
+            title: 'Polaroid Normal',
+            dims: '7,9 × 7,9 cm (Foto: 7,9 × 7,9 cm)',
+            price: 'R$ 0,89',
+            desc: 'A legítima e inconfundível. Com borda branca inferior ideal para legendar momentos especiais à mão. O formato mais amado do mundo.'
+        }
+    };
+
+    const initialRotations = {
+        'mini': -3,
+        'instax': 2.5,
+        'instax-square': -1.5,
+        'horizontal': 3.5,
+        'normal': -2.5
+    };
+
+    const lineupItems = document.querySelectorAll('.lineup-item');
+    const detailsBox = document.getElementById('size-details-box');
+    const detailsBadge = document.getElementById('details-badge');
+    const detailsTitle = document.getElementById('details-title');
+    const detailsDims = document.getElementById('details-dims');
+    const detailsDesc = document.getElementById('details-desc');
+    const detailsPriceValue = document.getElementById('details-price-value');
+    const detailsBtnCta = document.getElementById('details-btn-cta');
+    const btnRestoreSizes = document.getElementById('btn-restore-sizes');
+
+    // 1. Initial random rotations & floating effect
+    lineupItems.forEach(item => {
+        const size = item.dataset.size;
+        const card = item.querySelector('.lineup-demo-card');
+        if (!card) return;
+
+        // Give each format its own organic initial tilt
+        const initRot = initialRotations[size] || 0;
+        gsap.set(card, { rotationZ: initRot });
+
+        // Add subtle floating drift (independent animation)
+        const floatY = (Math.random() * 8) + 4;
+        const floatX = (Math.random() * 4) - 2;
+        const floatRot = (Math.random() * 2.5) - 1.25;
+        const duration = (Math.random() * 2) + 3;
+
+        gsap.to(card, {
+            x: `+=${floatX}`,
+            y: `+=${floatY}`,
+            rotationZ: `+=${floatRot}`,
+            duration: duration,
+            yoyo: true,
+            repeat: -1,
+            ease: 'sine.inOut'
+        });
+    });
+
+    // 2. Scroll reveal for lineup items
+    if (lineupItems.length > 0) {
         const sizeObserver = new IntersectionObserver((entries) => {
             entries.forEach((entry, i) => {
                 if (entry.isIntersecting) {
@@ -439,8 +522,116 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }, { threshold: 0.15 });
 
-        sizeItems.forEach(item => sizeObserver.observe(item));
+        lineupItems.forEach(item => sizeObserver.observe(item));
+        if (detailsBox) sizeObserver.observe(detailsBox);
     }
+
+    // 3. Dynamic layout comparison interaction
+    function updateDetailsBox(size) {
+        const data = sizesData[size];
+        if (!data || !detailsBox) return;
+
+        gsap.to(detailsBox, {
+            opacity: 0.4,
+            y: 8,
+            duration: 0.15,
+            onComplete: () => {
+                detailsBadge.textContent = data.badge;
+                detailsBadge.className = 'details-badge';
+                if (size === 'instax') detailsBadge.classList.add('size-badge-warm');
+                if (size === 'instax-square') detailsBadge.classList.add('size-badge-pink');
+                if (size === 'horizontal') detailsBadge.classList.add('size-badge-dark');
+
+                detailsTitle.textContent = data.title;
+                detailsDims.textContent = data.dims;
+                detailsDesc.textContent = data.desc;
+                detailsPriceValue.textContent = data.price;
+                
+                detailsBtnCta.setAttribute('data-size', size);
+                detailsBtnCta.dataset.size = size;
+
+                gsap.to(detailsBox, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.25
+                });
+            }
+        });
+    }
+
+    function compareAllTo(targetSize) {
+        // Highlight active lineup item
+        lineupItems.forEach(item => {
+            if (item.dataset.size === targetSize) {
+                item.classList.add('active');
+            } else {
+                item.classList.remove('active');
+            }
+
+            const card = item.querySelector('.lineup-demo-card');
+            if (card) {
+                // Change all cards size class to match targetSize
+                card.className = `polaroid-card polaroid-${targetSize} frame-classic lineup-demo-card`;
+                
+                // Add back original frame type for variety
+                const size = item.dataset.size;
+                const frameMap = {
+                    'mini': 'frame-dark',
+                    'instax': 'frame-vintage',
+                    'instax-square': 'frame-pink',
+                    'horizontal': 'frame-floral',
+                    'normal': 'frame-classic'
+                };
+                card.classList.add(frameMap[size]);
+            }
+        });
+
+        if (btnRestoreSizes) {
+            btnRestoreSizes.style.display = 'inline-flex';
+        }
+        updateDetailsBox(targetSize);
+    }
+
+    function restoreOriginalSizes() {
+        lineupItems.forEach(item => {
+            item.classList.remove('active');
+            const card = item.querySelector('.lineup-demo-card');
+            if (card) {
+                const originalSize = item.dataset.size;
+                const frameMap = {
+                    'mini': 'frame-dark',
+                    'instax': 'frame-vintage',
+                    'instax-square': 'frame-pink',
+                    'horizontal': 'frame-floral',
+                    'normal': 'frame-classic'
+                };
+                card.className = `polaroid-card polaroid-${originalSize} ${frameMap[originalSize]} lineup-demo-card`;
+            }
+        });
+
+        if (btnRestoreSizes) {
+            btnRestoreSizes.style.display = 'none';
+        }
+        updateDetailsBox('normal');
+    }
+
+    // Bind lineup clicks
+    lineupItems.forEach(item => {
+        item.addEventListener('click', () => {
+            const size = item.dataset.size;
+            compareAllTo(size);
+        });
+    });
+
+    if (btnRestoreSizes) {
+        btnRestoreSizes.addEventListener('click', (e) => {
+            e.stopPropagation();
+            restoreOriginalSizes();
+        });
+    }
+
+    // Initial setup
+    restoreOriginalSizes();
 
     // ==========================================================================
     // INTERAÇÕES GERAIS DE NAVEGAÇÃO E ANIMAÇÃO ENTRADA (GSAP)
@@ -583,6 +774,13 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             polaroidModal.classList.add('open');
             initPolaroidPreviewParallax();
+
+            // Sync size from dataset if present
+            const targetSize = btn.dataset.size || btn.getAttribute('data-size');
+            if (targetSize) {
+                const opt = document.querySelector(`#polaroid-size-selector .selector-option[data-size="${targetSize}"]`);
+                if (opt) opt.click();
+            }
         });
     });
 

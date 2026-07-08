@@ -175,10 +175,10 @@
         <div class="container">
             <div class="section-header">
                 <h2 class="section-title" id="sizes-heading">Escolha o tamanho <span class="accent-text">perfeito</span> <i class="fa-regular fa-heart"></i></h2>
-                <p class="section-subtitle" id="sizes-subtitle">Todos os formatos lado a lado — veja as diferenças de tamanho e escolha o que mais combina com o seu estilo.</p>
+                <p class="section-subtitle" id="sizes-subtitle">Todos os formatos lado a lado — veja as diferenças de tamanho, clique em um formato para comparar ou clique em "Restaurar" para voltar.</p>
             </div>
 
-            <!-- Single-row display, polaroids bottom-aligned like reference image -->
+            <!-- Single-row display, polaroids bottom-aligned with slight initial rotation -->
             <div class="sizes-lineup" id="sizes-lineup">
 
                 <!-- Mini -->
@@ -192,10 +192,9 @@
                         </div>
                     </div>
                     <div class="lineup-info">
-                        <span class="lineup-name">Mini</span>
+                        <span class="lineup-name">Mini Polaroid</span>
                         <span class="lineup-dims">4,6 × 4,6 cm</span>
-                        <span class="lineup-price">R$ 0,79/un.</span>
-                        <button class="btn-lineup-cta btn-open-polaroid-customizer" id="lineup-btn-mini">Criar</button>
+                        <span class="lineup-img-dims">Foto: 3,4 × 3,4 cm</span>
                     </div>
                 </div>
 
@@ -212,8 +211,7 @@
                     <div class="lineup-info">
                         <span class="lineup-name">Instax Mini</span>
                         <span class="lineup-dims">5,4 × 8,6 cm</span>
-                        <span class="lineup-price">R$ 0,99/un.</span>
-                        <button class="btn-lineup-cta btn-open-polaroid-customizer" id="lineup-btn-instax">Criar</button>
+                        <span class="lineup-img-dims">Foto: 4,6 × 6,2 cm</span>
                     </div>
                 </div>
 
@@ -230,8 +228,7 @@
                     <div class="lineup-info">
                         <span class="lineup-name">Instax Square</span>
                         <span class="lineup-dims">6,2 × 6,2 cm</span>
-                        <span class="lineup-price">R$ 1,09/un.</span>
-                        <button class="btn-lineup-cta btn-open-polaroid-customizer" id="lineup-btn-square">Criar</button>
+                        <span class="lineup-img-dims">Foto: 6,2 × 6,2 cm</span>
                     </div>
                 </div>
 
@@ -248,12 +245,11 @@
                     <div class="lineup-info">
                         <span class="lineup-name">Wide Landscape</span>
                         <span class="lineup-dims">10,2 × 7,6 cm</span>
-                        <span class="lineup-price">R$ 1,19/un.</span>
-                        <button class="btn-lineup-cta btn-open-polaroid-customizer" id="lineup-btn-horizontal">Criar</button>
+                        <span class="lineup-img-dims">Foto: 9,0 × 6,2 cm</span>
                     </div>
                 </div>
 
-                <!-- Normal (largest, placed last like the reference) -->
+                <!-- Normal -->
                 <div class="lineup-item" id="lineup-normal" data-size="normal">
                     <div class="lineup-card-wrap">
                         <div class="polaroid-card polaroid-normal frame-classic lineup-demo-card" id="lineup-card-normal">
@@ -266,15 +262,37 @@
                     <div class="lineup-info">
                         <span class="lineup-name">Polaroid Normal</span>
                         <span class="lineup-dims">7,9 × 7,9 cm</span>
-                        <span class="lineup-price">R$ 0,89/un.</span>
-                        <button class="btn-lineup-cta btn-open-polaroid-customizer" id="lineup-btn-normal">Criar</button>
+                        <span class="lineup-img-dims">Foto: 7,9 × 7,9 cm</span>
                     </div>
                 </div>
 
             </div><!-- /sizes-lineup -->
 
+            <!-- Size Details Box -->
+            <div class="size-details-box" id="size-details-box">
+                <div class="details-box-header">
+                    <span class="details-badge" id="details-badge">CLÁSSICA</span>
+                    <h3 id="details-title">Polaroid Normal</h3>
+                    <p class="details-dims" id="details-dims">7,9 × 7,9 cm</p>
+                </div>
+                <div class="details-box-body">
+                    <p id="details-desc">O formato mais amado, com aquela borda branca generosa que virou símbolo de nostalgia. Ideal para decoração e murais.</p>
+                    <div class="details-price-action">
+                        <div class="details-price">A partir de <strong id="details-price-value">R$ 0,89</strong>/un.</div>
+                        <button class="btn-primary btn-open-polaroid-customizer" id="details-btn-cta">
+                            Personalizar este tamanho <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- Reset button to restore side-by-side sizes -->
+                <button class="btn-restore-sizes" id="btn-restore-sizes">
+                    <i class="fa-solid fa-rotate-left"></i> Restaurar visualização comparativa
+                </button>
+            </div>
+
         </div>
     </section>
+
 
 
     <!-- ==========================================================================
