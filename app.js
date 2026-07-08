@@ -99,19 +99,32 @@ document.addEventListener('DOMContentLoaded', () => {
         childNodes.forEach(node => {
             if (node.nodeType === Node.TEXT_NODE) {
                 const text = node.textContent;
-                const fragment = document.createDocumentFragment();
+                if (text.trim() === '') return;
                 
-                for (let i = 0; i < text.length; i++) {
-                    const char = text[i];
-                    if (char.trim() === '') {
-                        fragment.appendChild(document.createTextNode(char));
+                const fragment = document.createDocumentFragment();
+                // Split text by spaces to identify individual words
+                const parts = text.split(/(\s+)/);
+                
+                parts.forEach(part => {
+                    if (part.trim() === '') {
+                        // Preserve space nodes
+                        fragment.appendChild(document.createTextNode(part));
                     } else {
-                        const span = document.createElement('span');
-                        span.className = 'letter';
-                        span.textContent = char;
-                        fragment.appendChild(span);
+                        // Wrap word to prevent character-level line wrapping
+                        const wordSpan = document.createElement('span');
+                        wordSpan.className = 'word';
+                        
+                        for (let i = 0; i < part.length; i++) {
+                            const char = part[i];
+                            const letterSpan = document.createElement('span');
+                            letterSpan.className = 'letter';
+                            letterSpan.textContent = char;
+                            wordSpan.appendChild(letterSpan);
+                        }
+                        
+                        fragment.appendChild(wordSpan);
                     }
-                }
+                });
                 
                 node.parentNode.replaceChild(fragment, node);
             } else if (node.nodeType === Node.ELEMENT_NODE && node.tagName !== 'BR') {
