@@ -426,7 +426,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================================================
     // SIZES SECTION - Scroll Reveal via IntersectionObserver
     // ==========================================================================
-    const sizeItems = document.querySelectorAll('.size-item');
+    const sizeItems = document.querySelectorAll('.lineup-item');
     if (sizeItems.length > 0) {
         const sizeObserver = new IntersectionObserver((entries) => {
             entries.forEach((entry, i) => {

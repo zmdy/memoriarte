@@ -175,141 +175,107 @@
         <div class="container">
             <div class="section-header">
                 <h2 class="section-title" id="sizes-heading">Escolha o tamanho <span class="accent-text">perfeito</span> <i class="fa-regular fa-heart"></i></h2>
-                <p class="section-subtitle" id="sizes-subtitle">Cada formato tem um charme único. Veja como ficam lado a lado para escolher o que mais combina com o seu momento.</p>
+                <p class="section-subtitle" id="sizes-subtitle">Todos os formatos lado a lado — veja as diferenças de tamanho e escolha o que mais combina com o seu estilo.</p>
             </div>
 
-            <div class="sizes-stage" id="sizes-stage">
-                <!-- Polaroid Normal -->
-                <div class="size-item" id="size-item-normal" data-size="normal">
-                    <div class="size-polaroid-wrapper">
-                        <div class="polaroid-card polaroid-normal frame-classic size-demo-card">
-                            <div class="photo-container">
-                                <img src="assets/couple.jpg" alt="Polaroid Normal">
-                            </div>
-                            <div class="caption">Polaroid Normal</div>
-                        </div>
-                    </div>
-                    <div class="size-info">
-                        <span class="size-badge">CLÁSSICA</span>
-                        <h3>Polaroid Normal</h3>
-                        <p class="size-dims">7,9 × 7,9 cm <span class="size-divider">•</span> Foto</p>
-                        <p class="size-desc">O formato mais amado, com aquela borda branca generosa que virou símbolo de nostalgia. Ideal para decoração e murais.</p>
-                        <div class="size-price">A partir de <strong>R$ 0,89</strong>/un.</div>
-                        <button class="btn-size-cta btn-open-polaroid-customizer" id="size-btn-normal">Criar agora <i class="fa-solid fa-arrow-right"></i></button>
-                    </div>
-                </div>
-
-                <!-- Instax Mini -->
-                <div class="size-item size-item-alt" id="size-item-instax" data-size="instax">
-                    <div class="size-polaroid-wrapper">
-                        <div class="polaroid-card polaroid-instax frame-vintage size-demo-card">
-                            <div class="photo-container">
-                                <img src="assets/travel.jpg" alt="Instax Mini">
-                            </div>
-                            <div class="caption">Instax Mini</div>
-                        </div>
-                    </div>
-                    <div class="size-info">
-                        <span class="size-badge size-badge-warm">DELICADA</span>
-                        <h3>Instax Mini</h3>
-                        <p class="size-dims">5,4 × 8,6 cm <span class="size-divider">•</span> Foto</p>
-                        <p class="size-desc">Pequena, fofa e cheia de personalidade. Perfeita para colar no caderno, presentear em bilhetinhos ou colecionar.</p>
-                        <div class="size-price">A partir de <strong>R$ 0,99</strong>/un.</div>
-                        <button class="btn-size-cta btn-open-polaroid-customizer" id="size-btn-instax">Criar agora <i class="fa-solid fa-arrow-right"></i></button>
-                    </div>
-                </div>
-
-                <!-- Instax Square -->
-                <div class="size-item" id="size-item-square" data-size="instax-square">
-                    <div class="size-polaroid-wrapper">
-                        <div class="polaroid-card polaroid-instax-square frame-pink size-demo-card">
-                            <div class="photo-container">
-                                <img src="assets/friends.jpg" alt="Instax Quadrada">
-                            </div>
-                            <div class="caption">Instax Square</div>
-                        </div>
-                    </div>
-                    <div class="size-info">
-                        <span class="size-badge size-badge-pink">QUADRADA</span>
-                        <h3>Instax Square</h3>
-                        <p class="size-dims">6,2 × 6,2 cm <span class="size-divider">•</span> Foto</p>
-                        <p class="size-desc">O equilíbrio perfeito entre o clássico e o moderno. Foto quadrada com moldura que combina com qualquer decoração.</p>
-                        <div class="size-price">A partir de <strong>R$ 1,09</strong>/un.</div>
-                        <button class="btn-size-cta btn-open-polaroid-customizer" id="size-btn-square">Criar agora <i class="fa-solid fa-arrow-right"></i></button>
-                    </div>
-                </div>
-
-                <!-- Horizontal -->
-                <div class="size-item size-item-alt" id="size-item-horizontal" data-size="horizontal">
-                    <div class="size-polaroid-wrapper">
-                        <div class="polaroid-card polaroid-horizontal frame-floral size-demo-card">
-                            <div class="photo-container">
-                                <img src="assets/sunset.jpg" alt="Horizontal">
-                            </div>
-                            <div class="caption">Wide Landscape</div>
-                        </div>
-                    </div>
-                    <div class="size-info">
-                        <span class="size-badge size-badge-dark">PANORÂMICA</span>
-                        <h3>Polaroid Horizontal</h3>
-                        <p class="size-dims">10,2 × 7,6 cm <span class="size-divider">•</span> Foto</p>
-                        <p class="size-desc">Feita para paisagens e fotos em grupo. O formato wide dá uma sensação cinematográfica única às suas memórias.</p>
-                        <div class="size-price">A partir de <strong>R$ 1,19</strong>/un.</div>
-                        <button class="btn-size-cta btn-open-polaroid-customizer" id="size-btn-horizontal">Criar agora <i class="fa-solid fa-arrow-right"></i></button>
-                    </div>
-                </div>
+            <!-- Single-row display, polaroids bottom-aligned like reference image -->
+            <div class="sizes-lineup" id="sizes-lineup">
 
                 <!-- Mini -->
-                <div class="size-item" id="size-item-mini" data-size="mini">
-                    <div class="size-polaroid-wrapper">
-                        <div class="polaroid-card polaroid-mini frame-dark size-demo-card">
+                <div class="lineup-item" id="lineup-mini" data-size="mini">
+                    <div class="lineup-card-wrap">
+                        <div class="polaroid-card polaroid-mini frame-dark lineup-demo-card" id="lineup-card-mini">
                             <div class="photo-container">
                                 <img src="assets/pet.jpg" alt="Mini Polaroid">
                             </div>
                             <div class="caption">Mini ♥</div>
                         </div>
                     </div>
-                    <div class="size-info">
-                        <span class="size-badge">COMPACTA</span>
-                        <h3>Mini Polaroid</h3>
-                        <p class="size-dims">4,6 × 4,6 cm <span class="size-divider">•</span> Foto</p>
-                        <p class="size-desc">A menor da família, mas não menos especial. Ótima para porta-retratos, carteiras e embalagens de presente.</p>
-                        <div class="size-price">A partir de <strong>R$ 0,79</strong>/un.</div>
-                        <button class="btn-size-cta btn-open-polaroid-customizer" id="size-btn-mini">Criar agora <i class="fa-solid fa-arrow-right"></i></button>
+                    <div class="lineup-info">
+                        <span class="lineup-name">Mini</span>
+                        <span class="lineup-dims">4,6 × 4,6 cm</span>
+                        <span class="lineup-price">R$ 0,79/un.</span>
+                        <button class="btn-lineup-cta btn-open-polaroid-customizer" id="lineup-btn-mini">Criar</button>
                     </div>
                 </div>
 
-            </div><!-- /sizes-stage -->
-
-            <!-- Visual comparison ruler -->
-            <div class="sizes-ruler-wrap" id="sizes-ruler-wrap">
-                <p class="sizes-ruler-label">Comparativo de tamanho real</p>
-                <div class="sizes-ruler">
-                    <div class="ruler-item ruler-normal" title="Polaroid Normal">
-                        <div class="ruler-bar"></div>
-                        <span>Normal</span>
+                <!-- Instax Mini -->
+                <div class="lineup-item" id="lineup-instax" data-size="instax">
+                    <div class="lineup-card-wrap">
+                        <div class="polaroid-card polaroid-instax frame-vintage lineup-demo-card" id="lineup-card-instax">
+                            <div class="photo-container">
+                                <img src="assets/travel.jpg" alt="Instax Mini">
+                            </div>
+                            <div class="caption">Instax Mini</div>
+                        </div>
                     </div>
-                    <div class="ruler-item ruler-horizontal" title="Horizontal">
-                        <div class="ruler-bar"></div>
-                        <span>Horizontal</span>
-                    </div>
-                    <div class="ruler-item ruler-square" title="Instax Square">
-                        <div class="ruler-bar"></div>
-                        <span>Square</span>
-                    </div>
-                    <div class="ruler-item ruler-instax" title="Instax Mini">
-                        <div class="ruler-bar"></div>
-                        <span>Instax Mini</span>
-                    </div>
-                    <div class="ruler-item ruler-mini" title="Mini">
-                        <div class="ruler-bar"></div>
-                        <span>Mini</span>
+                    <div class="lineup-info">
+                        <span class="lineup-name">Instax Mini</span>
+                        <span class="lineup-dims">5,4 × 8,6 cm</span>
+                        <span class="lineup-price">R$ 0,99/un.</span>
+                        <button class="btn-lineup-cta btn-open-polaroid-customizer" id="lineup-btn-instax">Criar</button>
                     </div>
                 </div>
-            </div>
+
+                <!-- Instax Square -->
+                <div class="lineup-item" id="lineup-square" data-size="instax-square">
+                    <div class="lineup-card-wrap">
+                        <div class="polaroid-card polaroid-instax-square frame-pink lineup-demo-card" id="lineup-card-square">
+                            <div class="photo-container">
+                                <img src="assets/friends.jpg" alt="Instax Square">
+                            </div>
+                            <div class="caption">Square</div>
+                        </div>
+                    </div>
+                    <div class="lineup-info">
+                        <span class="lineup-name">Instax Square</span>
+                        <span class="lineup-dims">6,2 × 6,2 cm</span>
+                        <span class="lineup-price">R$ 1,09/un.</span>
+                        <button class="btn-lineup-cta btn-open-polaroid-customizer" id="lineup-btn-square">Criar</button>
+                    </div>
+                </div>
+
+                <!-- Horizontal -->
+                <div class="lineup-item" id="lineup-horizontal" data-size="horizontal">
+                    <div class="lineup-card-wrap">
+                        <div class="polaroid-card polaroid-horizontal frame-floral lineup-demo-card" id="lineup-card-horizontal">
+                            <div class="photo-container">
+                                <img src="assets/sunset.jpg" alt="Horizontal">
+                            </div>
+                            <div class="caption">Wide</div>
+                        </div>
+                    </div>
+                    <div class="lineup-info">
+                        <span class="lineup-name">Wide Landscape</span>
+                        <span class="lineup-dims">10,2 × 7,6 cm</span>
+                        <span class="lineup-price">R$ 1,19/un.</span>
+                        <button class="btn-lineup-cta btn-open-polaroid-customizer" id="lineup-btn-horizontal">Criar</button>
+                    </div>
+                </div>
+
+                <!-- Normal (largest, placed last like the reference) -->
+                <div class="lineup-item" id="lineup-normal" data-size="normal">
+                    <div class="lineup-card-wrap">
+                        <div class="polaroid-card polaroid-normal frame-classic lineup-demo-card" id="lineup-card-normal">
+                            <div class="photo-container">
+                                <img src="assets/couple.jpg" alt="Polaroid Normal">
+                            </div>
+                            <div class="caption">Polaroid ♡</div>
+                        </div>
+                    </div>
+                    <div class="lineup-info">
+                        <span class="lineup-name">Polaroid Normal</span>
+                        <span class="lineup-dims">7,9 × 7,9 cm</span>
+                        <span class="lineup-price">R$ 0,89/un.</span>
+                        <button class="btn-lineup-cta btn-open-polaroid-customizer" id="lineup-btn-normal">Criar</button>
+                    </div>
+                </div>
+
+            </div><!-- /sizes-lineup -->
 
         </div>
     </section>
+
 
     <!-- ==========================================================================
        PRODUCTS SECTION

@@ -723,11 +723,10 @@ nav ul li:hover .dropdown-menu {
 }
 
 /* ==========================================================================
-/* ==========================================================================
-   SIZES COMPARISON SECTION
+   SIZES COMPARISON SECTION — single bottom-aligned lineup
    ========================================================================== */
 .sizes-section {
-    padding: 90px 0 80px;
+    padding: 90px 0 100px;
     background: var(--bg-light);
     overflow: hidden;
 }
@@ -737,207 +736,130 @@ nav ul li:hover .dropdown-menu {
     color: var(--text-muted);
     font-size: 15px;
     max-width: 580px;
-    margin: 0 auto 60px;
+    margin: 0 auto 70px;
     line-height: 1.6;
 }
 
-/* Each size row: alternating polaroid-left/right */
-.sizes-stage {
+/* ---- Main lineup row ---- */
+.sizes-lineup {
+    display: flex;
+    align-items: flex-end;          /* bottom-align: taller cards rise higher */
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;                /* wraps on smaller screens */
+    padding-bottom: 8px;
+}
+
+/* Each column: card on top, info below */
+.lineup-item {
     display: flex;
     flex-direction: column;
-    gap: 0;
-}
-
-.size-item {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
     align-items: center;
-    gap: 60px;
-    padding: 60px 0;
-    border-bottom: 1px solid var(--border-color);
+    gap: 20px;
+    /* Entrance animation */
     opacity: 0;
-    transform: translateY(30px);
-    transition: opacity 0.5s ease, transform 0.5s ease;
+    transform: translateY(40px);
+    transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.23,1,0.32,1);
 }
 
-.size-item.visible {
+.lineup-item.visible {
     opacity: 1;
     transform: translateY(0);
 }
 
-/* Alternate: text on left, photo on right */
-.size-item-alt {
-    grid-template-columns: 1fr 1fr;
-}
-.size-item-alt .size-polaroid-wrapper { order: 2; }
-.size-item-alt .size-info { order: 1; }
+/* Stagger delays for entrance animation */
+.lineup-item:nth-child(1) { transition-delay: 0s;    }
+.lineup-item:nth-child(2) { transition-delay: 0.1s;  }
+.lineup-item:nth-child(3) { transition-delay: 0.2s;  }
+.lineup-item:nth-child(4) { transition-delay: 0.3s;  }
+.lineup-item:nth-child(5) { transition-delay: 0.4s;  }
 
-.size-polaroid-wrapper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 260px;
-}
-
-/* Demo cards get a hover lift + slight 3D tilt */
-.size-demo-card {
-    transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.4s ease !important;
-    cursor: default !important;
-    will-change: transform;
-}
-
-.size-demo-card:hover {
-    transform: scale(1.06) rotate(-2deg) translateY(-8px) !important;
-    box-shadow: 0 28px 55px rgba(28, 28, 26, 0.18), 0 10px 22px rgba(28, 28, 26, 0.1) !important;
-}
-
-/* Size info text */
-.size-info {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    max-width: 420px;
-}
-
-.size-badge {
-    display: inline-block;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    color: var(--text-muted);
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    padding: 4px 10px;
-    border-radius: 50px;
-    width: fit-content;
-}
-
-.size-badge-warm { background: #fdf3e8; color: #c07c2a; border-color: #f2d7a8; }
-.size-badge-pink { background: #fce8ec; color: #b04060; border-color: #f2b8c6; }
-.size-badge-dark { background: #2a2a28; color: #d4cfc4; border-color: #3a3a38; }
-
-.size-info h3 {
-    font-family: var(--font-heading);
-    font-size: 28px;
-    font-weight: 700;
-    color: var(--text-main);
-    line-height: 1.15;
-    margin: 0;
-}
-
-.size-dims {
-    font-size: 13px;
-    color: var(--text-muted);
-    font-weight: 500;
-    margin: 0;
-}
-
-.size-divider {
-    margin: 0 6px;
-    opacity: 0.4;
-}
-
-.size-desc {
-    font-size: 15px;
-    color: var(--text-body);
-    line-height: 1.65;
-    margin: 0;
-}
-
-.size-price {
-    font-size: 14px;
-    color: var(--text-muted);
-    font-weight: 500;
-}
-
-.size-price strong {
-    font-size: 20px;
-    color: var(--text-main);
-    font-weight: 700;
-    font-family: var(--font-heading);
-}
-
-.btn-size-cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 24px;
-    border-radius: 50px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    border: 1.5px solid var(--text-main);
-    background: transparent;
-    color: var(--text-main);
-    transition: background 0.25s ease, color 0.25s ease, transform 0.2s ease;
-    width: fit-content;
-    font-family: var(--font-body);
-}
-
-.btn-size-cta:hover {
-    background: var(--text-main);
-    color: var(--bg-light);
-    transform: translateY(-2px);
-}
-
-/* Ruler comparison */
-.sizes-ruler-wrap {
-    margin-top: 70px;
-    text-align: center;
-}
-
-.sizes-ruler-label {
-    font-size: 11px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    margin-bottom: 24px;
-    font-weight: 600;
-}
-
-.sizes-ruler {
+/* Card wrapper: bottom-aligns the card within the flex row */
+.lineup-card-wrap {
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    gap: 20px;
-    height: 120px;
 }
 
-.ruler-item {
+/* Demo polaroid card hover effect */
+.lineup-demo-card {
+    cursor: default !important;
+    transition: transform 0.45s cubic-bezier(0.23, 1, 0.32, 1),
+                box-shadow 0.45s ease !important;
+    will-change: transform;
+}
+
+.lineup-item:hover .lineup-demo-card {
+    transform: translateY(-14px) rotate(-2deg) scale(1.04) !important;
+    box-shadow: 0 32px 60px rgba(28, 28, 26, 0.2), 0 12px 24px rgba(28, 28, 26, 0.1) !important;
+}
+
+/* Info block below each card */
+.lineup-info {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
+    gap: 4px;
+    text-align: center;
 }
 
-.ruler-item span {
+.lineup-name {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-main);
+    white-space: nowrap;
+}
+
+.lineup-dims {
     font-size: 11px;
     color: var(--text-muted);
     font-weight: 500;
     white-space: nowrap;
 }
 
-.ruler-bar {
-    border-radius: 4px 4px 0 0;
-    background: var(--accent-caramel);
-    opacity: 0.25;
-    width: 42px;
-    transition: opacity 0.3s ease, transform 0.3s ease;
+.lineup-price {
+    font-size: 11px;
+    color: var(--accent-caramel);
+    font-weight: 600;
+    white-space: nowrap;
 }
 
-.ruler-item:hover .ruler-bar {
-    opacity: 0.6;
-    transform: scaleY(1.03);
-    transform-origin: bottom;
+.btn-lineup-cta {
+    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 18px;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--text-main);
+    background: transparent;
+    color: var(--text-main);
+    font-family: var(--font-body);
+    transition: background 0.22s ease, color 0.22s ease, transform 0.18s ease;
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+    transition: background 0.22s ease, color 0.22s ease,
+                opacity 0.3s ease, transform 0.3s ease;
 }
 
-/* Widths proportional to real sizes */
-.ruler-normal   .ruler-bar { height: 90px;  background: hsl(30,  60%, 62%); }
-.ruler-horizontal .ruler-bar { height: 76px;  background: hsl(200, 40%, 60%); width: 56px; }
-.ruler-square   .ruler-bar { height: 70px;  background: hsl(340, 50%, 65%); }
-.ruler-instax   .ruler-bar { height: 86px;  background: hsl(40,  55%, 68%); width: 34px; }
-.ruler-mini     .ruler-bar { height: 60px;  background: hsl(260, 25%, 58%); width: 28px; }
+/* Show CTA on item hover */
+.lineup-item:hover .btn-lineup-cta {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.btn-lineup-cta:hover {
+    background: var(--text-main);
+    color: var(--bg-light);
+    transform: translateY(-2px) !important;
+}
+
 
 /* ==========================================================================
    PRODUCTS SECTION
