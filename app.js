@@ -87,104 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ==========================================================================
-    // 🎨 GERADOR DE ELEMENTOS DE SHAPE ALEATÓRIOS (assets/shapes_png/)
-    // ==========================================================================
-    const shapesContainer = document.getElementById('hero-shapes-container');
-    
-    function cycleBackgroundShapes() {
-        if (!shapesContainer) return;
-        
-        const oldShapes = Array.from(shapesContainer.querySelectorAll('.bg-shape'));
-        
-        if (oldShapes.length > 0) {
-            // Animar saída das formas antigas
-            gsap.to(oldShapes, {
-                opacity: 0,
-                scale: 0.4,
-                duration: 1.0,
-                stagger: 0.05,
-                ease: "power2.inOut",
-                onComplete: () => {
-                    oldShapes.forEach(s => s.remove());
-                    renderNewShapes();
-                }
-            });
-        } else {
-            renderNewShapes();
-        }
-        
-        function renderNewShapes() {
-            const shapeCount = 5 + Math.floor(Math.random() * 2);
-            const totalAvailableShapes = 38;
-            
-            for (let i = 0; i < shapeCount; i++) {
-                const randomNum = Math.floor(Math.random() * totalAvailableShapes) + 1;
-                const numStr = randomNum < 10 ? `0${randomNum}` : `${randomNum}`;
-                const shapeImgSrc = `assets/shapes_png/Abstract modern trendy shapes set png-${numStr}.png`;
-                
-                const img = document.createElement('img');
-                img.src = shapeImgSrc;
-                img.className = 'bg-shape';
-                img.alt = `Shape Decorativo ${numStr}`;
-                
-                const size = Math.random() * 50 + 40;
-                const left = Math.random() * 85 + 5;
-                const top = Math.random() * 80 + 10;
-                const rotation = Math.random() * 360;
-                const finalScale = Math.random() * 0.4 + 0.8;
-                
-                gsap.set(img, {
-                    width: size,
-                    height: size,
-                    left: `${left}%`,
-                    top: `${top}%`,
-                    rotation: rotation,
-                    scale: 0.3,
-                    opacity: 0,
-                    xPercent: -50,
-                    yPercent: -50
-                });
-                
-                shapesContainer.appendChild(img);
-                
-                gsap.to(img, {
-                    opacity: 0.12,
-                    scale: finalScale,
-                    duration: 1.2,
-                    ease: "power2.out",
-                    delay: i * 0.08
-                });
-                
-                animateBackgroundShape(img);
-            }
-        }
-    }
-    
-    function animateBackgroundShape(img) {
-        const floatDuration = Math.random() * 15 + 15;
-        const rotationDuration = Math.random() * 40 + 40;
-        const moveX = (Math.random() * 40) - 20;
-        const moveY = (Math.random() * 40) - 20;
-        
-        gsap.to(img, {
-            rotation: "+=360",
-            duration: rotationDuration,
-            ease: "none",
-            repeat: -1
-        });
-        
-        gsap.to(img, {
-            x: `+=${moveX}`,
-            y: `+=${moveY}`,
-            duration: floatDuration,
-            ease: "sine.inOut",
-            yoyo: true,
-            repeat: -1
-        });
-    }
-    
-    cycleBackgroundShapes();
+
 
     // ==========================================================================
     // ✍️ DIVISOR DE TEXTO PARA ANIMAÇÃO DE LETRAS (Anime.js)
@@ -309,16 +212,31 @@ document.addEventListener('DOMContentLoaded', () => {
         typeChar();
     }
 
-    function createHeroPolaroid(photoData, index, total) {
+    // 3D coordinates for polaroids in the arc
+    const pos3D = [
+        { x: -260, y: -20, z: -160, rX: 4, rY: 28, rZ: -8, zIndex: 11 },
+        { x: -130, y: 15, z: -70, rX: -2, rY: 14, rZ: -3, zIndex: 12 },
+        { x: 0, y: -15, z: 30, rX: 5, rY: -2, rZ: 4, zIndex: 13 },
+        { x: 130, y: 20, z: -70, rX: -4, rY: -14, rZ: 2, zIndex: 12 },
+        { x: 260, y: -10, z: -160, rX: 3, rY: -28, rZ: 8, zIndex: 11 }
+    ];
+
+    function getResponsiveX(baseX) {
+        const width = window.innerWidth;
+        if (width < 480) return baseX * 0.35;
+        if (width < 768) return baseX * 0.65;
+        return baseX;
+    }
+
+    function createHeroPolaroid3D(photoData, index) {
         const card = document.createElement('div');
         
-        // Randomizar o tamanho e a moldura
-        const sizeClass = sizeClasses[Math.floor(Math.random() * sizeClasses.length)];
-        const frameClass = frameClasses[Math.floor(Math.random() * frameClasses.length)];
+        // Randomize the frame style slightly for visual richness, but keep normal size
+        const sizeClass = 'polaroid-normal';
+        const frameClass = frameClasses[index % frameClasses.length];
         
         card.className = `polaroid-card ${sizeClass} ${frameClass}`;
         
-        // Estrutura HTML da Polaroid gerada (legenda começa vazia para animar)
         card.innerHTML = `
             <div class="photo-container">
                 <img src="${photoData.src}" alt="${photoData.caption}">
@@ -326,137 +244,117 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="caption"></div>
         `;
         
-        // Posicionar a polaroid em quadrantes para evitar sobreposição excessiva na Hero
-        const stageWidth = heroDeck.offsetWidth || 500;
-        const stageHeight = heroDeck.offsetHeight || 500;
+        const pos = pos3D[index];
+        const responsiveX = getResponsiveX(pos.x);
         
-        // Quadrantes lógicos
-        let left, top;
-        if (total === 4) {
-            const quad = index % 4;
-            left = (quad % 2) * (stageWidth * 0.45) + (Math.random() * 40);
-            top = Math.floor(quad / 2) * (stageHeight * 0.4) + (Math.random() * 30) + 20;
-        } else {
-            const quad = index % 5;
-            left = (quad % 3) * (stageWidth * 0.3) + (Math.random() * 50);
-            top = Math.floor(quad / 3) * (stageHeight * 0.45) + (Math.random() * 40) + 10;
-        }
-
-        // Aplicar estilos de posições
         gsap.set(card, {
-            left: left,
-            top: top,
-            rotation: (Math.random() * 24) - 12,
-            scale: 0.8 + (Math.random() * 0.3),
-            zIndex: index + 10
+            left: "50%",
+            top: "50%",
+            xPercent: -50,
+            yPercent: -50,
+            x: responsiveX,
+            y: pos.y,
+            z: pos.z,
+            rotationX: pos.rX,
+            rotationY: pos.rY,
+            rotationZ: pos.rZ,
+            zIndex: pos.zIndex
         });
-
+        
         heroDeck.appendChild(card);
         
-        // Habilitar Draggable da GSAP para poder arrastar e jogar as fotos
-        Draggable.create(card, {
-            type: "x,y",
-            edgeResistance: 0.65,
-            bounds: heroDeck,
-            inertia: true,
-            onClick: function() {
-                // Trazer para frente no clique
-                gsap.set(card, { zIndex: ++maxZIndex });
-            },
-            onDragStart: function() {
-                gsap.set(card, { zIndex: ++maxZIndex });
-            }
+        // Add click zoom-in interaction matching the video focus transitions
+        card.addEventListener('click', () => {
+            maxZIndex++;
+            gsap.to(card, {
+                z: 160,
+                x: 0,
+                y: 0,
+                rotationX: 0,
+                rotationY: 0,
+                rotationZ: (Math.random() * 8) - 4,
+                duration: 0.8,
+                ease: "power3.out",
+                overwrite: "auto",
+                onComplete: () => {
+                    setTimeout(() => {
+                        gsap.to(card, {
+                            x: getResponsiveX(pos.x),
+                            y: pos.y,
+                            z: pos.z,
+                            rotationX: pos.rX,
+                            rotationY: pos.rY,
+                            rotationZ: pos.rZ,
+                            duration: 0.8,
+                            ease: "power3.out",
+                            overwrite: "auto"
+                        });
+                    }, 2500);
+                }
+            });
         });
-
+        
         return card;
     }
 
     let maxZIndex = 20;
 
-    // Iniciar ou trocar rodada de fotos flutuantes
-    function cycleHeroPolaroids() {
-        const count = 4 + Math.floor(Math.random() * 2); // Mostra 4 ou 5 fotos
+    function init3DGallery() {
+        if (!heroDeck) return;
         
-        // Trocar os shapes de fundo em sincronia com as polaroids
-        cycleBackgroundShapes();
+        heroDeck.innerHTML = '';
+        currentHeroCards = [];
         
-        // Animação de saída das fotos atuais
-        if (currentHeroCards.length > 0) {
-            gsap.to(currentHeroCards, {
+        // Create 5 cards (matching the pool size)
+        const count = Math.min(photoPool.length, 5);
+        for (let i = 0; i < count; i++) {
+            const photoData = photoPool[i];
+            const customCaption = Math.random() > 0.4 ? photoData.caption : captionsPool[Math.floor(Math.random() * captionsPool.length)];
+            
+            const card = createHeroPolaroid3D({ src: photoData.src, caption: customCaption }, i);
+            currentHeroCards.push(card);
+            
+            // Entrance animation (3D fly-in)
+            gsap.from(card, {
                 opacity: 0,
-                scale: 0.5,
-                y: (i) => i % 2 === 0 ? -150 : 150,
-                x: (i) => i % 2 === 0 ? 150 : -150,
-                rotation: () => (Math.random() * 90) - 45,
-                duration: 1.2,
-                stagger: 0.1,
-                ease: "power2.inOut",
+                scale: 0.2,
+                z: -600,
+                x: (Math.random() * 200) - 100,
+                y: (Math.random() * 200) - 100,
+                rotationX: (Math.random() * 120) - 60,
+                rotationY: (Math.random() * 120) - 60,
+                rotationZ: (Math.random() * 90) - 45,
+                duration: 1.8,
+                delay: i * 0.15,
+                ease: "power4.out",
+                onStart: () => {
+                    setTimeout(() => {
+                        typeCaption(card, customCaption);
+                    }, 500);
+                },
                 onComplete: () => {
-                    // Remover elementos antigos
-                    currentHeroCards.forEach(c => c.remove());
-                    currentHeroCards = [];
-                    renderNewRound();
+                    startFloatingAnimation3D(card, i);
                 }
-            });
-        } else {
-            renderNewRound();
-        }
-
-        function renderNewRound() {
-            // Obter sub-seleção de fotos da pool de forma circular
-            const roundPhotos = [];
-            for (let i = 0; i < count; i++) {
-                const photo = photoPool[photoIndex];
-                // Randomizar a legenda um pouco
-                const customCaption = Math.random() > 0.4 ? photo.caption : captionsPool[Math.floor(Math.random() * captionsPool.length)];
-                roundPhotos.push({
-                    src: photo.src,
-                    caption: customCaption
-                });
-                photoIndex = (photoIndex + 1) % photoPool.length;
-            }
-
-            // Criar e animar a entrada dos novos cards
-            roundPhotos.forEach((photoData, idx) => {
-                const card = createHeroPolaroid(photoData, idx, count);
-                currentHeroCards.push(card);
-                
-                // Animação de entrada (surge do centro ou escala com bounce)
-                gsap.from(card, {
-                    opacity: 0,
-                    scale: 0,
-                    x: (Math.random() * 100) - 50,
-                    y: (Math.random() * 100) - 50,
-                    rotation: (Math.random() * 180) - 90,
-                    duration: 1.2,
-                    delay: idx * 0.15,
-                    ease: "back.out(1.5)",
-                    onStart: () => {
-                        // Iniciar efeito de escrita com um pequeno atraso após o card começar a surgir
-                        setTimeout(() => {
-                            typeCaption(card, photoData.caption);
-                        }, 400);
-                    },
-                    onComplete: () => {
-                        // Iniciar flutuação sutil contínua
-                        startFloatingAnimation(card);
-                    }
-                });
             });
         }
     }
 
-    // Animação contínua e suave de flutuação
-    function startFloatingAnimation(card) {
-        if (!card.parentNode) return; // Se já foi removido
+    function startFloatingAnimation3D(card, index) {
+        if (!card.parentNode) return;
         
-        const floatY = (Math.random() * 15) + 5;
-        const floatRot = (Math.random() * 4) - 2;
-        const duration = (Math.random() * 2) + 3;
+        const floatY = (Math.random() * 12) + 6;
+        const floatX = (Math.random() * 6) - 3;
+        const rotX = (Math.random() * 3) - 1.5;
+        const rotY = (Math.random() * 3) - 1.5;
+        const rotZ = (Math.random() * 2) - 1;
+        const duration = (Math.random() * 2) + 4;
 
         gsap.to(card, {
+            x: `+=${floatX}`,
             y: `+=${floatY}`,
-            rotation: `+=${floatRot}`,
+            rotationX: `+=${rotX}`,
+            rotationY: `+=${rotY}`,
+            rotationZ: `+=${rotZ}`,
             duration: duration,
             yoyo: true,
             repeat: -1,
@@ -464,9 +362,60 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Inicializar o ciclo e configurar intervalo (a cada 9 segundos troca as fotos)
-    cycleHeroPolaroids();
-    setInterval(cycleHeroPolaroids, 9000);
+    // Set up cinematic drift camera & mouse parallax LERP system
+    let mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
+    let camera = { rx: 0, ry: 0, z: 0 };
+    let autoCamera = { rx: 0, ry: 0, z: 0 };
+    
+    // Auto drift animation (simulating slow camera moves)
+    gsap.to(autoCamera, {
+        rx: 2.5,
+        ry: 3.5,
+        z: 15,
+        duration: 12,
+        yoyo: true,
+        repeat: -1,
+        ease: "sine.inOut"
+    });
+    
+    const heroSection = document.querySelector('.hero');
+    if (heroSection) {
+        heroSection.addEventListener('mousemove', (e) => {
+            const rect = heroSection.getBoundingClientRect();
+            const normX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            const normY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+            
+            mouse.targetX = normX * 10; // max rotation Y (degrees)
+            mouse.targetY = -normY * 6; // max rotation X (degrees)
+        });
+        
+        heroSection.addEventListener('mouseleave', () => {
+            mouse.targetX = 0;
+            mouse.targetY = 0;
+        });
+    }
+    
+    // Smooth frame tick update
+    gsap.ticker.add(() => {
+        mouse.x += (mouse.targetX - mouse.x) * 0.06;
+        mouse.y += (mouse.targetY - mouse.y) * 0.06;
+        
+        camera.rx = autoCamera.rx + mouse.y;
+        camera.ry = autoCamera.ry + mouse.x;
+        camera.z = autoCamera.z;
+        
+        const scene = document.getElementById('hero-3d-scene');
+        if (scene) {
+            gsap.set(scene, {
+                rotationX: camera.rx,
+                rotationY: camera.ry,
+                z: camera.z
+            });
+        }
+    });
+
+    // Initialize 3D gallery
+    init3DGallery();
 
     // ==========================================================================
     // INTERAÇÕES GERAIS DE NAVEGAÇÃO E ANIMAÇÃO ENTRADA (GSAP)

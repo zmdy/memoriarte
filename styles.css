@@ -401,7 +401,82 @@ nav ul li:hover .dropdown-menu {
     display: flex;
     align-items: center;
     overflow: hidden;
-    background-color: var(--bg-light);
+    background: radial-gradient(circle at 60% 40%, rgba(254, 253, 250, 1) 0%, rgba(250, 246, 238, 1) 35%, rgba(240, 230, 222, 1) 70%, rgba(229, 212, 226, 0.9) 100%);
+}
+
+.hero-bokeh-wrapper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.bokeh-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.45;
+    mix-blend-mode: multiply;
+    animation: floatBokeh 25s infinite alternate ease-in-out;
+    will-change: transform;
+}
+
+.orb-1 {
+    width: 350px;
+    height: 350px;
+    background: radial-gradient(circle, rgba(240, 192, 180, 0.8) 0%, rgba(240, 192, 180, 0) 70%);
+    top: 10%;
+    left: 15%;
+    animation-duration: 28s;
+}
+
+.orb-2 {
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(215, 189, 226, 0.7) 0%, rgba(215, 189, 226, 0) 70%);
+    bottom: 15%;
+    right: 10%;
+    animation-delay: -5s;
+    animation-duration: 32s;
+}
+
+.orb-3 {
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(249, 231, 159, 0.7) 0%, rgba(249, 231, 159, 0) 70%);
+    top: 40%;
+    right: 25%;
+    animation-delay: -12s;
+    animation-duration: 24s;
+}
+
+.orb-4 {
+    width: 250px;
+    height: 250px;
+    background: radial-gradient(circle, rgba(169, 204, 227, 0.5) 0%, rgba(169, 204, 227, 0) 70%);
+    bottom: 5%;
+    left: 30%;
+    animation-delay: -18s;
+    animation-duration: 30s;
+}
+
+@keyframes floatBokeh {
+    0% {
+        transform: translate(0, 0) scale(1) rotate(0deg);
+    }
+    33% {
+        transform: translate(30px, -50px) scale(1.1) rotate(120deg);
+    }
+    66% {
+        transform: translate(-20px, 20px) scale(0.9) rotate(240deg);
+    }
+    100% {
+        transform: translate(0, 0) scale(1) rotate(360deg);
+    }
 }
 
 .hero-grid {
@@ -409,6 +484,8 @@ nav ul li:hover .dropdown-menu {
     grid-template-columns: 1.1fr 1fr;
     gap: 48px;
     align-items: center;
+    position: relative;
+    z-index: 10;
 }
 
 .hero-tag {
@@ -479,44 +556,46 @@ nav ul li:hover .dropdown-menu {
     color: var(--text-muted);
 }
 
-/* Hero Right Side - Minimal floating deck */
+/* Hero Right Side - Immersive 3D Space */
 .hero-visual {
     position: relative;
-    height: 520px;
+    height: 560px;
     width: 100%;
+    perspective: 1200px;
+    perspective-origin: 50% 50%;
+    overflow: visible;
 }
 
-#hero-photo-deck {
-    position: absolute;
-    top: 0;
-    left: 0;
+.hero-3d-scene {
     width: 100%;
     height: 100%;
-    z-index: 5;
+    position: absolute;
+    transform-style: preserve-3d;
+    will-change: transform;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-#hero-photo-deck .polaroid-card {
+.photo-deck-3d {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+}
+
+.photo-deck-3d .polaroid-card {
     position: absolute;
     will-change: transform, opacity;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    transition: box-shadow 0.4s ease, transform 0.1s ease;
+    box-shadow: 0 15px 35px rgba(28, 28, 26, 0.12), 0 5px 15px rgba(28, 28, 26, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.8);
 }
 
-.hero-shapes-bg {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-    pointer-events: none;
-    overflow: hidden;
-}
-
-.bg-shape {
-    position: absolute;
-    opacity: 0.12;
-    filter: sepia(0.25) saturate(0.5);
-    pointer-events: none;
-    will-change: transform;
+.photo-deck-3d .polaroid-card:hover {
+    box-shadow: 0 25px 55px rgba(28, 28, 26, 0.2), 0 10px 25px rgba(28, 28, 26, 0.1);
 }
 
 .floating-elements {

@@ -57,6 +57,15 @@
        ========================================================================== -->
     <section class="hero">
         <div id="particles-js"></div>
+        
+        <!-- Bokeh background elements -->
+        <div class="hero-bokeh-wrapper">
+            <div class="bokeh-orb orb-1"></div>
+            <div class="bokeh-orb orb-2"></div>
+            <div class="bokeh-orb orb-3"></div>
+            <div class="bokeh-orb orb-4"></div>
+        </div>
+
         <div class="container hero-grid">
             <div class="hero-content">
                 <div class="hero-tag" id="hero-badge">
@@ -110,9 +119,10 @@
             </div>
             
             <div class="hero-visual" id="hero-interactive-stage">
-                <!-- Dynamic/Floating Polaroids deck (generated 100% via JS) -->
-                <div id="hero-photo-deck"></div>
-                <div class="hero-shapes-bg" id="hero-shapes-container"></div>
+                <!-- 3D Perspective Scene for Polaroids -->
+                <div class="hero-3d-scene" id="hero-3d-scene">
+                    <div id="hero-photo-deck" class="photo-deck-3d"></div>
+                </div>
             </div>
         </div>
     </section>
