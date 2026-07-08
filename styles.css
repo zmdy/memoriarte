@@ -58,7 +58,7 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-body); /* Default to clean Sans-Serif */
-    font-weight: 700;
+    font-weight: 500;              /* Reduced weight for Outfit */
     line-height: 1.2;
     color: var(--text-main);
 }
@@ -506,8 +506,8 @@ nav ul li:hover .dropdown-menu {
 }
 
 .hero-title {
-    font-size: 50px;
-    font-weight: 700;
+    font-size: 54px;
+    font-weight: 500;
     color: var(--text-main);
     line-height: 1.15;
     margin-bottom: 24px;
@@ -648,7 +648,7 @@ nav ul li:hover .dropdown-menu {
 }
 
 .how-header h2 {
-    font-size: 34px;
+    font-size: 38px;
 }
 
 .how-nav {
@@ -995,7 +995,7 @@ nav ul li:hover .dropdown-menu {
 }
 
 .section-title {
-    font-size: 32px;
+    font-size: 34px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -1167,7 +1167,7 @@ nav ul li:hover .dropdown-menu {
 }
 
 .inspiration-banner h2 {
-    font-size: 36px;
+    font-size: 40px;
     line-height: 1.2;
     margin-bottom: 16px;
 }
