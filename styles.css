@@ -589,9 +589,13 @@ nav ul li:hover .dropdown-menu {
     will-change: transform, opacity;
     transform-style: preserve-3d;
     backface-visibility: hidden;
-    transition: box-shadow 0.4s ease, transform 0.1s ease;
+    transition: box-shadow 0.4s ease;
     box-shadow: 0 15px 35px rgba(28, 28, 26, 0.12), 0 5px 15px rgba(28, 28, 26, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.8);
+    /* Per-card mouse parallax offset via CSS custom properties */
+    --px: 0px;
+    --py: 0px;
+    translate: var(--px) var(--py);
 }
 
 .photo-deck-3d .polaroid-card:hover {
@@ -719,7 +723,225 @@ nav ul li:hover .dropdown-menu {
 }
 
 /* ==========================================================================
+/* ==========================================================================
+   SIZES COMPARISON SECTION
+   ========================================================================== */
+.sizes-section {
+    padding: 90px 0 80px;
+    background: var(--bg-light);
+    overflow: hidden;
+}
+
+.section-subtitle {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 15px;
+    max-width: 580px;
+    margin: 0 auto 60px;
+    line-height: 1.6;
+}
+
+/* Each size row: alternating polaroid-left/right */
+.sizes-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.size-item {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 60px;
+    padding: 60px 0;
+    border-bottom: 1px solid var(--border-color);
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.size-item.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Alternate: text on left, photo on right */
+.size-item-alt {
+    grid-template-columns: 1fr 1fr;
+}
+.size-item-alt .size-polaroid-wrapper { order: 2; }
+.size-item-alt .size-info { order: 1; }
+
+.size-polaroid-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 260px;
+}
+
+/* Demo cards get a hover lift + slight 3D tilt */
+.size-demo-card {
+    transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.4s ease !important;
+    cursor: default !important;
+    will-change: transform;
+}
+
+.size-demo-card:hover {
+    transform: scale(1.06) rotate(-2deg) translateY(-8px) !important;
+    box-shadow: 0 28px 55px rgba(28, 28, 26, 0.18), 0 10px 22px rgba(28, 28, 26, 0.1) !important;
+}
+
+/* Size info text */
+.size-info {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 420px;
+}
+
+.size-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    padding: 4px 10px;
+    border-radius: 50px;
+    width: fit-content;
+}
+
+.size-badge-warm { background: #fdf3e8; color: #c07c2a; border-color: #f2d7a8; }
+.size-badge-pink { background: #fce8ec; color: #b04060; border-color: #f2b8c6; }
+.size-badge-dark { background: #2a2a28; color: #d4cfc4; border-color: #3a3a38; }
+
+.size-info h3 {
+    font-family: var(--font-heading);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.15;
+    margin: 0;
+}
+
+.size-dims {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin: 0;
+}
+
+.size-divider {
+    margin: 0 6px;
+    opacity: 0.4;
+}
+
+.size-desc {
+    font-size: 15px;
+    color: var(--text-body);
+    line-height: 1.65;
+    margin: 0;
+}
+
+.size-price {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.size-price strong {
+    font-size: 20px;
+    color: var(--text-main);
+    font-weight: 700;
+    font-family: var(--font-heading);
+}
+
+.btn-size-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--text-main);
+    background: transparent;
+    color: var(--text-main);
+    transition: background 0.25s ease, color 0.25s ease, transform 0.2s ease;
+    width: fit-content;
+    font-family: var(--font-body);
+}
+
+.btn-size-cta:hover {
+    background: var(--text-main);
+    color: var(--bg-light);
+    transform: translateY(-2px);
+}
+
+/* Ruler comparison */
+.sizes-ruler-wrap {
+    margin-top: 70px;
+    text-align: center;
+}
+
+.sizes-ruler-label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    font-weight: 600;
+}
+
+.sizes-ruler {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 20px;
+    height: 120px;
+}
+
+.ruler-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.ruler-item span {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.ruler-bar {
+    border-radius: 4px 4px 0 0;
+    background: var(--accent-caramel);
+    opacity: 0.25;
+    width: 42px;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.ruler-item:hover .ruler-bar {
+    opacity: 0.6;
+    transform: scaleY(1.03);
+    transform-origin: bottom;
+}
+
+/* Widths proportional to real sizes */
+.ruler-normal   .ruler-bar { height: 90px;  background: hsl(30,  60%, 62%); }
+.ruler-horizontal .ruler-bar { height: 76px;  background: hsl(200, 40%, 60%); width: 56px; }
+.ruler-square   .ruler-bar { height: 70px;  background: hsl(340, 50%, 65%); }
+.ruler-instax   .ruler-bar { height: 86px;  background: hsl(40,  55%, 68%); width: 34px; }
+.ruler-mini     .ruler-bar { height: 60px;  background: hsl(260, 25%, 58%); width: 28px; }
+
+/* ==========================================================================
    PRODUCTS SECTION
+
    ========================================================================== */
 .products-section {
     padding: 80px 0;

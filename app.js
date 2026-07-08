@@ -280,7 +280,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function cycleHeroScattered() {
         if (!heroDeck) return;
 
-        const count = 5 + Math.floor(Math.random() * 3); // 5–7 cards per round
+        const count = 5; // exactly 5 polaroids max
 
         // Exit animation for current cards
         if (currentHeroCards.length > 0) {
@@ -316,6 +316,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     : '';
 
                 const card = createHeroScatteredPolaroid({ src: photo.src, caption: captionText }, slot, hasCaption);
+
+                // Each card gets a unique parallax attraction force (0.3 – 1.8)
+                // Lower value = more attracted to cursor (moves more), higher = less attracted
+                card._parallaxForce = 0.3 + Math.random() * 1.5;
+
                 currentHeroCards.push(card);
 
                 // Entrance animation: fly in from behind/sides with bounce
@@ -356,61 +361,86 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Set up cinematic drift camera & mouse parallax LERP system
-    let mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
-    let camera = { rx: 0, ry: 0, z: 0 };
-    let autoCamera = { rx: 0, ry: 0, z: 0 };
-
-    // Auto drift animation (simulating slow camera moves)
-    gsap.to(autoCamera, {
-        rx: 2.5,
-        ry: 3.5,
-        z: 15,
-        duration: 12,
-        yoyo: true,
-        repeat: -1,
-        ease: 'sine.inOut'
-    });
+    // Per-card individual parallax mouse tracking
+    // Each card has its own _parallaxForce, creating a layered depth sensation
+    let heroMouseRaw = { x: 0, y: 0 };
+    let heroMouseLerp = { x: 0, y: 0 };
+    let heroMouseActive = false;
 
     const heroSection = document.querySelector('.hero');
     if (heroSection) {
         heroSection.addEventListener('mousemove', (e) => {
             const rect = heroSection.getBoundingClientRect();
-            const normX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-            const normY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-
-            mouse.targetX = normX * 10;
-            mouse.targetY = -normY * 6;
+            // Normalized -1 to +1
+            heroMouseRaw.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            heroMouseRaw.y = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+            heroMouseActive = true;
         });
 
         heroSection.addEventListener('mouseleave', () => {
-            mouse.targetX = 0;
-            mouse.targetY = 0;
+            heroMouseRaw.x = 0;
+            heroMouseRaw.y = 0;
+            heroMouseActive = false;
         });
     }
 
-    // Smooth frame tick update
+    // Per-card offset state (smooth lerp per card)
+    const cardMouseState = new WeakMap();
+
     gsap.ticker.add(() => {
-        mouse.x += (mouse.targetX - mouse.x) * 0.06;
-        mouse.y += (mouse.targetY - mouse.y) * 0.06;
+        // Global lerp of mouse
+        heroMouseLerp.x += (heroMouseRaw.x - heroMouseLerp.x) * 0.07;
+        heroMouseLerp.y += (heroMouseRaw.y - heroMouseLerp.y) * 0.07;
 
-        camera.rx = autoCamera.rx + mouse.y;
-        camera.ry = autoCamera.ry + mouse.x;
-        camera.z = autoCamera.z;
+        // Apply per-card parallax using each card's unique force
+        currentHeroCards.forEach(card => {
+            if (!card.parentNode) return;
+            const force = card._parallaxForce || 1;
 
-        const scene = document.getElementById('hero-3d-scene');
-        if (scene) {
-            gsap.set(scene, {
-                rotationX: camera.rx,
-                rotationY: camera.ry,
-                z: camera.z
+            // Get or create per-card lerp state
+            if (!cardMouseState.has(card)) {
+                cardMouseState.set(card, { cx: 0, cy: 0 });
+            }
+            const state = cardMouseState.get(card);
+
+            // Each card has its own lerp speed too (more force = snappier response)
+            const lerpSpeed = 0.04 + (force / 1.8) * 0.06;
+            const maxShift = 28 * force; // more force = more displacement
+
+            state.cx += (heroMouseLerp.x * maxShift - state.cx) * lerpSpeed;
+            state.cy += (heroMouseLerp.y * maxShift - state.cy) * lerpSpeed;
+
+            // Apply as an additional x/y offset on top of float animation
+            // We use a CSS custom property approach to not conflict with GSAP float
+            gsap.set(card, {
+                '--px': `${state.cx}px`,
+                '--py': `${state.cy}px`
             });
-        }
+        });
     });
 
     // Initialize cycling gallery (cycle every 9s)
     cycleHeroScattered();
     setInterval(cycleHeroScattered, 9000);
+
+    // ==========================================================================
+    // SIZES SECTION - Scroll Reveal via IntersectionObserver
+    // ==========================================================================
+    const sizeItems = document.querySelectorAll('.size-item');
+    if (sizeItems.length > 0) {
+        const sizeObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry, i) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('visible');
+                    }, i * 120);
+                    sizeObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.15 });
+
+        sizeItems.forEach(item => sizeObserver.observe(item));
+    }
 
     // ==========================================================================
     // INTERAÇÕES GERAIS DE NAVEGAÇÃO E ANIMAÇÃO ENTRADA (GSAP)
