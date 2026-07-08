@@ -13,6 +13,8 @@
     --text-muted: #7a7e82;      /* --grafite-soft */
     --accent-caramel: #c97c54;  /* --terracota */
     --accent-hover: #b86b43;
+    --accent-cyan: #0ad9ff;     /* --ciano */
+    --accent-teal: #0a8fa8;     /* --petroleo */
     --border-color: rgba(38, 40, 42, 0.10); /* --line */
     
     /* Shadows & Border Radii */
@@ -94,7 +96,7 @@ img {
     border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: var(--accent-caramel);
+    background: var(--accent-teal);
 }
 
 /* ==========================================================================
@@ -146,8 +148,8 @@ img {
     gap: 8px;
 }
 .btn-secondary:hover {
-    color: var(--accent-caramel);
-    border-color: var(--accent-caramel);
+    color: var(--accent-teal);
+    border-color: var(--accent-teal);
 }
 
 /* ==========================================================================
@@ -213,7 +215,7 @@ nav ul li a {
 }
 
 nav ul li a:hover {
-    color: var(--accent-caramel);
+    color: var(--accent-teal);
 }
 
 /* Dropdown Menu */
@@ -248,7 +250,7 @@ nav ul li:hover .dropdown-menu {
 
 .dropdown-menu a:hover {
     background: var(--bg-card);
-    color: var(--accent-caramel);
+    color: var(--accent-teal);
 }
 
 .header-actions {
@@ -266,14 +268,14 @@ nav ul li:hover .dropdown-menu {
 }
 .icon-btn:hover {
     background: var(--bg-card);
-    color: var(--accent-caramel);
+    color: var(--accent-teal);
 }
 
 .cart-badge {
     position: absolute;
     top: 0;
     right: 0;
-    background: var(--accent-caramel);
+    background: var(--accent-teal);
     color: var(--bg-light);
     font-size: 9px;
     font-weight: 700;
@@ -490,9 +492,9 @@ nav ul li:hover .dropdown-menu {
 }
 
 .hero-tag {
-    background: #f4efea;
-    border: 1px solid #e0d8cf;
-    color: var(--accent-caramel);
+    background: rgba(10, 217, 255, 0.08);
+    border: 1px solid rgba(10, 143, 168, 0.2);
+    color: var(--accent-teal);
     font-weight: 500;
     font-size: 12px;
     padding: 6px 14px;
@@ -541,7 +543,7 @@ nav ul li:hover .dropdown-menu {
 
 .highlight-icon {
     font-size: 16px;
-    color: var(--accent-caramel);
+    color: var(--accent-teal);
     margin-top: 2px;
 }
 
@@ -704,8 +706,8 @@ nav ul li:hover .dropdown-menu {
 }
 
 .how-step:hover .step-icon-wrapper {
-    border-color: var(--accent-caramel);
-    color: var(--accent-caramel);
+    border-color: var(--accent-cyan);
+    color: var(--accent-teal);
     transform: translateY(-4px);
 }
 
@@ -823,8 +825,8 @@ nav ul li:hover .dropdown-menu {
 
 /* Selected/Active state styling */
 .lineup-item.active .lineup-demo-card {
-    border-color: var(--accent-caramel);
-    box-shadow: 0 0 0 3px rgba(192, 124, 42, 0.25), 0 25px 45px rgba(28, 28, 26, 0.18) !important;
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 0 3px rgba(10, 217, 255, 0.25), 0 25px 45px rgba(28, 28, 26, 0.18) !important;
 }
 
 /* ---- Details slider container ---- */
@@ -970,7 +972,7 @@ nav ul li:hover .dropdown-menu {
 }
 
 .slider-dots .dot.active {
-    background: var(--accent-caramel);
+    background: var(--accent-cyan);
     transform: scale(1.25);
 }
 
@@ -1001,7 +1003,7 @@ nav ul li:hover .dropdown-menu {
 
 .section-title i {
     font-size: 20px;
-    color: var(--accent-caramel);
+    color: var(--accent-teal);
 }
 
 .section-link {
@@ -1013,7 +1015,7 @@ nav ul li:hover .dropdown-menu {
     gap: 6px;
 }
 .section-link:hover {
-    color: var(--accent-caramel);
+    color: var(--accent-teal);
 }
 
 .products-grid {
@@ -1062,7 +1064,7 @@ nav ul li:hover .dropdown-menu {
 
 .product-features li::before {
     content: '✓';
-    color: var(--accent-caramel);
+    color: var(--accent-teal);
     font-weight: bold;
 }
 
@@ -1158,7 +1160,7 @@ nav ul li:hover .dropdown-menu {
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 1.5px;
-    color: var(--accent-caramel);
+    color: var(--accent-teal);
     font-weight: 700;
     margin-bottom: 12px;
     display: block;
@@ -1296,7 +1298,7 @@ nav ul li:hover .dropdown-menu {
 }
 
 .author-rating {
-    color: var(--accent-caramel);
+    color: var(--accent-teal);
     font-size: 12px;
     margin-bottom: 16px;
 }
@@ -1353,7 +1355,7 @@ nav ul li:hover .dropdown-menu {
 
 .promo-text i {
     font-size: 28px;
-    color: var(--accent-caramel);
+    color: var(--accent-teal);
 }
 
 .promo-text h2 {
@@ -1472,7 +1474,7 @@ footer {
     color: var(--text-muted);
 }
 .footer-col ul li a:hover {
-    color: var(--accent-caramel);
+    color: var(--accent-teal);
 }
 
 /* Newsletter Custom Form */
@@ -1677,7 +1679,7 @@ footer {
     margin-left: 6px;
 }
 .remove-item-btn:hover {
-    color: var(--accent-caramel);
+    color: var(--accent-teal);
 }
 
 /* Cart Footer / Checkout */
@@ -1831,9 +1833,9 @@ footer {
 }
 
 .btn-upload {
-    border: 1.5px dashed var(--accent-caramel);
-    color: var(--accent-caramel);
-    background-color: rgba(166, 122, 100, 0.03);
+    border: 1.5px dashed var(--accent-teal);
+    color: var(--accent-teal);
+    background-color: rgba(10, 143, 168, 0.03);
     padding: 14px;
     border-radius: var(--radius-md);
     font-size: 13px;
@@ -1846,7 +1848,7 @@ footer {
 }
 
 .btn-upload:hover {
-    background-color: rgba(166, 122, 100, 0.06);
+    background-color: rgba(10, 143, 168, 0.06);
 }
 
 .upload-btn-wrapper input[type=file] {
@@ -1879,9 +1881,9 @@ footer {
 }
 
 .selector-option.active {
-    border-color: var(--accent-caramel);
-    background: rgba(166, 122, 100, 0.05);
-    color: var(--accent-caramel);
+    border-color: var(--accent-teal);
+    background: rgba(10, 143, 168, 0.05);
+    color: var(--accent-teal);
     font-weight: 600;
 }
 
@@ -1976,7 +1978,7 @@ footer {
 
 .success-icon {
     font-size: 54px;
-    color: var(--accent-caramel);
+    color: var(--accent-teal);
 }
 
 /* ==========================================================================

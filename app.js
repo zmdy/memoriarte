@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 },
                 "color": {
-                    "value": "#c97c54" // var(--accent-caramel) (Terracota)
+                    "value": "#0ad9ff" // var(--accent-cyan) (Cyan/Blue)
                 },
                 "shape": {
                     "type": "circle"
