@@ -424,7 +424,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(cycleHeroScattered, 9000);
 
     // ==========================================================================
-    // SIZES COMPARISON LINEUP SECTION
+    // SIZES COMPARISON CAROUSEL LINEUP SECTION
     // ==========================================================================
     const sizesData = {
         'mini': {
@@ -464,14 +464,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    const initialRotations = {
-        'mini': -3,
-        'instax': 2.5,
-        'instax-square': -1.5,
-        'horizontal': 3.5,
-        'normal': -2.5
-    };
+    const sizeKeys = ['mini', 'instax', 'instax-square', 'horizontal', 'normal'];
 
+    const slots = [
+        { left: '12%', scale: 0.75, rZ: -12, zIndex: 5, opacity: 0.65 },
+        { left: '31%', scale: 0.9,  rZ: -5,  zIndex: 8, opacity: 0.95 },
+        { left: '50%', scale: 1.15, rZ: 1,   zIndex: 10, opacity: 1 },
+        { left: '69%', scale: 0.9,  rZ: 6,   zIndex: 8, opacity: 0.95 },
+        { left: '88%', scale: 0.75, rZ: 13,  zIndex: 5, opacity: 0.65 }
+    ];
+
+    const lineupContainer = document.getElementById('sizes-lineup');
     const lineupItems = document.querySelectorAll('.lineup-item');
     const detailsBox = document.getElementById('size-details-box');
     const detailsBadge = document.getElementById('details-badge');
@@ -480,22 +483,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const detailsDesc = document.getElementById('details-desc');
     const detailsPriceValue = document.getElementById('details-price-value');
     const detailsBtnCta = document.getElementById('details-btn-cta');
-    const btnRestoreSizes = document.getElementById('btn-restore-sizes');
 
-    // 1. Initial random rotations & floating effect
+    const btnPrev = document.getElementById('details-prev');
+    const btnNext = document.getElementById('details-next');
+    const lineupDots = document.querySelectorAll('#slider-dots .dot');
+
+    let activeIdx = 4; // Start with Normal size (index 4)
+
+    // 1. Independent floating anims on the card wraps to not conflict with layout GSAP positioning
     lineupItems.forEach(item => {
-        const size = item.dataset.size;
         const card = item.querySelector('.lineup-demo-card');
         if (!card) return;
 
-        // Give each format its own organic initial tilt
-        const initRot = initialRotations[size] || 0;
-        gsap.set(card, { rotationZ: initRot });
-
-        // Add subtle floating drift (independent animation)
         const floatY = (Math.random() * 8) + 4;
         const floatX = (Math.random() * 4) - 2;
-        const floatRot = (Math.random() * 2.5) - 1.25;
+        const floatRot = (Math.random() * 2) - 1;
         const duration = (Math.random() * 2) + 3;
 
         gsap.to(card, {
@@ -509,24 +511,20 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 2. Scroll reveal for lineup items
-    if (lineupItems.length > 0) {
+    // 2. Scroll Reveal Observer for carousel area
+    if (lineupContainer) {
         const sizeObserver = new IntersectionObserver((entries) => {
-            entries.forEach((entry, i) => {
+            entries.forEach((entry) => {
                 if (entry.isIntersecting) {
-                    setTimeout(() => {
-                        entry.target.classList.add('visible');
-                    }, i * 120);
+                    lineupContainer.classList.add('revealed');
                     sizeObserver.unobserve(entry.target);
                 }
             });
-        }, { threshold: 0.15 });
-
-        lineupItems.forEach(item => sizeObserver.observe(item));
-        if (detailsBox) sizeObserver.observe(detailsBox);
+        }, { threshold: 0.1 });
+        sizeObserver.observe(lineupContainer);
     }
 
-    // 3. Dynamic layout comparison interaction
+    // 3. Carousel Rotator Layout Logic
     function updateDetailsBox(size) {
         const data = sizesData[size];
         if (!data || !detailsBox) return;
@@ -559,79 +557,77 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function compareAllTo(targetSize) {
-        // Highlight active lineup item
-        lineupItems.forEach(item => {
-            if (item.dataset.size === targetSize) {
+    function updateLineupCarousel() {
+        lineupItems.forEach((item, j) => {
+            // Formula to compute slot index: focused element activeIdx goes to slots[2]
+            const slotIndex = (j - activeIdx + 2 + 5) % 5;
+            const slot = slots[slotIndex];
+
+            if (slotIndex === 2) {
                 item.classList.add('active');
             } else {
                 item.classList.remove('active');
             }
 
-            const card = item.querySelector('.lineup-demo-card');
-            if (card) {
-                // Change all cards size class to match targetSize
-                card.className = `polaroid-card polaroid-${targetSize} frame-classic lineup-demo-card`;
-                
-                // Add back original frame type for variety
-                const size = item.dataset.size;
-                const frameMap = {
-                    'mini': 'frame-dark',
-                    'instax': 'frame-vintage',
-                    'instax-square': 'frame-pink',
-                    'horizontal': 'frame-floral',
-                    'normal': 'frame-classic'
-                };
-                card.classList.add(frameMap[size]);
+            // Animate parent item to absolute coordinates
+            gsap.to(item, {
+                left: slot.left,
+                xPercent: -50,
+                scale: slot.scale,
+                rotationZ: slot.rZ,
+                zIndex: slot.zIndex,
+                opacity: slot.opacity,
+                duration: 0.8,
+                ease: 'power3.out',
+                overwrite: 'auto'
+            });
+        });
+
+        // Update dot indicator states
+        lineupDots.forEach((dot, idx) => {
+            if (idx === activeIdx) {
+                dot.classList.add('active');
+            } else {
+                dot.classList.remove('active');
             }
         });
 
-        if (btnRestoreSizes) {
-            btnRestoreSizes.style.display = 'inline-flex';
-        }
-        updateDetailsBox(targetSize);
+        // Update details text box
+        const sizeKey = sizeKeys[activeIdx];
+        updateDetailsBox(sizeKey);
     }
 
-    function restoreOriginalSizes() {
-        lineupItems.forEach(item => {
-            item.classList.remove('active');
-            const card = item.querySelector('.lineup-demo-card');
-            if (card) {
-                const originalSize = item.dataset.size;
-                const frameMap = {
-                    'mini': 'frame-dark',
-                    'instax': 'frame-vintage',
-                    'instax-square': 'frame-pink',
-                    'horizontal': 'frame-floral',
-                    'normal': 'frame-classic'
-                };
-                card.className = `polaroid-card polaroid-${originalSize} ${frameMap[originalSize]} lineup-demo-card`;
-            }
-        });
-
-        if (btnRestoreSizes) {
-            btnRestoreSizes.style.display = 'none';
-        }
-        updateDetailsBox('normal');
-    }
-
-    // Bind lineup clicks
-    lineupItems.forEach(item => {
+    // 4. Bind Carousel navigation events
+    lineupItems.forEach((item, idx) => {
         item.addEventListener('click', () => {
-            const size = item.dataset.size;
-            compareAllTo(size);
+            activeIdx = idx;
+            updateLineupCarousel();
         });
     });
 
-    if (btnRestoreSizes) {
-        btnRestoreSizes.addEventListener('click', (e) => {
-            e.stopPropagation();
-            restoreOriginalSizes();
+    if (btnPrev) {
+        btnPrev.addEventListener('click', () => {
+            activeIdx = (activeIdx - 1 + 5) % 5;
+            updateLineupCarousel();
         });
     }
 
-    // Initial setup
-    restoreOriginalSizes();
+    if (btnNext) {
+        btnNext.addEventListener('click', () => {
+            activeIdx = (activeIdx + 1) % 5;
+            updateLineupCarousel();
+        });
+    }
+
+    lineupDots.forEach(dot => {
+        dot.addEventListener('click', () => {
+            activeIdx = parseInt(dot.dataset.index);
+            updateLineupCarousel();
+        });
+    });
+
+    // Initial setup lineup positioning
+    updateLineupCarousel();
 
     // ==========================================================================
     // INTERAÇÕES GERAIS DE NAVEGAÇÃO E ANIMAÇÃO ENTRADA (GSAP)

@@ -740,58 +740,51 @@ nav ul li:hover .dropdown-menu {
     line-height: 1.6;
 }
 
-/* ---- Main lineup row ---- */
+/* ---- Carousel lineup container ---- */
 .sizes-lineup {
-    display: flex;
-    align-items: flex-end;          /* bottom-align: taller cards rise higher */
-    justify-content: center;
-    gap: 32px;
-    flex-wrap: wrap;                /* wraps on smaller screens */
-    padding-bottom: 8px;
+    position: relative;
+    width: 100%;
+    height: 330px;
+    margin: 0 auto;
+    overflow: visible;
 }
 
-/* Each column: card on top, info below */
+/* Each lineup column is absolute positioned, layout slot animated by GSAP */
 .lineup-item {
+    position: absolute;
+    top: 10px;
+    width: 220px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 20px;
-    /* Entrance animation */
-    opacity: 0;
-    transform: translateY(40px);
-    transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.23,1,0.32,1);
+    gap: 15px;
+    text-align: center;
+    cursor: pointer;
+    /* We don't transition transform here so GSAP is 100% smooth */
+    transition: opacity 0.4s ease;
 }
 
-.lineup-item.visible {
+/* Stagger delays for initial reveal only */
+.sizes-lineup.revealed .lineup-item {
     opacity: 1;
-    transform: translateY(0);
 }
 
-/* Stagger delays for entrance animation */
-.lineup-item:nth-child(1) { transition-delay: 0s;    }
-.lineup-item:nth-child(2) { transition-delay: 0.1s;  }
-.lineup-item:nth-child(3) { transition-delay: 0.2s;  }
-.lineup-item:nth-child(4) { transition-delay: 0.3s;  }
-.lineup-item:nth-child(5) { transition-delay: 0.4s;  }
-
-/* Card wrapper: bottom-aligns the card within the flex row */
 .lineup-card-wrap {
     display: flex;
     align-items: flex-end;
     justify-content: center;
+    min-height: 230px;
 }
 
-/* Demo polaroid card hover effect */
+/* Demo polaroid card style */
 .lineup-demo-card {
-    cursor: default !important;
-    transition: transform 0.45s cubic-bezier(0.23, 1, 0.32, 1),
-                box-shadow 0.45s ease !important;
+    cursor: pointer !important;
+    transition: box-shadow 0.4s ease !important;
     will-change: transform;
 }
 
-.lineup-item:hover .lineup-demo-card {
-    transform: translateY(-14px) rotate(-2deg) scale(1.04) !important;
-    box-shadow: 0 32px 60px rgba(28, 28, 26, 0.2), 0 12px 24px rgba(28, 28, 26, 0.1) !important;
+.lineup-demo-card:hover {
+    box-shadow: 0 28px 55px rgba(28, 28, 26, 0.18), 0 10px 22px rgba(28, 28, 26, 0.08) !important;
 }
 
 /* Info block below each card */
@@ -799,8 +792,10 @@ nav ul li:hover .dropdown-menu {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
     text-align: center;
+    user-select: none;
+    pointer-events: none;
 }
 
 .lineup-name {
@@ -818,43 +813,63 @@ nav ul li:hover .dropdown-menu {
     white-space: nowrap;
 }
 
-.lineup-price {
-    font-size: 11px;
-    color: var(--accent-caramel);
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.btn-lineup-cta {
-    margin-top: 8px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 8px 18px;
-    border-radius: 50px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-/* Image dimensions sublabel */
 .lineup-img-dims {
     font-size: 10px;
     color: var(--text-muted);
-    opacity: 0.85;
+    opacity: 0.8;
     white-space: nowrap;
 }
 
-/* Selected/Active state styling for lineup item */
+/* Selected/Active state styling */
 .lineup-item.active .lineup-demo-card {
     border-color: var(--accent-caramel);
-    box-shadow: 0 0 0 3px rgba(192, 124, 42, 0.2), 0 20px 40px rgba(28, 28, 26, 0.15) !important;
+    box-shadow: 0 0 0 3px rgba(192, 124, 42, 0.25), 0 25px 45px rgba(28, 28, 26, 0.18) !important;
 }
 
-/* ---- Details box below lineup ---- */
-.size-details-box {
+/* ---- Details slider container ---- */
+.size-details-slider-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    max-width: 800px;
     margin: 50px auto 0;
-    max-width: 680px;
+    padding: 0 20px;
+}
+
+/* Slider navigation arrows */
+.slider-arrow {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+    flex-shrink: 0;
+    z-index: 10;
+}
+
+.slider-arrow:hover {
+    background: var(--text-main);
+    color: var(--bg-light);
+    border-color: var(--text-main);
+    transform: scale(1.05);
+}
+
+.slider-arrow:active {
+    transform: scale(0.95);
+}
+
+.size-details-box {
+    flex-grow: 1;
+    max-width: 600px;
     background: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
@@ -864,14 +879,6 @@ nav ul li:hover .dropdown-menu {
     flex-direction: column;
     gap: 20px;
     position: relative;
-    opacity: 0;
-    transform: translateY(20px);
-    transition: opacity 0.5s ease, transform 0.5s ease;
-}
-
-.size-details-box.visible {
-    opacity: 1;
-    transform: translateY(0);
 }
 
 .details-box-header {
@@ -887,12 +894,13 @@ nav ul li:hover .dropdown-menu {
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 1.5px;
-    background: #fdf3e8;
-    color: #c07c2a;
-    border: 1px solid #f2d7a8;
     padding: 4px 10px;
     border-radius: 50px;
 }
+
+.details-badge.size-badge-warm { background: #fdf3e8; color: #c07c2a; border-color: #f2d7a8; }
+.details-badge.size-badge-pink { background: #fce8ec; color: #b04060; border-color: #f2b8c6; }
+.details-badge.size-badge-dark { background: #2a2a28; color: #d4cfc4; border-color: #3a3a38; }
 
 .details-box-header h3 {
     font-family: var(--font-heading);
@@ -943,24 +951,26 @@ nav ul li:hover .dropdown-menu {
     font-weight: 700;
 }
 
-.btn-restore-sizes {
-    position: absolute;
-    top: -40px;
-    right: 0;
-    background: transparent;
-    border: none;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--accent-caramel);
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: color 0.2s ease;
+/* Slider dots indicator */
+.slider-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 24px;
 }
 
-.btn-restore-sizes:hover {
-    color: var(--text-main);
+.slider-dots .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border-color);
+    cursor: pointer;
+    transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.slider-dots .dot.active {
+    background: var(--accent-caramel);
+    transform: scale(1.25);
 }
 
 

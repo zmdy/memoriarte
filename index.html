@@ -268,26 +268,41 @@
 
             </div><!-- /sizes-lineup -->
 
-            <!-- Size Details Box -->
-            <div class="size-details-box" id="size-details-box">
-                <div class="details-box-header">
-                    <span class="details-badge" id="details-badge">CLÁSSICA</span>
-                    <h3 id="details-title">Polaroid Normal</h3>
-                    <p class="details-dims" id="details-dims">7,9 × 7,9 cm</p>
-                </div>
-                <div class="details-box-body">
-                    <p id="details-desc">O formato mais amado, com aquela borda branca generosa que virou símbolo de nostalgia. Ideal para decoração e murais.</p>
-                    <div class="details-price-action">
-                        <div class="details-price">A partir de <strong id="details-price-value">R$ 0,89</strong>/un.</div>
-                        <button class="btn-primary btn-open-polaroid-customizer" id="details-btn-cta">
-                            Personalizar este tamanho <i class="fa-solid fa-arrow-right"></i>
-                        </button>
+            <!-- Size Details Box with Slider functionality -->
+            <div class="size-details-slider-wrap">
+                <button class="slider-arrow arrow-prev" id="details-prev" aria-label="Anterior">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                
+                <div class="size-details-box" id="size-details-box">
+                    <div class="details-box-header">
+                        <span class="details-badge" id="details-badge">CLÁSSICA</span>
+                        <h3 id="details-title">Polaroid Normal</h3>
+                        <p class="details-dims" id="details-dims">7,9 × 7,9 cm</p>
+                    </div>
+                    <div class="details-box-body">
+                        <p id="details-desc">O formato mais amado, com aquela borda branca generosa que virou símbolo de nostalgia. Ideal para decoração e murais.</p>
+                        <div class="details-price-action">
+                            <div class="details-price">A partir de <strong id="details-price-value">R$ 0,89</strong>/un.</div>
+                            <button class="btn-primary btn-open-polaroid-customizer" id="details-btn-cta">
+                                Personalizar este tamanho <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
-                <!-- Reset button to restore side-by-side sizes -->
-                <button class="btn-restore-sizes" id="btn-restore-sizes">
-                    <i class="fa-solid fa-rotate-left"></i> Restaurar visualização comparativa
+
+                <button class="slider-arrow arrow-next" id="details-next" aria-label="Próximo">
+                    <i class="fa-solid fa-chevron-right"></i>
                 </button>
+            </div>
+            
+            <!-- Slider Dots -->
+            <div class="slider-dots" id="slider-dots">
+                <span class="dot active" data-index="0"></span>
+                <span class="dot" data-index="1"></span>
+                <span class="dot" data-index="2"></span>
+                <span class="dot" data-index="3"></span>
+                <span class="dot" data-index="4"></span>
             </div>
 
         </div>
