@@ -975,6 +975,45 @@ nav ul li:hover .dropdown-menu {
     letter-spacing: 0.2px;
 }
 
+/* Badges flutuantes reaproveitáveis via MorphCard.showBadge() */
+.morph-badge {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-light);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 8px 12px;
+    box-shadow: var(--shadow-lg);
+    z-index: 5;
+    opacity: 0;
+}
+
+.morph-badge-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent-caramel);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+}
+
+.morph-badge-text {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-main);
+    white-space: nowrap;
+}
+
+.morph-badge-bottom-left { bottom: 8%; left: -6%; }
+.morph-badge-bottom-right { bottom: 8%; right: -6%; }
+.morph-badge-top-left { top: -6%; left: -6%; }
+.morph-badge-top-right { top: -6%; right: -6%; }
+
 .floating-elements {
     position: absolute;
     width: 100%;

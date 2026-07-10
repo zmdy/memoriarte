@@ -708,6 +708,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     update: () => { likesCountEl.textContent = Math.floor(counterObj.value).toLocaleString('pt-BR'); }
                 });
             }
+
+            // Badge flutuante "Nova curtida" (mesmo recurso usado na home.html, via MorphCard.showBadge)
+            card.showBadge({ icon: 'fa-heart', text: 'Nova curtida', position: 'bottom-left' });
         }, 1200);
 
         // Dispara a transformação (Instagram → Polaroid) depois que o card já foi "lido"

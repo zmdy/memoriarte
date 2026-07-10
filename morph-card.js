@@ -7,7 +7,7 @@
 
 // ==========================================================================
 // MorphCard — componente padronizado para cards que se transformam entre
-// formatos (Instagram ⇄ Polaroid ⇄ futuros formatos), usado na hero.
+// formatos (Instagram <-> Polaroid <-> futuros formatos), usado na hero.
 //
 // Estrutura fixa no HTML:
 //   .morph-card
@@ -19,6 +19,9 @@
 // entra dentro dessas três zonas e quais classes de modo (card-instagram,
 // card-polaroid, ...) ficam no elemento raiz. Novos formatos/tamanhos viram
 // só mais um método/entrada de configuração, sem duplicar a estrutura.
+//
+// Também é possível anexar badges flutuantes (ex: "Nova curtida", igual aos
+// usados na home.html) via showBadge(), reutilizáveis em qualquer modo/card.
 // ==========================================================================
 class MorphCard {
     // Proporções de cada tamanho de polaroid (espelham as classes .polaroid-* do CSS)
@@ -30,15 +33,17 @@ class MorphCard {
         mini:            { photoRatio: '3 / 4', radius: 3, paddingTop: 10, paddingSides: 10, paddingBottom: 40, rotate: -2 }
     };
 
-    // Ritmo padrão da transição Instagram → Polaroid (parametrizável por chamada)
+    // Ritmo padrão da transição Instagram -> Polaroid (parametrizável por chamada)
     static DEFAULT_MORPH_TIMING = {
-        stripDuration: 0.7,      // s — sumiço do header e das linhas de curtidas/comentários
-        stripStagger: 0.2,       // s — atraso entre o sumiço do header e o das linhas do footer
+        stripDuration: 0.7,      // s — colapso do header e das linhas de ações/curtidas/comentários
+        stripStagger: 0.2,       // s — atraso entre o colapso do header e o das linhas do footer
         frameDuration: 1.6,      // s — moldura e imagem perdendo o border-radius / ajustando o padding
         frameDelay: 0.15,        // s — pequeno atraso pra moldura começar a mudar após o strip iniciar
         captionDelay: 1.1,       // s — quando a legenda começa a trocar de estilo
         captionOutDuration: 0.4, // s — legenda sumindo antes de virar legenda de polaroid
-        captionInDuration: 0.7   // s — legenda reaparecendo já com a fonte manuscrita
+        captionInDuration: 0.5,  // s — recipiente da legenda reaparecendo (antes do typewriter)
+        typewriterMinDelay: 55,  // ms — atraso mínimo entre caracteres do efeito typewriter
+        typewriterMaxDelay: 40   // ms — variação aleatória adicional por caractere
     };
 
     constructor(rootEl) {
@@ -65,6 +70,7 @@ class MorphCard {
         this.root.style.rotate = '';
 
         this.header.className = 'morph-header ig-header';
+        this.header.style.cssText = '';
         this.header.innerHTML = `
             <span class="ig-avatar-ring">
                 <img src="${data.avatar}" alt="${data.username}" class="ig-avatar-img">
@@ -114,6 +120,7 @@ class MorphCard {
         this.root.style.rotate = `${cfg.rotate}deg`;
 
         this.header.className = 'morph-header';
+        this.header.style.cssText = '';
         this.header.innerHTML = '';
 
         this.image.className = 'morph-image';
@@ -122,15 +129,104 @@ class MorphCard {
         this.image.innerHTML = `<img class="morph-image-photo" src="${data.photo}" alt="${data.caption}">`;
 
         this.footer.className = 'morph-footer';
-        this.footer.innerHTML = `<p class="morph-caption">${data.caption}</p>`;
+        this.footer.innerHTML = `<p class="morph-caption ig-caption-as-polaroid"><span class="morph-caption-text">${data.caption}</span></p>`;
 
         return this;
     }
 
-    // -------------------- Transição animada: Instagram → Polaroid --------------------
-    // Reaproveita o mesmo .morph-card (não troca por outro elemento). Remove o que
+    // -------------------- Utilitário: colapsa altura/padding/opacidade e resolve --------------------
+    // Em vez de simplesmente sumir (opacidade -> remove), o elemento perde altura e
+    // padding suavemente até desaparecer — evita o "salto" de layout dos vizinhos.
+    _collapseElement(el, duration, easing) {
+        if (!el || typeof Motion === 'undefined') return Promise.resolve();
+        const { animate } = Motion;
+        const cs = getComputedStyle(el);
+        const fromHeight = el.offsetHeight;
+        const fromPadTop = cs.paddingTop;
+        const fromPadBottom = cs.paddingBottom;
+
+        el.style.overflow = 'hidden';
+        el.style.height = `${fromHeight}px`;
+        el.style.paddingTop = fromPadTop;
+        el.style.paddingBottom = fromPadBottom;
+
+        return animate(el, {
+            opacity: [1, 0],
+            height: [`${fromHeight}px`, '0px'],
+            paddingTop: [fromPadTop, '0px'],
+            paddingBottom: [fromPadBottom, '0px']
+        }, { duration, easing }).finished;
+    }
+
+    // -------------------- Utilitário: efeito typewriter no texto da legenda --------------------
+    _typewriteCaption(el, text, timing) {
+        return new Promise((resolve) => {
+            el.textContent = '';
+            let i = 0;
+            const step = () => {
+                if (!el.isConnected) { resolve(this); return; }
+                if (i < text.length) {
+                    el.textContent += text.charAt(i);
+                    i++;
+                    setTimeout(step, timing.typewriterMinDelay + Math.random() * timing.typewriterMaxDelay);
+                } else {
+                    resolve(this);
+                }
+            };
+            step();
+        });
+    }
+
+    // -------------------- Utilitário: mede a altura final da legenda antes de trocar o texto --------------------
+    // Renderiza um clone invisível já com as classes/texto finais pra saber a altura
+    // exata que o footer vai ocupar — assim dá pra animar até esse valor em vez de
+    // deixar o container "pequeno" enquanto o typewriter ainda está digitando.
+    _measureCaptionHeight(text) {
+        const probe = document.createElement('p');
+        probe.className = 'morph-caption ig-caption-as-polaroid';
+        probe.style.visibility = 'hidden';
+        probe.style.position = 'absolute';
+        probe.style.pointerEvents = 'none';
+        probe.style.left = '-9999px';
+        probe.style.width = `${this.footer.clientWidth}px`;
+        probe.innerHTML = `<span class="morph-caption-text">${text}</span>`;
+        this.footer.appendChild(probe);
+        const h = probe.offsetHeight;
+        probe.remove();
+        return h;
+    }
+
+    // -------------------- Badge flutuante (ex: "Nova curtida"), reaproveitável em qualquer modo --------------------
+    // position: 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right'
+    showBadge({ icon = 'fa-heart', text = '', position = 'bottom-left', holdDuration = 1600, enterDuration = 0.45, exitDuration = 0.4, iconColor } = {}) {
+        if (typeof Motion === 'undefined') return Promise.resolve(this);
+        const { animate } = Motion;
+
+        const badge = document.createElement('div');
+        badge.className = `morph-badge morph-badge-${position}`;
+        badge.innerHTML = `
+            <span class="morph-badge-icon"${iconColor ? ` style="background:${iconColor};"` : ''}><i class="fa-solid ${icon}"></i></span>
+            <span class="morph-badge-text">${text}</span>
+        `;
+        this.root.appendChild(badge);
+
+        const enterY = position.startsWith('top') ? -16 : 16;
+        const exitY = position.startsWith('top') ? -12 : 12;
+
+        return animate(badge, { opacity: [0, 1], y: [enterY, 0], scale: [0.9, 1] }, { duration: enterDuration, easing: [0.22, 1, 0.36, 1] })
+            .finished.then(() => new Promise((resolve) => {
+                setTimeout(() => {
+                    animate(badge, { opacity: [1, 0], y: [0, exitY], scale: [1, 0.95] }, { duration: exitDuration, easing: 'ease-in' })
+                        .finished.then(() => { badge.remove(); resolve(this); });
+                }, holdDuration);
+            }));
+    }
+
+    // -------------------- Transição animada: Instagram -> Polaroid --------------------
+    // Reaproveita o mesmo .morph-card (não troca por outro elemento). Colapsa o que
     // não existe numa polaroid e anima moldura + imagem + legenda até as
-    // proporções parametrizadas em POLAROID_SIZES.
+    // proporções parametrizadas em POLAROID_SIZES. Retorna uma Promise resolvida
+    // quando a transição termina por completo (inclusive o typewriter da legenda).
     morphToPolaroid(data, size = 'normal', timing = {}) {
         const t = Object.assign({}, MorphCard.DEFAULT_MORPH_TIMING, timing);
         const cfg = MorphCard.POLAROID_SIZES[size] || MorphCard.POLAROID_SIZES.normal;
@@ -147,54 +243,102 @@ class MorphCard {
         const commentsLine = this.footer.querySelector('.ig-comments');
         const captionLine = this.footer.querySelector('.ig-caption');
 
-        // 1) Header some (avatar, usuário, "···")...
-        const headerParts = header && header.children.length ? [header] : [];
-        if (headerParts.length) {
-            animate(headerParts, { opacity: [1, 0] }, { duration: t.stripDuration, easing: 'ease-in' })
-                .finished.then(() => { header.innerHTML = ''; });
-        }
+        // --- Pina os valores computados atuais como estilo inline explícito ANTES de
+        //     trocar qualquer classe — evita o salto de padding/radius/proporção da foto
+        //     que acontece quando a regra CSS de ".card-instagram" some no meio da animação. ---
+        const rootCs = getComputedStyle(this.root);
+        const fromRadius = rootCs.borderRadius;
+        const fromPadTop = rootCs.paddingTop;
+        const fromPadLeft = rootCs.paddingLeft;
+        const fromPadRight = rootCs.paddingRight;
+        const fromPadBottom = rootCs.paddingBottom;
+        const fromRotate = (rootCs.rotate && rootCs.rotate !== 'none') ? rootCs.rotate : '0deg';
 
-        // 2) ...o mesmo para ações e linhas de curtidas/comentários, com leve atraso (cascata)
-        const metaParts = [actions, likesLine, commentsLine].filter(Boolean);
-        if (metaParts.length) {
-            animate(metaParts, { opacity: [1, 0] }, { duration: t.stripDuration, delay: t.stripStagger, easing: 'ease-in' })
-                .finished.then(() => { metaParts.forEach(el => el.remove()); });
-        }
+        const imageCs = getComputedStyle(this.image);
+        const fromImageRadius = imageCs.borderRadius;
 
-        // 3) Moldura: remove o border-radius e ajusta o padding (área maior embaixo, pra legenda)
-        animate(this.root, {
-            borderRadius: `${cfg.radius}px`,
-            paddingTop: `${cfg.paddingTop}px`,
-            paddingLeft: `${cfg.paddingSides}px`,
-            paddingRight: `${cfg.paddingSides}px`,
-            paddingBottom: `${cfg.paddingBottom}px`,
-            rotate: `${cfg.rotate}deg`
-        }, { duration: t.frameDuration, delay: t.frameDelay, easing: [0.22, 1, 0.36, 1] });
+        this.root.style.borderRadius = fromRadius;
+        this.root.style.paddingTop = fromPadTop;
+        this.root.style.paddingLeft = fromPadLeft;
+        this.root.style.paddingRight = fromPadRight;
+        this.root.style.paddingBottom = fromPadBottom;
+        this.root.style.rotate = fromRotate;
+        this.image.style.borderRadius = fromImageRadius;
 
-        // 4) Imagem: remove o border-radius e ajusta a proporção para o formato-alvo
-        animate(this.image, { borderRadius: '0px' }, { duration: t.frameDuration, delay: t.frameDelay, easing: [0.22, 1, 0.36, 1] });
-        this.image.style.aspectRatio = cfg.photoRatio;
-
-        // 5) Legenda: some, troca para o estilo manuscrito de polaroid (sem @usuário) e
-        //    reaparece com uma leve subida — animação própria do texto da legenda
-        const morphDone = new Promise((resolve) => {
-            if (!captionLine) { resolve(this); return; }
-            setTimeout(() => {
-                animate(captionLine, { opacity: [1, 0], y: [0, 6] }, { duration: t.captionOutDuration, easing: 'ease-in' })
-                    .finished.then(() => {
-                        const userSpan = captionLine.querySelector('.ig-caption-user');
-                        if (userSpan) userSpan.remove();
-                        captionLine.classList.remove('ig-caption');
-                        captionLine.classList.add('morph-caption', 'ig-caption-as-polaroid');
-                        animate(captionLine, { opacity: [0, 1], y: [8, 0] }, { duration: t.captionInDuration, easing: [0.22, 1, 0.36, 1] })
-                            .finished.then(() => resolve(this));
-                    });
-            }, t.captionDelay * 1000);
-        });
-
+        // Agora sim é seguro trocar de modo (cor de fundo etc. mudam na hora, sem afetar layout)
         this.mode = 'polaroid';
         this.root.classList.remove('card-instagram');
         this.root.classList.add('card-polaroid');
+
+        // 1) Header colapsa (altura + padding + opacidade) em vez de simplesmente sumir
+        if (header && header.children.length) {
+            this._collapseElement(header, t.stripDuration, 'ease-in').then(() => {
+                header.innerHTML = '';
+                header.style.height = '';
+                header.style.paddingTop = '';
+                header.style.paddingBottom = '';
+                header.style.overflow = '';
+            });
+        }
+
+        // 2) O mesmo para ações e linhas de curtidas/comentários, em cascata
+        const metaParts = [actions, likesLine, commentsLine].filter(Boolean);
+        metaParts.forEach((el) => {
+            setTimeout(() => {
+                this._collapseElement(el, t.stripDuration, 'ease-in').then(() => el.remove());
+            }, t.stripStagger * 1000);
+        });
+
+        // 3) Moldura: anima do valor pinado até a configuração do tamanho-alvo
+        animate(this.root, {
+            borderRadius: [fromRadius, `${cfg.radius}px`],
+            paddingTop: [fromPadTop, `${cfg.paddingTop}px`],
+            paddingLeft: [fromPadLeft, `${cfg.paddingSides}px`],
+            paddingRight: [fromPadRight, `${cfg.paddingSides}px`],
+            paddingBottom: [fromPadBottom, `${cfg.paddingBottom}px`],
+            rotate: [fromRotate, `${cfg.rotate}deg`]
+        }, { duration: t.frameDuration, delay: t.frameDelay, easing: [0.22, 1, 0.36, 1] });
+
+        // 4) Imagem: idem para o border-radius; a proporção troca junto (ambos já
+        //    "pinados" antes da troca de classe, então não há salto visual)
+        animate(this.image, {
+            borderRadius: [fromImageRadius, '0px']
+        }, { duration: t.frameDuration, delay: t.frameDelay, easing: [0.22, 1, 0.36, 1] });
+        this.image.style.aspectRatio = cfg.photoRatio;
+
+        // 5) Legenda: some, vira legenda de polaroid (sem @usuário) e o texto
+        //    reaparece com efeito typewriter (igual às legendas das outras polaroids).
+        //    A altura do container já é animada até o tamanho final ANTES do texto
+        //    começar a aparecer, pra não "pular" quando o typewriter começa a digitar.
+        const morphDone = new Promise((resolve) => {
+            if (!captionLine) { resolve(this); return; }
+            const fullText = data.caption || (captionLine.querySelector('.ig-caption-text') || {}).textContent || '';
+
+            setTimeout(() => {
+                const fromCaptionHeight = captionLine.offsetHeight;
+                const targetCaptionHeight = this._measureCaptionHeight(fullText);
+
+                animate(captionLine, {
+                    opacity: [1, 0],
+                    height: [`${fromCaptionHeight}px`, `${targetCaptionHeight}px`]
+                }, { duration: t.captionOutDuration, easing: 'ease-in' })
+                    .finished.then(() => {
+                        captionLine.classList.remove('ig-caption');
+                        captionLine.classList.add('morph-caption', 'ig-caption-as-polaroid');
+                        captionLine.style.height = `${targetCaptionHeight}px`; // trava já no tamanho certo
+                        captionLine.innerHTML = '<span class="morph-caption-text"></span>';
+                        const textEl = captionLine.querySelector('.morph-caption-text');
+
+                        animate(captionLine, { opacity: [0, 1] }, { duration: t.captionInDuration, easing: [0.22, 1, 0.36, 1] })
+                            .finished.then(() => {
+                                this._typewriteCaption(textEl, fullText, t).then(() => {
+                                    captionLine.style.height = ''; // libera pra ficar responsivo depois de pronto
+                                    resolve(this);
+                                });
+                            });
+                    });
+            }, t.captionDelay * 1000);
+        });
 
         return morphDone;
     }
