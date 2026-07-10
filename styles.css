@@ -1682,7 +1682,7 @@ nav ul li:hover .dropdown-menu {
     align-items: center;
     justify-content: center;
     gap: 25px;
-    max-width: 800px;
+    max-width: 1100px; /* mais largo pra caber as 2 colunas do details-box */
     margin: 50px auto 0;
     padding: 0 20px;
 }
@@ -1719,16 +1719,35 @@ nav ul li:hover .dropdown-menu {
 
 .size-details-box {
     flex-grow: 1;
-    max-width: 600px;
+    max-width: 900px;
     background: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
     padding: 30px;
     box-shadow: var(--shadow-sm);
+    display: grid;
+    grid-template-columns: minmax(180px, 260px) 1fr;
+    align-items: center;
+    gap: 35px;
+    position: relative;
+}
+
+/* Coluna 1: card (MorphCard) simulando o tamanho físico do formato selecionado —
+   foto/legenda fixas, só a largura muda (ver SIZE_DEMO_WIDTH_CM em js/common.js) */
+.details-photo-col {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 260px;
+}
+
+/* Coluna 2: mesmo conteúdo de sempre (badge/título/dims/descrição/preço/cta),
+   só que agora dentro de uma coluna ao lado do card em vez de ocupar a caixa inteira */
+.details-info-col {
     display: flex;
     flex-direction: column;
     gap: 20px;
-    position: relative;
+    min-width: 0; /* evita overflow do texto forçando a coluna a crescer */
 }
 
 .details-box-header {
@@ -2924,6 +2943,13 @@ footer {
         height: 220px;
         border-left: none;
         border-top: 1px solid var(--border-color);
+    }
+    .size-details-box {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+    .details-photo-col {
+        min-height: 200px;
     }
 }
 

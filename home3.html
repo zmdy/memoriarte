@@ -280,18 +280,30 @@
                 </button>
                 
                 <div class="size-details-box" id="size-details-box">
-                    <div class="details-box-header">
-                        <span class="details-badge" id="details-badge">CLÁSSICA</span>
-                        <h3 id="details-title">Polaroid Normal</h3>
-                        <p class="details-dims" id="details-dims">7,9 × 7,9 cm</p>
+                    <!-- Coluna 1: card (MorphCard) simulando o tamanho físico do formato
+                         selecionado acima — foto/legenda fixas, só o tamanho muda (JS) -->
+                    <div class="details-photo-col">
+                        <div class="morph-card" id="details-size-morph-card">
+                            <div class="morph-header"></div>
+                            <div class="morph-image"></div>
+                            <div class="morph-footer"></div>
+                        </div>
                     </div>
-                    <div class="details-box-body">
-                        <p id="details-desc">O formato mais amado, com aquela borda branca generosa que virou símbolo de nostalgia. Ideal para decoração e murais.</p>
-                        <div class="details-price-action">
-                            <div class="details-price">A partir de <strong id="details-price-value">R$ 0,89</strong>/un.</div>
-                            <button class="btn-primary btn-open-polaroid-customizer" id="details-btn-cta">
-                                Personalizar este tamanho <i class="fa-solid fa-arrow-right"></i>
-                            </button>
+                    <!-- Coluna 2: informações do formato selecionado (mesmo conteúdo de sempre) -->
+                    <div class="details-info-col">
+                        <div class="details-box-header">
+                            <span class="details-badge" id="details-badge">CLÁSSICA</span>
+                            <h3 id="details-title">Polaroid Normal</h3>
+                            <p class="details-dims" id="details-dims">7,9 × 7,9 cm</p>
+                        </div>
+                        <div class="details-box-body">
+                            <p id="details-desc">O formato mais amado, com aquela borda branca generosa que virou símbolo de nostalgia. Ideal para decoração e murais.</p>
+                            <div class="details-price-action">
+                                <div class="details-price">A partir de <strong id="details-price-value">R$ 0,89</strong>/un.</div>
+                                <button class="btn-primary btn-open-polaroid-customizer" id="details-btn-cta">
+                                    Personalizar este tamanho <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -264,6 +264,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const detailsPriceValue = document.getElementById('details-price-value');
     const detailsBtnCta = document.getElementById('details-btn-cta');
 
+    // Card (MorphCard) que simula o tamanho físico do formato selecionado, na
+    // coluna ao lado das informações — foto/legenda fixas, só o tamanho muda.
+    const detailsSizeMorphCardEl = document.getElementById('details-size-morph-card');
+    const detailsSizeMorphCard = (detailsSizeMorphCardEl && typeof MorphCard !== 'undefined')
+        ? new MorphCard(detailsSizeMorphCardEl)
+        : null;
+    // Largura física real de cada formato (cm), usada só pra escalar a largura
+    // do card em px — dá pra comparar visualmente o tamanho entre os formatos
+    // (mesmos valores do "dims" de sizesData, só a primeira medida).
+    const SIZE_DEMO_WIDTH_CM = {
+        mini: 4.6,
+        instax: 5.4,
+        'instax-square': 6.2,
+        horizontal: 10.2,
+        normal: 7.9
+    };
+    const SIZE_DEMO_PX_PER_CM = 20;
+
     const btnPrev = document.getElementById('details-prev');
     const btnNext = document.getElementById('details-next');
     const lineupDots = document.querySelectorAll('#slider-dots .dot');
@@ -327,6 +345,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 
                 detailsBtnCta.setAttribute('data-size', size);
                 detailsBtnCta.dataset.size = size;
+
+                // Redimensiona o card de simulação de tamanho — foto e legenda fixas
+                // (sempre a mesma), só a largura/proporção do card acompanha o formato.
+                if (detailsSizeMorphCard) {
+                    const demoWidth = Math.round((SIZE_DEMO_WIDTH_CM[size] || SIZE_DEMO_WIDTH_CM.normal) * SIZE_DEMO_PX_PER_CM);
+                    detailsSizeMorphCard.renderAsPolaroid(
+                        { photo: photoPool[0].src, caption: photoPool[0].caption },
+                        size,
+                        { width: demoWidth, frame: 'classic' }
+                    );
+                }
 
                 gsap.to(detailsBox, {
                     opacity: 1,
