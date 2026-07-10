@@ -124,6 +124,45 @@ class MorphCard {
         return this;
     }
 
+    // -------------------- Template: Camera Screen (usado na home3.html) --------------------
+    // Mostra a foto "dentro da tela" do ícone assets/camera-screen.svg (irmão do
+    // .morph-card dentro do mesmo .camera-frame), sem cabeçalho/rodapé visíveis
+    // (modo minimalista — só a moldura da câmera ao redor da foto). A legenda já
+    // fica pronta (escondida) no rodapé, pra morphToPolaroid() revelar depois,
+    // sem precisar de nenhuma lógica extra lá.
+    renderAsCameraScreen(data) {
+        this.mode = 'camera';
+        this.root.classList.remove('card-instagram', 'card-polaroid');
+        this.root.classList.add('card-camera');
+        this.root.style.borderRadius = '';
+        this.root.style.padding = '';
+        this.root.style.rotate = '';
+        this.root.style.left = '';
+        this.root.style.top = '';
+        this.root.style.width = '';
+        this.root.style.height = '';
+
+        this._igPhotos = [{ src: data.photo, caption: data.caption || '' }];
+        this._igIndex = 0;
+        this._igLikes = data.likes || 0;
+        this._igSubtexts = [''];
+        this._igUsername = data.username || '';
+        this.stopInstagramCarousel();
+
+        this.header.className = 'morph-header';
+        this.header.innerHTML = '';
+
+        this.image.className = 'morph-image ig-photo-wrap';
+        this.image.style.aspectRatio = '';
+        this.image.style.borderRadius = '';
+        this.image.innerHTML = `<img class="ig-photo-item" src="${data.photo}" alt="${data.caption || ''}" style="opacity: 1;">`;
+
+        this.footer.className = 'morph-footer';
+        this.footer.innerHTML = `<p class="ig-caption"><span class="ig-caption-text"></span></p>`;
+
+        return this;
+    }
+
     // -------------------- Carrossel de fotos (modo Instagram) --------------------
     getCurrentInstagramPhoto() {
         return this._igPhotos ? this._igPhotos[this._igIndex] : null;
@@ -428,6 +467,19 @@ class MorphCard {
         });
     }
 
+    // -------------------- Flash da câmera (efeito de "captura", tocado ao sair do modo câmera) --------------------
+    _playCameraFlash(duration = 0.5) {
+        if (typeof Motion === 'undefined') return Promise.resolve(this);
+        const { animate } = Motion;
+
+        const flash = document.createElement('div');
+        flash.className = 'camera-flash-overlay';
+        this.root.appendChild(flash);
+
+        return animate(flash, { opacity: [0, 0.85, 0] }, { duration, easing: 'ease-out' })
+            .finished.then(() => { flash.remove(); return this; });
+    }
+
     // -------------------- Badge flutuante (ex: "Nova curtida"), reaproveitável em qualquer modo --------------------
     // position: 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right'
     showBadge({ icon = 'fa-heart', text = '', position = 'bottom-left', holdDuration = 1600, enterDuration = 0.45, exitDuration = 0.4, iconColor } = {}) {
@@ -462,6 +514,7 @@ class MorphCard {
     morphToPolaroid(data, size = 'normal', timing = {}) {
         // Para o carrossel de fotos (se houver) — a foto/legenda atuais viram a polaroid
         this.stopInstagramCarousel();
+        const isCameraMode = this.mode === 'camera';
         const current = this.getCurrentInstagramPhoto();
         data = Object.assign({
             photo: current ? current.src : undefined,
@@ -477,6 +530,11 @@ class MorphCard {
         }
         const { animate } = Motion;
 
+        // Flash rápido de "captura" (só faz sentido saindo do modo câmera)
+        if (isCameraMode) {
+            this._playCameraFlash(0.5);
+        }
+
         const header = this.header;
         const actions = this.footer.querySelector('.ig-actions');
         const likesLine = this.footer.querySelector('.ig-likes');
@@ -488,7 +546,7 @@ class MorphCard {
 
         // --- Pina os valores computados atuais como estilo inline explícito ANTES de
         //     trocar qualquer classe — evita o salto de padding/radius/proporção da foto
-        //     que acontece quando a regra CSS de ".card-instagram" some no meio da animação. ---
+        //     que acontece quando a regra CSS de ".card-instagram"/".card-camera" some no meio da animação. ---
         const rootCs = getComputedStyle(this.root);
         const fromRadius = rootCs.borderRadius;
         const fromPadTop = rootCs.paddingTop;
@@ -508,9 +566,37 @@ class MorphCard {
         this.root.style.rotate = fromRotate;
         this.image.style.borderRadius = fromImageRadius;
 
+        // --- Modo câmera: o .morph-card sai do retângulo (em %) da tela do ícone e
+        //     precisa terminar centralizado, no tamanho de uma polaroid normal — pina
+        //     a posição/tamanho atuais (px) e calcula o alvo a partir do .camera-frame. ---
+        let fromLeft, fromTop, fromWidth, fromHeight, targetLeft, targetTop, targetWidth, targetHeight;
+        let cameraIcon = null;
+        if (isCameraMode) {
+            fromLeft = rootCs.left;
+            fromTop = rootCs.top;
+            fromWidth = rootCs.width;
+            fromHeight = rootCs.height;
+            this.root.style.left = fromLeft;
+            this.root.style.top = fromTop;
+            this.root.style.width = fromWidth;
+            this.root.style.height = fromHeight;
+
+            const frameEl = this.root.parentElement;
+            const frameRect = frameEl.getBoundingClientRect();
+            const [ratioW, ratioH] = String(cfg.photoRatio).split('/').map((n) => parseFloat(n.trim()));
+            targetWidth = frameRect.width;
+            const photoWidth = targetWidth - (cfg.paddingSides * 2);
+            const photoHeight = photoWidth * (ratioH / ratioW);
+            targetHeight = cfg.paddingTop + photoHeight + cfg.paddingBottom;
+            targetLeft = (frameRect.width - targetWidth) / 2;
+            targetTop = (frameRect.height - targetHeight) / 2;
+
+            cameraIcon = frameEl.querySelector('.camera-frame-icon');
+        }
+
         // Agora sim é seguro trocar de modo (cor de fundo etc. mudam na hora, sem afetar layout)
         this.mode = 'polaroid';
-        this.root.classList.remove('card-instagram');
+        this.root.classList.remove('card-instagram', 'card-camera');
         this.root.classList.add('card-polaroid');
 
         // 1) Header colapsa (altura + padding + opacidade) em vez de simplesmente sumir
@@ -540,15 +626,33 @@ class MorphCard {
                 .finished.then(() => { imageExtras.forEach(el => el.remove()); });
         }
 
+        // 2.2) Câmera: o ícone (moldura/lente/botões) se desfaz enquanto o "screen" vira polaroid
+        if (cameraIcon) {
+            const fromIconOpacity = parseFloat(getComputedStyle(cameraIcon).opacity) || 0.94;
+            animate(cameraIcon, { opacity: [fromIconOpacity, 0] }, { duration: t.frameDuration * 0.6, easing: 'ease-in' })
+                .finished.then(() => cameraIcon.remove());
+        }
+
         // 3) Moldura: anima do valor pinado até a configuração do tamanho-alvo
-        animate(this.root, {
+        //    (no modo câmera, também sai da posição/tamanho do retângulo da tela até o
+        //    tamanho/posição centralizados da polaroid, calculados a partir do .camera-frame)
+        const frameAnimProps = {
             borderRadius: [fromRadius, `${cfg.radius}px`],
             paddingTop: [fromPadTop, `${cfg.paddingTop}px`],
             paddingLeft: [fromPadLeft, `${cfg.paddingSides}px`],
             paddingRight: [fromPadRight, `${cfg.paddingSides}px`],
             paddingBottom: [fromPadBottom, `${cfg.paddingBottom}px`],
             rotate: [fromRotate, `${cfg.rotate}deg`]
-        }, { duration: t.frameDuration, delay: t.frameDelay, easing: [0.22, 1, 0.36, 1] });
+        };
+        if (isCameraMode) {
+            Object.assign(frameAnimProps, {
+                left: [fromLeft, `${targetLeft}px`],
+                top: [fromTop, `${targetTop}px`],
+                width: [fromWidth, `${targetWidth}px`],
+                height: [fromHeight, `${targetHeight}px`]
+            });
+        }
+        animate(this.root, frameAnimProps, { duration: t.frameDuration, delay: t.frameDelay, easing: [0.22, 1, 0.36, 1] });
 
         // 4) Imagem: idem para o border-radius; a proporção troca junto (ambos já
         //    "pinados" antes da troca de classe, então não há salto visual)

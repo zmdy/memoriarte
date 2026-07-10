@@ -937,6 +937,89 @@ nav ul li:hover .dropdown-menu {
     animation: morphCardFloat 4.2s ease-in-out infinite;
 }
 
+/* ==========================================================================
+   CAMERA FRAME — hero da home3.html: a foto aparece "dentro da tela" do ícone
+   assets/camera-screen.svg (posicionado via % calculado a partir do retângulo
+   da tela dentro do viewBox do ícone), e depois o MorphCard (.morph-card
+   .card-camera) assume o formato de polaroid, saindo desse retângulo.
+   ========================================================================== */
+.camera-frame {
+    position: relative;
+    width: 100%;
+    max-width: 320px;
+    aspect-ratio: 1 / 1;
+    z-index: 2;
+}
+
+.camera-frame-icon {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: var(--text-main);
+    opacity: 0.94;
+    pointer-events: none;
+    filter: drop-shadow(0 20px 40px rgba(38, 40, 42, 0.18));
+}
+
+/* Dentro do camera-frame, o morph-card fica posicionado de forma absoluta
+   (tanto no modo câmera quanto já transformado em polaroid) — assim dá pra
+   animar left/top/width/height em vez de trocar de modo de layout no meio
+   da transição. */
+.camera-frame .morph-card {
+    position: absolute;
+}
+
+/* Modo: tela da câmera — encaixado exatamente no retângulo da tela do ícone
+   (15.653,85.059 até 149.973,175.561 num viewBox de 226.554×226.554) */
+.morph-card.card-camera {
+    left: 6.91%;
+    top: 37.54%;
+    width: 59.28%;
+    height: 39.95%;
+    padding: 3px;
+    border-radius: 3px;
+    background: #14140f;
+    rotate: 0deg;
+}
+
+.morph-card.card-camera .morph-header {
+    padding: 0;
+}
+
+.morph-card.card-camera .morph-image {
+    width: 100%;
+    height: 100%;
+    border-radius: 2px;
+}
+
+.morph-card.card-camera .morph-footer {
+    padding: 0;
+}
+
+.morph-card.card-camera .ig-caption {
+    height: 0;
+    margin: 0;
+    overflow: hidden;
+}
+
+/* Flash rápido no instante da "captura" (photo → polaroid), como o disparo de uma câmera */
+.camera-flash-overlay {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 6;
+}
+
+@media (max-width: 480px) {
+    .camera-frame {
+        max-width: 280px;
+    }
+}
+
 .morph-header {
     display: flex;
     align-items: center;
