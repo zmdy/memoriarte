@@ -51,7 +51,8 @@ document.addEventListener('DOMContentLoaded', () => {
             // digitando em paralelo, sem travar o deck)
             setTimeout(() => {
                 const fromWidth = getComputedStyle(card.root).width;
-                mAnimate(card.root, { width: [fromWidth, `${MAIN_CARD_SHRINK_WIDTH}px`] }, { duration: 0.7, easing: [0.22, 1, 0.36, 1] });
+                mAnimate(card.root, { width: [fromWidth, `${MAIN_CARD_SHRINK_WIDTH}px`] }, { duration: 0.7, easing: [0.22, 1, 0.36, 1] })
+                    .finished.then(() => card.rescaleCaptionFont(MAIN_CARD_SHRINK_WIDTH));
 
                 window.cycleHeroScattered();
                 setInterval(window.cycleHeroScattered, 9000);

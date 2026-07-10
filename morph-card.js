@@ -33,6 +33,15 @@ class MorphCard {
         mini:            { photoRatio: '3 / 4', radius: 3, paddingTop: 10, paddingSides: 10, paddingBottom: 40, rotate: -2 }
     };
 
+    // Tamanho da fonte da legenda, proporcional à largura do card — evita que a
+    // legenda "vaze" da largura em polaroids pequenas (deck, card de simulação de
+    // tamanho) e mantém o tamanho original nos cards grandes (hero). Ver
+    // _captionFontSizeForWidth().
+    static CAPTION_FONT_REFERENCE_WIDTH = 320; // px — largura de referência (polaroid normal na hero)
+    static CAPTION_FONT_REFERENCE_SIZE = 21.6; // px (1.35rem) — tamanho original da legenda nessa largura
+    static CAPTION_FONT_MIN = 11; // px — nunca fica menor que isso, mesmo em cards bem pequenos
+    static CAPTION_FONT_MAX = 22; // px — nunca fica maior que o tamanho original
+
     // Ritmo padrão da transição Instagram -> Polaroid (parametrizável por chamada)
     static DEFAULT_MORPH_TIMING = {
         stripDuration: 0.7,      // s — colapso do header e das linhas de ações/curtidas/comentários
@@ -63,6 +72,16 @@ class MorphCard {
     getHeartBurst() { return this.image.querySelector('.ig-heart-burst'); }
     getLikesCountEl() { return this.footer.querySelector('.ig-likes-count'); }
     getCaptionEl() { return this.footer.querySelector('.ig-caption, .morph-caption'); }
+
+    // -------------------- Utilitário: tamanho de fonte da legenda proporcional à largura --------------------
+    // Sem "width" explícito, mede a largura atual renderizada do card (getBoundingClientRect,
+    // força um reflow síncrono) — usado quando o card fica no tamanho padrão do CSS (hero).
+    _captionFontSizeForWidth(width) {
+        const effectiveWidth = width || this.root.getBoundingClientRect().width || MorphCard.CAPTION_FONT_REFERENCE_WIDTH;
+        const ratio = effectiveWidth / MorphCard.CAPTION_FONT_REFERENCE_WIDTH;
+        const size = ratio * MorphCard.CAPTION_FONT_REFERENCE_SIZE;
+        return Math.max(MorphCard.CAPTION_FONT_MIN, Math.min(MorphCard.CAPTION_FONT_MAX, size));
+    }
 
     // -------------------- Template: Instagram --------------------
     // data.photos: array de { src, caption } — vira um carrossel (com dots) quando
@@ -418,6 +437,11 @@ class MorphCard {
         this.footer.className = 'morph-footer';
         this.footer.innerHTML = `<p class="morph-caption ig-caption-as-polaroid"><span class="morph-caption-text">${data.caption || ''}</span></p>`;
 
+        // Legenda proporcional ao tamanho do card (nunca extrapola a largura —
+        // quebra em até 2 linhas via CSS se não couber numa linha só)
+        const captionEl = this.footer.querySelector('.morph-caption');
+        if (captionEl) captionEl.style.fontSize = `${this._captionFontSizeForWidth(cfg.width).toFixed(1)}px`;
+
         return this;
     }
 
@@ -431,6 +455,16 @@ class MorphCard {
         if (!textEl) return Promise.resolve(this);
         const t = Object.assign({}, MorphCard.DEFAULT_MORPH_TIMING, timing);
         return this._typewriteCaption(textEl, text, t);
+    }
+
+    // -------------------- Utilitário público: reajusta a fonte da legenda pro tamanho atual --------------------
+    // Útil quando o card é redimensionado manualmente depois de já renderizado
+    // (ex: encolhida da polaroid principal na hero da home2.html, depois que a
+    // legenda já apareceu) — sem "width", mede a largura atual do card.
+    rescaleCaptionFont(width) {
+        const captionEl = this.getCaptionEl();
+        if (captionEl) captionEl.style.fontSize = `${this._captionFontSizeForWidth(width).toFixed(1)}px`;
+        return this;
     }
 
     // -------------------- Utilitário: colapsa altura/padding/opacidade e resolve --------------------
@@ -526,7 +560,7 @@ class MorphCard {
     // Renderiza um clone invisível já com as classes/texto finais pra saber a altura
     // exata que o footer vai ocupar — assim dá pra animar até esse valor em vez de
     // deixar o container "pequeno" enquanto o typewriter ainda está digitando.
-    _measureCaptionHeight(text) {
+    _measureCaptionHeight(text, fontSize) {
         const probe = document.createElement('p');
         probe.className = 'morph-caption ig-caption-as-polaroid';
         probe.style.visibility = 'hidden';
@@ -534,6 +568,7 @@ class MorphCard {
         probe.style.pointerEvents = 'none';
         probe.style.left = '-9999px';
         probe.style.width = `${this.footer.clientWidth}px`;
+        if (fontSize) probe.style.fontSize = `${fontSize}px`;
         probe.innerHTML = `<span class="morph-caption-text">${text}</span>`;
         this.footer.appendChild(probe);
         const h = probe.offsetHeight;
@@ -771,7 +806,11 @@ class MorphCard {
 
             setTimeout(() => {
                 const fromCaptionHeight = captionLine.offsetHeight;
-                const targetCaptionHeight = this._measureCaptionHeight(fullText);
+                // Tamanho de fonte proporcional à largura atual do card — medido antes
+                // da troca de classe pra já entrar na medição da altura-alvo (senão a
+                // altura animada não bateria com a legenda menor/quebrada em 2 linhas)
+                const targetFontSize = this._captionFontSizeForWidth();
+                const targetCaptionHeight = this._measureCaptionHeight(fullText, targetFontSize);
 
                 animate(captionLine, {
                     opacity: [1, 0],
@@ -781,6 +820,7 @@ class MorphCard {
                         captionLine.classList.remove('ig-caption');
                         captionLine.classList.add('morph-caption', 'ig-caption-as-polaroid');
                         captionLine.style.height = `${targetCaptionHeight}px`; // trava já no tamanho certo
+                        captionLine.style.fontSize = `${targetFontSize.toFixed(1)}px`;
                         captionLine.innerHTML = '<span class="morph-caption-text"></span>';
                         const textEl = captionLine.querySelector('.morph-caption-text');
 

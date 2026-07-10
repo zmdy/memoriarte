@@ -853,18 +853,28 @@ nav ul li:hover .dropdown-menu {
     margin-top: 4px;
 }
 
-/* Legenda no estilo polaroid (usada após a transformação do ig-card em home2.html) */
+/* Legenda no estilo polaroid (usada após a transformação do ig-card em home2.html).
+   font-size vem via JS (MorphCard._captionFontSizeForWidth), proporcional à
+   largura do card — o valor aqui é só o fallback antes do JS rodar. Quebra em
+   até 2 linhas (em vez de 1 linha com reticências) pra caber o texto sem
+   extrapolar a largura mesmo em polaroids pequenas; se ainda não couber em
+   2 linhas, trunca com reticências na 2ª linha. */
 .ig-caption-as-polaroid {
     font-family: 'Caveat', cursive;
     font-weight: 700;
     font-size: 1.35rem;
+    line-height: 1.22;
     color: #2d3230;
     text-align: center;
-    display: block;
     margin-top: 6px;
     letter-spacing: 0.2px;
     min-height: 26px;
-    white-space: nowrap;
+    white-space: normal;
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     overflow: hidden;
     text-overflow: ellipsis;
 }
