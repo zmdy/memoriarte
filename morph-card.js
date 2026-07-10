@@ -196,6 +196,29 @@ class MorphCard {
         return h;
     }
 
+    // -------------------- Utilitário: shimmer sobre a foto (durante a transformação) --------------------
+    // Cria um brilho diagonal que varre a foto continuamente enquanto ela muda de
+    // forma/proporção, e depois se desfaz. Baseado na técnica clássica de shimmer:
+    // gradiente translúcido + sweep via transform, aplicado como overlay temporário.
+    _playShimmerOnImage(duration) {
+        if (typeof Motion === 'undefined') return Promise.resolve();
+        const { animate } = Motion;
+
+        const shimmer = document.createElement('div');
+        shimmer.className = 'morph-image-shimmer';
+        this.image.appendChild(shimmer);
+
+        // Ativa a varredura contínua (CSS @keyframes) num frame seguinte, pra garantir a transição de opacidade
+        requestAnimationFrame(() => shimmer.classList.add('is-active'));
+
+        return new Promise((resolve) => {
+            setTimeout(() => {
+                animate(shimmer, { opacity: [1, 0] }, { duration: 0.4, easing: 'ease-out' })
+                    .finished.then(() => { shimmer.remove(); resolve(this); });
+            }, duration * 1000);
+        });
+    }
+
     // -------------------- Badge flutuante (ex: "Nova curtida"), reaproveitável em qualquer modo --------------------
     // position: 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right'
     showBadge({ icon = 'fa-heart', text = '', position = 'bottom-left', holdDuration = 1600, enterDuration = 0.45, exitDuration = 0.4, iconColor } = {}) {
@@ -305,6 +328,9 @@ class MorphCard {
             borderRadius: [fromImageRadius, '0px']
         }, { duration: t.frameDuration, delay: t.frameDelay, easing: [0.22, 1, 0.36, 1] });
         this.image.style.aspectRatio = cfg.photoRatio;
+
+        // Shimmer na foto enquanto ela muda de forma/proporção
+        this._playShimmerOnImage(t.frameDelay + t.frameDuration + 0.3);
 
         // 5) Legenda: some, vira legenda de polaroid (sem @usuário) e o texto
         //    reaparece com efeito typewriter (igual às legendas das outras polaroids).
