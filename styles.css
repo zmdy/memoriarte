@@ -3622,6 +3622,27 @@ footer {
     flex-shrink: 0;
 }
 
+/* Avatar de reserva (sem foto real) — usado no post do blog quando não há
+   foto de autor cadastrada, tanto na meta do post quanto na caixa de autor */
+.avatar-fallback {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent-teal);
+    color: var(--bg-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.avatar-fallback.avatar-lg {
+    width: 64px;
+    height: 64px;
+    font-size: 22px;
+}
+
 .author-box h4 {
     font-family: var(--font-heading);
     font-size: 16px;
