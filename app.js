@@ -196,28 +196,16 @@ document.addEventListener('DOMContentLoaded', () => {
     ];
 
     // ==========================================================================
-    // HERO - MOCKUP DE FEED INSTAGRAM (Motion + Anime.js)
+    // HERO - MOCKUP DE FEED INSTAGRAM (MorphCard + Motion + Anime.js) — usado apenas em home.html
     // ==========================================================================
-    (function initHeroInstagramMockup() {
-        const mockup = document.getElementById('ig-mockup');
-        const card = document.getElementById('ig-card');
-        const stage = document.getElementById('ig-photo-stage');
-        const dotsWrap = document.getElementById('ig-dots');
-        const likesCountEl = document.getElementById('ig-likes-count');
-        const captionTextEl = document.getElementById('ig-caption-text');
-        const subtextEl = document.getElementById('ig-subtext');
-        const avatarImg = document.getElementById('ig-avatar-img');
-        const avatarRing = document.getElementById('ig-avatar-ring');
-        const likeIcon = document.getElementById('ig-like-icon');
-        const heartBurst = document.getElementById('ig-heart-burst');
-        const photoWrap = document.getElementById('ig-photo-wrap');
-        const floatBadge = document.getElementById('ig-float-badge');
-
-        if (!mockup || !card || !stage || typeof Motion === 'undefined') return;
+    (function initHeroInstagramFeed() {
+        const cardEl = document.getElementById('hero-instagram-card');
+        if (!cardEl || typeof Motion === 'undefined') return;
 
         const { animate: mAnimate } = Motion;
+        const card = new MorphCard(cardEl);
 
-        const subtexts = [
+        const feedSubtexts = [
             'Momentos reais ✦',
             'Fotos que ficam ✦',
             'Direto do coração ✦',
@@ -225,173 +213,22 @@ document.addEventListener('DOMContentLoaded', () => {
             'Feito com carinho ✦'
         ];
 
-        // Monta os slides e os dots a partir do photoPool já existente
-        const photoItems = photoPool.map((photo, i) => {
-            const img = document.createElement('img');
-            img.className = 'ig-photo-item';
-            img.src = photo.src;
-            img.alt = photo.caption;
-            stage.appendChild(img);
-            return img;
+        card.renderAsInstagram({
+            avatar: photoPool[0].src,
+            username: 'memoriarte.fotos',
+            subtexts: feedSubtexts,
+            photos: photoPool,
+            likes: 128
         });
-
-        const dots = photoPool.map((_, i) => {
-            const dot = document.createElement('span');
-            dot.className = 'ig-dot' + (i === 0 ? ' active' : '');
-            dotsWrap.appendChild(dot);
-            return dot;
-        });
-
-        let activeIndex = 0;
-        let likes = 128;
-
-        // Estado inicial: primeira foto visível, avatar = primeira foto
-        photoItems[0].style.opacity = '1';
-        if (avatarImg) avatarImg.src = photoPool[0].src;
-        if (captionTextEl) captionTextEl.textContent = photoPool[0].caption;
-        if (likesCountEl) likesCountEl.textContent = likes.toLocaleString('pt-BR');
 
         // Entrada do card (Motion)
-        mAnimate(card, { opacity: [0, 1], scale: [0.92, 1], y: [30, 0] }, { duration: 0.9, delay: 0.4, easing: [0.22, 1, 0.36, 1] });
+        mAnimate(card.root, { opacity: [0, 1], scale: [0.92, 1], y: [30, 0] }, { duration: 0.9, delay: 0.4, easing: [0.22, 1, 0.36, 1] });
 
-        // Pulso contínuo e suave no anel do avatar (Anime.js)
-        if (avatarRing) {
-            anime({
-                targets: avatarRing,
-                scale: [1, 1.08, 1],
-                duration: 2600,
-                easing: 'easeInOutSine',
-                loop: true
-            });
-        }
-
-        function showPhoto(nextIndex) {
-            const prevImg = photoItems[activeIndex];
-            const nextImg = photoItems[nextIndex];
-
-            // Crossfade das fotos (Motion)
-            mAnimate(prevImg, { opacity: [1, 0], scale: [1, 1.04] }, { duration: 0.6, easing: 'ease-in-out' });
-            mAnimate(nextImg, { opacity: [0, 1], scale: [1.04, 1] }, { duration: 0.7, easing: 'ease-in-out' });
-
-            // Dots
-            dots[activeIndex].classList.remove('active');
-            dots[nextIndex].classList.add('active');
-
-            // Legenda + subtexto (crossfade via Motion)
-            if (captionTextEl) {
-                mAnimate(captionTextEl, { opacity: [1, 0] }, { duration: 0.25 }).finished.then(() => {
-                    captionTextEl.textContent = photoPool[nextIndex].caption;
-                    mAnimate(captionTextEl, { opacity: [0, 1] }, { duration: 0.35 });
-                });
-            }
-            if (subtextEl) {
-                const nextSubtext = subtexts[nextIndex % subtexts.length];
-                mAnimate(subtextEl, { opacity: [1, 0] }, { duration: 0.25 }).finished.then(() => {
-                    subtextEl.textContent = nextSubtext;
-                    mAnimate(subtextEl, { opacity: [0, 1] }, { duration: 0.35 });
-                });
-            }
-            if (avatarImg) avatarImg.src = photoPool[nextIndex].src;
-
-            // Reseta o coração para o próximo ciclo poder curtir de novo
-            if (likeIcon) {
-                likeIcon.classList.remove('fa-solid', 'liked');
-                likeIcon.classList.add('fa-regular');
-            }
-
-            activeIndex = nextIndex;
-        }
-
-        function spawnFloatingHearts() {
-            const count = 6;
-            for (let i = 0; i < count; i++) {
-                const heart = document.createElement('i');
-                heart.className = 'fa-solid fa-heart ig-floating-heart';
-                const startX = 12 + Math.random() * 16; // próximo ao ícone de curtir
-                heart.style.left = `${startX}px`;
-                heart.style.bottom = '-6px';
-                heart.style.opacity = '0';
-                photoWrap.appendChild(heart);
-
-                anime({
-                    targets: heart,
-                    translateY: [0, -(140 + Math.random() * 60)],
-                    translateX: [0, (Math.random() * 40) - 20],
-                    opacity: [0, 1, 0],
-                    scale: [0.5 + Math.random() * 0.4, 1],
-                    duration: 1600 + Math.random() * 900,
-                    delay: i * 90,
-                    easing: 'easeOutCubic',
-                    complete: () => heart.remove()
-                });
-            }
-        }
-
-        function triggerLike() {
-            // Ícone de curtir (Anime.js: pop elástico)
-            if (likeIcon) {
-                likeIcon.classList.remove('fa-regular');
-                likeIcon.classList.add('fa-solid', 'liked');
-                anime({
-                    targets: likeIcon,
-                    scale: [1, 1.4, 1],
-                    duration: 500,
-                    easing: 'easeOutElastic(1, .5)'
-                });
-            }
-
-            // Coração grande no centro da foto (Anime.js)
-            if (heartBurst) {
-                anime({
-                    targets: heartBurst,
-                    opacity: [0, 1, 0],
-                    scale: [0.4, 1.15, 1.05],
-                    duration: 900,
-                    easing: 'easeOutCubic'
-                });
-            }
-
-            spawnFloatingHearts();
-
-            // Contador de curtidas (Anime.js tween numérico)
-            const counterObj = { value: likes };
-            const increment = Math.floor(Math.random() * 40) + 15;
-            const target = likes + increment;
-            anime({
-                targets: counterObj,
-                value: target,
-                round: 1,
-                duration: 900,
-                easing: 'easeOutExpo',
-                update: () => {
-                    if (likesCountEl) likesCountEl.textContent = Math.floor(counterObj.value).toLocaleString('pt-BR');
-                }
-            });
-            likes = target;
-
-            // Badge flutuante "Nova curtida" (Motion)
-            if (floatBadge) {
-                mAnimate(floatBadge, { opacity: [0, 1], y: [16, 0], scale: [0.9, 1] }, { duration: 0.45, easing: [0.22, 1, 0.36, 1] })
-                    .finished.then(() => {
-                        setTimeout(() => {
-                            mAnimate(floatBadge, { opacity: [1, 0], y: [0, -12], scale: [1, 0.95] }, { duration: 0.4, easing: 'ease-in' });
-                        }, 1600);
-                    });
-            }
-        }
-
-        // Loop principal: troca de foto a cada ~4.2s, com curtida ocasional
-        setInterval(() => {
-            const nextIndex = (activeIndex + 1) % photoItems.length;
-            showPhoto(nextIndex);
-
-            if (Math.random() < 0.65) {
-                setTimeout(triggerLike, 900);
-            }
-        }, 4200);
+        // Carrossel contínuo de fotos, com curtida ocasional (nunca vira polaroid nesta página)
+        card.startInstagramCarousel();
 
         // Primeira curtida logo na entrada, para dar vida imediata ao card
-        setTimeout(triggerLike, 2000);
+        setTimeout(() => card.triggerLike(), 2000);
     })();
 
     // ==========================================================================
@@ -665,27 +502,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const { animate: mAnimate } = Motion;
         const card = new MorphCard(morphCardEl);
 
-        const introSubtexts = [
-            'Momentos reais ✦',
-            'Fotos que ficam ✦',
-            'Direto do coração ✦',
-            'Lembranças em papel ✦',
-            'Feito com carinho ✦'
-        ];
-
-        // Carrossel com o mesmo pool de fotos do deck de polaroids (igual à home.html)
+        const introPhoto = photoPool[0]; // mesma foto/legenda que abrem o deck de polaroids logo depois
         card.renderAsInstagram({
-            avatar: photoPool[0].src,
+            avatar: introPhoto.src,
             username: 'memoriarte.fotos',
-            subtexts: introSubtexts,
-            photos: photoPool,
+            subtext: 'Momentos reais ✦',
+            photo: introPhoto.src,
+            caption: introPhoto.caption,
             likes: 128
         });
-        card.startInstagramCarousel();
 
         // Tempo em tela como post do Instagram antes de começar a virar polaroid
-        // (dá espaço para pelo menos um ciclo do carrossel ser visto)
-        const INTRO_TRIGGER_DELAY = 5200; // ms
+        const INTRO_TRIGGER_DELAY = 3200; // ms
         // Espera antes do deck de polaroids assumir o resto da cena (dá tempo da transformação assentar)
         const DECK_DELAY = 2600; // ms
 
@@ -698,9 +526,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 1200);
 
         // Dispara a transformação (Instagram → Polaroid) depois que o card já foi "lido"
-        // (o morphToPolaroid já para o carrossel e usa a foto atualmente exibida)
         setTimeout(() => {
-            card.morphToPolaroid({}, 'normal');
+            card.morphToPolaroid({ photo: introPhoto.src, caption: introPhoto.caption }, 'normal');
 
             // O deck de polaroids assume o restante da cena ao redor da polaroid principal,
             // já com a transformação e a legenda assentadas
