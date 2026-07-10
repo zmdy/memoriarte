@@ -163,6 +163,80 @@ class MorphCard {
         return this;
     }
 
+    // -------------------- Template: Instagram Profile (grid de fotos) --------------------
+    // Cabeçalho de perfil (avatar, estatísticas, nome, bio, ações e destaques) +
+    // grid de fotos em 3 colunas, no estilo da aba de perfil do Instagram.
+    // data: { avatar, username, name, bio, bioLink, stats:{posts,followers,following},
+    //         highlights:[{label, icon, img}], photos:[{src, caption}] }
+    renderAsProfile(data) {
+        this.mode = 'profile';
+        this.root.classList.remove('card-instagram', 'card-polaroid', 'card-camera');
+        this.root.classList.add('card-profile');
+        this.root.style.borderRadius = '';
+        this.root.style.padding = '';
+        this.root.style.rotate = '';
+        this.root.style.left = '';
+        this.root.style.top = '';
+        this.root.style.width = '';
+        this.root.style.height = '';
+        this.stopInstagramCarousel();
+
+        const stats = Object.assign({ posts: 0, followers: 0, following: 0 }, data.stats || {});
+        const highlights = data.highlights || [];
+        const photos = data.photos || [];
+
+        this.header.className = 'morph-header';
+        this.header.innerHTML = `
+            <div class="morph-profile-top">
+                <span class="morph-profile-avatar-ring">
+                    <img src="${data.avatar || ''}" alt="${data.username || data.name || ''}" class="morph-profile-avatar-img">
+                </span>
+                <div class="morph-profile-stats">
+                    <div class="morph-profile-stat"><strong>${stats.posts}</strong><span>Posts</span></div>
+                    <div class="morph-profile-stat"><strong>${stats.followers}</strong><span>Seguidores</span></div>
+                    <div class="morph-profile-stat"><strong>${stats.following}</strong><span>Seguindo</span></div>
+                </div>
+            </div>
+            <div class="morph-profile-info">
+                <p class="morph-profile-name">${data.name || ''}</p>
+                <p class="morph-profile-bio">${data.bio || ''}${data.bioLink ? ` <a href="#">${data.bioLink}</a>` : ''}</p>
+            </div>
+            <div class="morph-profile-actions">
+                <button class="morph-profile-btn morph-profile-btn-primary" type="button">Seguir</button>
+                <button class="morph-profile-btn morph-profile-btn-secondary" type="button">Mensagem</button>
+                <button class="morph-profile-btn morph-profile-btn-icon" type="button" aria-label="E-mail"><i class="fa-regular fa-envelope"></i></button>
+            </div>
+            ${highlights.length ? `
+            <div class="morph-profile-highlights">
+                ${highlights.map((h) => `
+                    <div class="morph-profile-highlight">
+                        <span class="morph-profile-highlight-circle">${h.img ? `<img src="${h.img}" alt="${h.label || ''}">` : `<i class="fa-solid ${h.icon || 'fa-star'}"></i>`}</span>
+                        <span class="morph-profile-highlight-label">${h.label || ''}</span>
+                    </div>
+                `).join('')}
+            </div>` : ''}
+            <div class="morph-profile-tabs">
+                <span class="morph-profile-tab active"><i class="fa-solid fa-table-cells"></i></span>
+                <span class="morph-profile-tab"><i class="fa-solid fa-clapperboard"></i></span>
+                <span class="morph-profile-tab"><i class="fa-regular fa-bookmark"></i></span>
+            </div>
+        `;
+
+        this.image.className = 'morph-image';
+        this.image.style.aspectRatio = '';
+        this.image.style.borderRadius = '';
+        this.image.innerHTML = `
+            <div class="morph-profile-grid">
+                ${photos.map((p) => `<div class="morph-profile-grid-item"><img src="${p.src}" alt="${p.caption || ''}"></div>`).join('')}
+            </div>
+        `;
+
+        this.footer.className = 'morph-footer';
+        this.footer.innerHTML = '';
+
+        return this;
+    }
+
     // -------------------- Carrossel de fotos (modo Instagram) --------------------
     getCurrentInstagramPhoto() {
         return this._igPhotos ? this._igPhotos[this._igIndex] : null;

@@ -1020,6 +1020,242 @@ nav ul li:hover .dropdown-menu {
     }
 }
 
+/* ==========================================================================
+   MORPH CARD — modelo "Instagram Profile" (avatar, estatísticas, bio, ações,
+   destaques e grid de fotos), reaproveitável em qualquer página via
+   MorphCard.renderAsProfile()
+   ========================================================================== */
+.morph-card.card-profile {
+    max-width: 380px;
+    border-radius: 18px;
+    padding: 0;
+    rotate: 0deg;
+    overflow: hidden;
+}
+
+.morph-card.card-profile .morph-header {
+    display: block;
+    padding: 20px 18px 0;
+}
+
+.morph-card.card-profile .morph-image {
+    aspect-ratio: auto;
+    border-radius: 0;
+    background: var(--bg-light);
+}
+
+.morph-card.card-profile .morph-footer {
+    display: none;
+}
+
+.morph-profile-top {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.morph-profile-avatar-ring {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    padding: 2px;
+    background: linear-gradient(45deg, var(--accent-caramel), var(--accent-cyan), var(--accent-teal));
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.morph-profile-avatar-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--bg-light);
+    display: block;
+}
+
+.morph-profile-stats {
+    flex: 1;
+    display: flex;
+    justify-content: space-around;
+}
+
+.morph-profile-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.morph-profile-stat strong {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.morph-profile-stat span {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.morph-profile-info {
+    margin-top: 12px;
+}
+
+.morph-profile-name {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 2px;
+}
+
+.morph-profile-bio {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.morph-profile-bio a {
+    color: var(--accent-teal);
+    font-weight: 600;
+}
+
+.morph-profile-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.morph-profile-btn {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 7px 0;
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    border: none;
+}
+
+.morph-profile-btn-primary {
+    flex: 1;
+    background: var(--text-main);
+    color: var(--bg-light);
+}
+
+.morph-profile-btn-secondary {
+    flex: 1;
+    background: var(--bg-card);
+    color: var(--text-main);
+}
+
+.morph-profile-btn-icon {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    background: var(--bg-card);
+    color: var(--text-main);
+    display: grid;
+    place-items: center;
+    font-size: 0.85rem;
+}
+
+.morph-profile-highlights {
+    display: flex;
+    gap: 14px;
+    margin-top: 16px;
+    padding-bottom: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.morph-profile-highlights::-webkit-scrollbar {
+    display: none;
+}
+
+.morph-profile-highlight {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.morph-profile-highlight-circle {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    display: grid;
+    place-items: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    overflow: hidden;
+}
+
+.morph-profile-highlight-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.morph-profile-highlight-label {
+    font-size: 0.66rem;
+    color: var(--text-muted);
+    max-width: 50px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.morph-profile-tabs {
+    display: flex;
+    border-top: 1px solid var(--border-color);
+}
+
+.morph-profile-tab {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 11px 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    border-top: 2px solid transparent;
+}
+
+.morph-profile-tab.active {
+    color: var(--text-main);
+    border-top-color: var(--text-main);
+}
+
+.morph-profile-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+}
+
+.morph-profile-grid-item {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: var(--bg-card);
+}
+
+.morph-profile-grid-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+@media (max-width: 480px) {
+    .morph-card.card-profile {
+        max-width: 320px;
+    }
+}
+
 .morph-header {
     display: flex;
     align-items: center;
