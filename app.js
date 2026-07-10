@@ -527,7 +527,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Dispara a transformação (Instagram → Polaroid) depois que o card já foi "lido"
         setTimeout(() => {
-            card.morphToPolaroid({ photo: introPhoto.src, caption: introPhoto.caption }, 'normal');
+            card.morphToPolaroid({ photo: introPhoto.src, caption: introPhoto.caption }, 'normal', { captionEffect: 'letters' });
 
             // O deck de polaroids assume o restante da cena ao redor da polaroid principal,
             // já com a transformação e a legenda assentadas

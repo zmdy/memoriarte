@@ -41,9 +41,13 @@ class MorphCard {
         frameDelay: 0.15,        // s — pequeno atraso pra moldura começar a mudar após o strip iniciar
         captionDelay: 1.1,       // s — quando a legenda começa a trocar de estilo
         captionOutDuration: 0.4, // s — legenda sumindo antes de virar legenda de polaroid
-        captionInDuration: 0.5,  // s — recipiente da legenda reaparecendo (antes do typewriter)
+        captionInDuration: 0.5,  // s — recipiente da legenda reaparecendo (antes do efeito de texto)
+        captionEffect: 'typewriter', // 'typewriter' | 'letters' — efeito de revelação do texto da legenda
         typewriterMinDelay: 55,  // ms — atraso mínimo entre caracteres do efeito typewriter
-        typewriterMaxDelay: 40   // ms — variação aleatória adicional por caractere
+        typewriterMaxDelay: 40,  // ms — variação aleatória adicional por caractere
+        lettersStagger: 20,      // ms — atraso entre letras no efeito "letters" (igual ao heading da hero)
+        lettersStartDelay: 0,    // ms — atraso inicial antes da primeira letra aparecer
+        lettersDuration: 1100    // ms — duração da animação de cada letra
     };
 
     constructor(rootEl) {
@@ -336,6 +340,52 @@ class MorphCard {
         });
     }
 
+    // -------------------- Utilitário: efeito de revelação por letras (Anime.js) --------------------
+    // Mesmo efeito usado no título da hero (#hero-heading): quebra o texto em
+    // palavras/letras (spans) e anima cada letra com opacidade + translateY +
+    // rotateX + blur, em cascata (anime.stagger).
+    _revealCaptionLetters(el, text, timing) {
+        if (typeof anime === 'undefined') {
+            el.textContent = text;
+            return Promise.resolve(this);
+        }
+
+        el.textContent = '';
+        const parts = text.split(/(\s+)/);
+        parts.forEach((part) => {
+            if (part.trim() === '') {
+                el.appendChild(document.createTextNode(part));
+                return;
+            }
+            const wordSpan = document.createElement('span');
+            wordSpan.className = 'word';
+            for (let i = 0; i < part.length; i++) {
+                const letterSpan = document.createElement('span');
+                letterSpan.className = 'letter';
+                letterSpan.textContent = part[i];
+                wordSpan.appendChild(letterSpan);
+            }
+            el.appendChild(wordSpan);
+        });
+
+        const letters = el.querySelectorAll('.letter');
+        if (!letters.length) return Promise.resolve(this);
+
+        return new Promise((resolve) => {
+            anime({
+                targets: letters,
+                opacity: [0, 1],
+                translateY: [35, 0],
+                rotateX: [-45, 0],
+                filter: ['blur(12px)', 'blur(0px)'],
+                delay: anime.stagger(timing.lettersStagger, { start: timing.lettersStartDelay }),
+                duration: timing.lettersDuration,
+                easing: 'easeOutExpo',
+                complete: () => resolve(this)
+            });
+        });
+    }
+
     // -------------------- Utilitário: mede a altura final da legenda antes de trocar o texto --------------------
     // Renderiza um clone invisível já com as classes/texto finais pra saber a altura
     // exata que o footer vai ocupar — assim dá pra animar até esse valor em vez de
@@ -535,7 +585,10 @@ class MorphCard {
 
                         animate(captionLine, { opacity: [0, 1] }, { duration: t.captionInDuration, easing: [0.22, 1, 0.36, 1] })
                             .finished.then(() => {
-                                this._typewriteCaption(textEl, fullText, t).then(() => {
+                                const revealPromise = t.captionEffect === 'letters'
+                                    ? this._revealCaptionLetters(textEl, fullText, t)
+                                    : this._typewriteCaption(textEl, fullText, t);
+                                revealPromise.then(() => {
                                     captionLine.style.height = ''; // libera pra ficar responsivo depois de pronto
                                     resolve(this);
                                 });
