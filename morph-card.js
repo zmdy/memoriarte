@@ -385,12 +385,23 @@ class MorphCard {
     }
 
     // -------------------- Template: Polaroid --------------------
-    renderAsPolaroid(data, size = 'normal') {
-        const cfg = MorphCard.POLAROID_SIZES[size] || MorphCard.POLAROID_SIZES.normal;
+    // options permite sobrescrever qualquer campo do MorphCard.POLAROID_SIZES[size]
+    // (ex: width fixo em px, rotate diferente do padrão, frame de cor) — usado pelo
+    // deck de polaroids flutuantes da index.html, que precisa de tamanhos/rotações
+    // próprios por card em vez do alvo único usado na transição Instagram/Câmera → Polaroid.
+    renderAsPolaroid(data, size = 'normal', options = {}) {
+        const base = MorphCard.POLAROID_SIZES[size] || MorphCard.POLAROID_SIZES.normal;
+        const cfg = Object.assign({}, base, options);
 
         this.mode = 'polaroid';
-        this.root.classList.remove('card-instagram');
+        this.root.classList.remove('card-instagram', 'card-camera', 'card-profile');
+        this.root.classList.remove('frame-classic', 'frame-vintage', 'frame-pink', 'frame-dark', 'frame-floral');
         this.root.classList.add('card-polaroid');
+        if (cfg.frame) this.root.classList.add(`frame-${cfg.frame}`);
+        this.root.style.width = cfg.width ? `${cfg.width}px` : '';
+        this.root.style.left = '';
+        this.root.style.top = '';
+        this.root.style.height = '';
         this.root.style.borderRadius = `${cfg.radius}px`;
         this.root.style.padding = `${cfg.paddingTop}px ${cfg.paddingSides}px ${cfg.paddingBottom}px`;
         this.root.style.rotate = `${cfg.rotate}deg`;
@@ -402,12 +413,24 @@ class MorphCard {
         this.image.className = 'morph-image';
         this.image.style.aspectRatio = cfg.photoRatio;
         this.image.style.borderRadius = '0px';
-        this.image.innerHTML = `<img class="morph-image-photo" src="${data.photo}" alt="${data.caption}">`;
+        this.image.innerHTML = `<img class="morph-image-photo" src="${data.photo}" alt="${data.caption || ''}">`;
 
         this.footer.className = 'morph-footer';
-        this.footer.innerHTML = `<p class="morph-caption ig-caption-as-polaroid"><span class="morph-caption-text">${data.caption}</span></p>`;
+        this.footer.innerHTML = `<p class="morph-caption ig-caption-as-polaroid"><span class="morph-caption-text">${data.caption || ''}</span></p>`;
 
         return this;
+    }
+
+    // -------------------- Utilitário público: toca o efeito typewriter na legenda atual --------------------
+    // Reaproveita _typewriteCaption() fora do fluxo de morphToPolaroid — útil para quem
+    // renderizou uma polaroid "pronta" (renderAsPolaroid) e quer digitar a legenda depois,
+    // como o deck de polaroids flutuantes da index.html.
+    typewriteCaption(text, timing = {}) {
+        const captionEl = this.getCaptionEl();
+        const textEl = captionEl && captionEl.querySelector('.morph-caption-text, .ig-caption-text');
+        if (!textEl) return Promise.resolve(this);
+        const t = Object.assign({}, MorphCard.DEFAULT_MORPH_TIMING, timing);
+        return this._typewriteCaption(textEl, text, t);
     }
 
     // -------------------- Utilitário: colapsa altura/padding/opacidade e resolve --------------------

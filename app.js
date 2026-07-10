@@ -242,25 +242,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const sizeClasses = ['polaroid-normal', 'polaroid-instax', 'polaroid-instax-square', 'polaroid-horizontal', 'polaroid-mini'];
     const frameClasses = ['frame-classic', 'frame-vintage', 'frame-pink', 'frame-dark', 'frame-floral'];
 
-    // Efeito elegante de escrita à mão na legenda
-    function typeCaption(card, text) {
-        const captionElement = card.querySelector('.caption');
-        if (!captionElement) return;
-        
-        captionElement.textContent = '';
-        let charIndex = 0;
-        
-        function typeChar() {
-            if (!card.parentNode) return; // Se o card foi removido
-            if (charIndex < text.length) {
-                captionElement.textContent += text.charAt(charIndex);
-                charIndex++;
-                setTimeout(typeChar, 80 + Math.random() * 50); // Velocidade humana variável
-            }
-        }
-        
-        typeChar();
-    }
+    // Tamanhos do deck (menores que os do MorphCard.POLAROID_SIZES, que são pensados
+    // pra hero única em ~320px) — portados dos antigos .polaroid-{size} em px fixo, pra
+    // manter o deck com a mesma escala visual de sempre, agora renderizado via MorphCard.
+    const DECK_POLAROID_SIZES = {
+        normal:          { width: 190, radius: 2, paddingTop: 12, paddingSides: 12, paddingBottom: 24, photoRatio: '1 / 1' },
+        instax:          { width: 140, radius: 2, paddingTop: 10, paddingSides: 10, paddingBottom: 30, photoRatio: '3 / 4' },
+        'instax-square': { width: 170, radius: 2, paddingTop: 10, paddingSides: 10, paddingBottom: 22, photoRatio: '1 / 1' },
+        horizontal:      { width: 220, radius: 2, paddingTop: 10, paddingSides: 10, paddingBottom: 22, photoRatio: '4 / 3' },
+        mini:            { width: 100, radius: 2, paddingTop: 8,  paddingSides: 8,  paddingBottom: 20, photoRatio: '3 / 4' }
+    };
 
     // Pre-arranged layouts with carefully distributed coordinates to prevent overlapping
     const prearrangedLayouts = [
@@ -311,16 +302,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function createHeroScatteredPolaroid(photoData, slot, hasCaption) {
         const card = document.createElement('div');
-        const frameClass = frameClasses[Math.floor(Math.random() * frameClasses.length)];
-
-        card.className = `polaroid-card ${slot.size} ${frameClass}`;
-
+        card.className = 'morph-card';
         card.innerHTML = `
-            <div class="photo-container">
-                <img src="${photoData.src}" alt="${photoData.caption}">
-            </div>
-            <div class="caption"></div>
+            <div class="morph-header"></div>
+            <div class="morph-image"></div>
+            <div class="morph-footer"></div>
         `;
+
+        // slot.size vem como "polaroid-normal" etc. (nome de classe legado) — MorphCard
+        // usa só a chave ("normal") tanto pra POLAROID_SIZES quanto pra DECK_POLAROID_SIZES
+        const sizeKey = slot.size.replace(/^polaroid-/, '');
+        const frameKey = frameClasses[Math.floor(Math.random() * frameClasses.length)].replace(/^frame-/, '');
+
+        const morphCard = new MorphCard(card);
+        morphCard.renderAsPolaroid(
+            { photo: photoData.src, caption: photoData.caption },
+            sizeKey,
+            Object.assign({ rotate: 0, frame: frameKey }, DECK_POLAROID_SIZES[sizeKey])
+        );
+        // A legenda visível começa vazia e é "digitada" depois (mesmo comportamento de
+        // sempre) — o alt da imagem já foi preenchido com o texto completo acima
+        const captionTextEl = card.querySelector('.morph-caption-text');
+        if (captionTextEl) captionTextEl.textContent = '';
+        card._morphCard = morphCard;
 
         // Position: use left/top percentages directly from slot
         card.style.position = 'absolute';
@@ -329,7 +333,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         heroDeck.appendChild(card);
 
-        // Set 3D transforms via GSAP (relative to positioned left/top)
+        // Set 3D transforms via GSAP (relative to positioned left/top) — a rotação em si
+        // fica só por conta do GSAP (rotationZ via transform); o MorphCard não aplica
+        // nenhuma rotação própria pra esses cards (rotate:0 passado acima)
         gsap.set(card, {
             rotationZ: slot.rZ,
             z: slot.z,
@@ -398,8 +404,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     ease: 'back.out(1.4)',
                     onComplete: () => {
                         // Typewriter caption only if card has one
-                        if (hasCaption && captionText) {
-                            typeCaption(card, captionText);
+                        if (hasCaption && captionText && card._morphCard) {
+                            card._morphCard.typewriteCaption(captionText, { typewriterMinDelay: 80, typewriterMaxDelay: 50 });
                         }
                         startFloatingScattered(card);
                     }

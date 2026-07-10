@@ -608,6 +608,33 @@ nav ul li:hover .dropdown-menu {
     box-shadow: 0 25px 55px rgba(28, 28, 26, 0.2), 0 10px 25px rgba(28, 28, 26, 0.1);
 }
 
+/* Mesmas regras acima, agora para os cards do deck construídos via MorphCard.renderAsPolaroid().
+   animation: none anula a flutuação CSS universal do .morph-card (@keyframes morphCardFloat) —
+   aqui quem controla o movimento é o GSAP (startFloatingScattered + parallax do mouse). */
+.photo-deck-3d .morph-card {
+    position: absolute;
+    animation: none;
+    will-change: transform, opacity;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    transition: box-shadow 0.4s ease;
+    box-shadow: 0 15px 35px rgba(28, 28, 26, 0.12), 0 5px 15px rgba(28, 28, 26, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    cursor: grab;
+    /* Per-card mouse parallax offset via CSS custom properties */
+    --px: 0px;
+    --py: 0px;
+    translate: var(--px) var(--py);
+}
+
+.photo-deck-3d .morph-card:active {
+    cursor: grabbing;
+}
+
+.photo-deck-3d .morph-card:hover {
+    box-shadow: 0 25px 55px rgba(28, 28, 26, 0.2), 0 10px 25px rgba(28, 28, 26, 0.1);
+}
+
 /* ==========================================================================
    HERO - INSTAGRAM FEED MOCKUP (Motion + Anime.js) — usado apenas em home.html
    ========================================================================== */
@@ -817,6 +844,10 @@ nav ul li:hover .dropdown-menu {
     display: block;
     margin-top: 6px;
     letter-spacing: 0.2px;
+    min-height: 26px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .ig-caption-as-polaroid .ig-caption-user {
@@ -922,6 +953,31 @@ nav ul li:hover .dropdown-menu {
 /* Modo: Polaroid (raio/padding finais são aplicados via JS, a partir de MorphCard.POLAROID_SIZES) */
 .morph-card.card-polaroid {
     background: #faf9f6;
+}
+
+/* Variantes de cor de moldura (mesma paleta do antigo .polaroid-card.frame-*), usadas
+   pelo deck de polaroids flutuantes via renderAsPolaroid(data, size, { frame: '...' }) —
+   seletor combinado (.card-polaroid.frame-*) garante prioridade sobre o background padrão
+   acima, sem depender da ordem das regras no arquivo. */
+.morph-card.card-polaroid.frame-classic { background: #faf9f6; }
+.morph-card.card-polaroid.frame-vintage { background: #f2ead2; }
+.morph-card.card-polaroid.frame-pink { background: linear-gradient(135deg, #fcebec 0%, #f7d2d6 100%); }
+.morph-card.card-polaroid.frame-dark { background: #252523; color: #fcfbf8; }
+.morph-card.card-polaroid.frame-dark .morph-caption { color: #fcfbf8; }
+.morph-card.card-polaroid.frame-floral {
+    background-color: #fff;
+    background-image: radial-gradient(circle at 100% 150%, #f6e8df 24%, #fffcf8 25%, #fffcf8 28%, #f6e8df 29%, #f6e8df 36%, #fffcf8 36%, #fffcf8 40%, transparent 40%, transparent);
+    background-size: 16px 16px;
+}
+
+/* Textura sutil de ruído (igual ao antigo .polaroid-card::after), pra toda polaroid
+   resultante do MorphCard — tanto o deck quanto o resultado do morph Instagram/Câmera → Polaroid */
+.morph-card.card-polaroid::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.025'/%3E%3C/svg%3E");
+    pointer-events: none;
 }
 
 /* Flutuação suave e contínua (deixa o card mais dinâmico) — 100% CSS, sempre ativa,
