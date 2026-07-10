@@ -235,6 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // HERO - POLAROIDS FLUTUANTES DINEÂMICAS E INTERATIVAS (usado apenas em index.html)
     // ==========================================================================
     const heroDeck = document.getElementById('hero-photo-deck');
+    const heroDeckFront = document.getElementById('hero-photo-deck-front');
     let currentHeroCards = [];
     let photoIndex = 0;
 
@@ -255,52 +256,64 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Pre-arranged layouts with carefully distributed coordinates to prevent overlapping
     const prearrangedLayouts = [
-        // Layout A
+        // Layout A — slots 1-4 usados na home2 (2 atrás + 2 na frente da polaroid
+        // principal); o 5º slot só aparece no deck completo da index.html.
         [
-            { left: '8%',  top: '8%',  rZ: -12, z: -50, size: 'polaroid-instax',        zIndex: 11 },
-            { left: '26%', top: '55%', rZ: 6,   z: 10,  size: 'polaroid-normal',        zIndex: 14 },
-            { left: '50%', top: '15%', rZ: -4,  z: 40,  size: 'polaroid-instax-square', zIndex: 15 },
-            { left: '72%', top: '58%', rZ: 10,  z: -30, size: 'polaroid-horizontal',    zIndex: 12 },
-            { left: '84%', top: '10%', rZ: -8,  z: -70, size: 'polaroid-mini',          zIndex: 10 }
+            { left: '8%',  top: '8%',  rZ: -12, z: -50, size: 'polaroid-instax',        zIndex: 11, layer: 'back' },
+            { left: '26%', top: '55%', rZ: 6,   z: 10,  size: 'polaroid-normal',        zIndex: 14, layer: 'front' },
+            { left: '50%', top: '15%', rZ: -4,  z: 40,  size: 'polaroid-instax-square', zIndex: 15, layer: 'front' },
+            { left: '72%', top: '58%', rZ: 10,  z: -30, size: 'polaroid-horizontal',    zIndex: 12, layer: 'back' },
+            { left: '84%', top: '10%', rZ: -8,  z: -70, size: 'polaroid-mini',          zIndex: 10, layer: 'back' }
         ],
         // Layout B
         [
-            { left: '10%', top: '22%', rZ: 8,   z: -20, size: 'polaroid-normal',        zIndex: 12 },
-            { left: '26%', top: '65%', rZ: -14, z: -60, size: 'polaroid-mini',          zIndex: 11 },
-            { left: '46%', top: '38%', rZ: -3,  z: 50,  size: 'polaroid-instax-square', zIndex: 15 },
-            { left: '68%', top: '8%',  rZ: 6,   z: -30, size: 'polaroid-instax',        zIndex: 13 },
-            { left: '82%', top: '52%', rZ: -10, z: -50, size: 'polaroid-normal',        zIndex: 12 }
+            { left: '10%', top: '22%', rZ: 8,   z: -20, size: 'polaroid-normal',        zIndex: 12, layer: 'back' },
+            { left: '26%', top: '65%', rZ: -14, z: -60, size: 'polaroid-mini',          zIndex: 11, layer: 'back' },
+            { left: '46%', top: '38%', rZ: -3,  z: 50,  size: 'polaroid-instax-square', zIndex: 15, layer: 'front' },
+            { left: '68%', top: '8%',  rZ: 6,   z: -30, size: 'polaroid-instax',        zIndex: 13, layer: 'front' },
+            { left: '82%', top: '52%', rZ: -10, z: -50, size: 'polaroid-normal',        zIndex: 12, layer: 'back' }
         ],
         // Layout C
         [
-            { left: '6%',  top: '6%',  rZ: -6,  z: -80, size: 'polaroid-mini',          zIndex: 10 },
-            { left: '18%', top: '48%', rZ: 10,  z: 20,  size: 'polaroid-horizontal',    zIndex: 14 },
-            { left: '42%', top: '12%', rZ: -4,  z: -10, size: 'polaroid-normal',        zIndex: 13 },
-            { left: '65%', top: '58%', rZ: 4,   z: 40,  size: 'polaroid-instax-square', zIndex: 15 },
-            { left: '84%', top: '22%', rZ: -12, z: -40, size: 'polaroid-instax',        zIndex: 11 }
+            { left: '6%',  top: '6%',  rZ: -6,  z: -80, size: 'polaroid-mini',          zIndex: 10, layer: 'back' },
+            { left: '18%', top: '48%', rZ: 10,  z: 20,  size: 'polaroid-horizontal',    zIndex: 14, layer: 'front' },
+            { left: '42%', top: '12%', rZ: -4,  z: -10, size: 'polaroid-normal',        zIndex: 13, layer: 'back' },
+            { left: '65%', top: '58%', rZ: 4,   z: 40,  size: 'polaroid-instax-square', zIndex: 15, layer: 'front' },
+            { left: '84%', top: '22%', rZ: -12, z: -40, size: 'polaroid-instax',        zIndex: 11, layer: 'back' }
         ],
         // Layout D
         [
-            { left: '8%',  top: '55%', rZ: -10, z: -40, size: 'polaroid-instax-square', zIndex: 12 },
-            { left: '24%', top: '12%', rZ: 6,   z: 15,  size: 'polaroid-normal',        zIndex: 14 },
-            { left: '48%', top: '52%', rZ: -5,  z: 50,  size: 'polaroid-horizontal',    zIndex: 15 },
-            { left: '72%', top: '18%', rZ: 8,   z: -20, size: 'polaroid-instax',        zIndex: 13 },
-            { left: '85%', top: '58%', rZ: -8,  z: -70, size: 'polaroid-mini',          zIndex: 11 }
+            { left: '8%',  top: '55%', rZ: -10, z: -40, size: 'polaroid-instax-square', zIndex: 12, layer: 'back' },
+            { left: '24%', top: '12%', rZ: 6,   z: 15,  size: 'polaroid-normal',        zIndex: 14, layer: 'front' },
+            { left: '48%', top: '52%', rZ: -5,  z: 50,  size: 'polaroid-horizontal',    zIndex: 15, layer: 'front' },
+            { left: '72%', top: '18%', rZ: 8,   z: -20, size: 'polaroid-instax',        zIndex: 13, layer: 'back' },
+            { left: '85%', top: '58%', rZ: -8,  z: -70, size: 'polaroid-mini',          zIndex: 11, layer: 'back' }
         ]
     ];
 
     let lastLayoutIdx = -1;
 
-    function getSpacedSlots() {
+    function getSpacedSlots(clusterFactor = 1) {
         let idx;
         do {
             idx = Math.floor(Math.random() * prearrangedLayouts.length);
         } while (idx === lastLayoutIdx && prearrangedLayouts.length > 1);
         lastLayoutIdx = idx;
-        return prearrangedLayouts[idx];
+        const layout = prearrangedLayouts[idx];
+
+        if (clusterFactor === 1) return layout;
+
+        // Aproxima cada slot do centro (50%/50%) mantendo o mesmo "desenho" do layout,
+        // só mais compacto — usado quando existe uma polaroid principal na cena
+        // (home2.html), pra o deck ficar visivelmente ao redor/atrás dela em vez de
+        // espalhado pela hero inteira como em index.html (clusterFactor = 1, sem mudança).
+        return layout.map((slot) => Object.assign({}, slot, {
+            left: `${50 + (parseFloat(slot.left) - 50) * clusterFactor}%`,
+            top: `${50 + (parseFloat(slot.top) - 50) * clusterFactor}%`
+        }));
     }
 
-    function createHeroScatteredPolaroid(photoData, slot, hasCaption) {
+    function createHeroScatteredPolaroid(photoData, slot, hasCaption, container) {
         const card = document.createElement('div');
         card.className = 'morph-card';
         card.innerHTML = `
@@ -331,7 +344,7 @@ document.addEventListener('DOMContentLoaded', () => {
         card.style.left = slot.left;
         card.style.top = slot.top;
 
-        heroDeck.appendChild(card);
+        (container || heroDeck).appendChild(card);
 
         // Set 3D transforms via GSAP (relative to positioned left/top) — a rotação em si
         // fica só por conta do GSAP (rotationZ via transform); o MorphCard não aplica
@@ -351,8 +364,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function cycleHeroScattered() {
         if (!heroDeck) return;
-
-        const count = 5; // exactly 5 polaroids max
 
         // Exit animation for current cards
         if (currentHeroCards.length > 0) {
@@ -375,7 +386,25 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         function renderRound() {
-            const slots = getSpacedSlots();
+            // Layout original (mesmo espalhamento de sempre, testado em index.html) —
+            // clusterizar demais os slots pra perto do centro fazia os cards ficarem
+            // escondidos atrás da própria polaroid principal (com z-index abaixo dela
+            // e posição quase idêntica, ficavam 100% cobertos). O efeito de "sair de
+            // trás dela" já fica claro com o nascimento a partir do centro (abaixo) +
+            // o z-index mais baixo do deck.
+            const hasMainCard = !!document.getElementById('hero-morph-card');
+            // Na home2 (com polaroid principal) usamos só 4 dos 5 slots do layout
+            // (2 atrás + 2 na frente, conforme a tag `layer` de cada slot); na
+            // index.html (sem polaroid principal) o deck completo de 5 continua igual.
+            const slots = hasMainCard ? getSpacedSlots().slice(0, 4) : getSpacedSlots();
+
+            // Os novos cards nascem do centro do deck — que é onde a polaroid principal
+            // está centralizada — em vez de simplesmente aparecerem já no lugar final.
+            // Cálculo feito só com % do próprio deck (sem misturar com
+            // getBoundingClientRect do card principal, que fica "dentro" de outro
+            // contexto 3D/perspective e dava origem a deslocamentos errados, jogando
+            // os cards pra fora da hero).
+            const deckRect = hasMainCard ? heroDeck.getBoundingClientRect() : null;
 
             slots.forEach((slot, idx) => {
                 const photo = photoPool[photoIndex % photoPool.length];
@@ -387,7 +416,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     ? (Math.random() > 0.5 ? photo.caption : captionsPool[Math.floor(Math.random() * captionsPool.length)])
                     : '';
 
-                const card = createHeroScatteredPolaroid({ src: photo.src, caption: captionText }, slot, hasCaption);
+                // Slots marcados como 'front' vão para a camada de cima (z-index acima
+                // da polaroid principal); os demais vão para a camada de trás de sempre.
+                // Sem polaroid principal (index.html) tudo cai na camada única de trás.
+                const targetContainer = (hasMainCard && slot.layer === 'front' && heroDeckFront) ? heroDeckFront : heroDeck;
+                const card = createHeroScatteredPolaroid({ src: photo.src, caption: captionText }, slot, hasCaption, targetContainer);
 
                 // Each card gets a unique parallax attraction force (0.3 – 1.8)
                 // Lower value = more attracted to cursor (moves more), higher = less attracted
@@ -395,10 +428,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 currentHeroCards.push(card);
 
-                // Entrance animation: fly in from behind/sides with bounce
+                // Nasce do centro do deck (onde a polaroid principal está) até o lugar final
+                if (deckRect && deckRect.width && deckRect.height) {
+                    const slotCenterX = (parseFloat(slot.left) / 100) * deckRect.width;
+                    const slotCenterY = (parseFloat(slot.top) / 100) * deckRect.height;
+                    gsap.set(card, {
+                        x: (deckRect.width / 2) - slotCenterX,
+                        y: (deckRect.height / 2) - slotCenterY
+                    });
+                }
+
+                // Entrance animation: fly in from behind/sides with bounce (ou, quando há
+                // polaroid principal, "nascendo" de trás dela até o lugar final no deck)
                 gsap.to(card, {
                     opacity: 1,
                     scale: 1,
+                    x: 0,
+                    y: 0,
                     duration: 1.3,
                     delay: idx * 0.12,
                     ease: 'back.out(1.4)',
@@ -523,8 +569,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Tempo em tela como post do Instagram antes de começar a virar polaroid
         const INTRO_TRIGGER_DELAY = 3200; // ms
-        // Espera antes do deck de polaroids assumir o resto da cena (dá tempo da transformação assentar)
-        const DECK_DELAY = 2600; // ms
+        // Espera só o suficiente pra moldura/imagem terminarem de virar polaroid
+        // (frameDelay + frameDuration do MorphCard.DEFAULT_MORPH_TIMING, + folga) — não
+        // espera a legenda inteira terminar de digitar, senão o deck demora demais pra nascer
+        const DECK_DELAY = 2000; // ms
+        // Tamanho um pouco menor pra polaroid principal quando o deck aparece ao redor dela
+        const MAIN_CARD_SHRINK_WIDTH = 230; // px
 
         // Entrada do card (Motion) — a flutuação em si é 100% CSS (@keyframes morphCardFloat), sempre ativa
         mAnimate(card.root, { opacity: [0, 1], scale: [0.92, 1], y: [30, 0] }, { duration: 0.9, delay: 0.4, easing: [0.22, 1, 0.36, 1] });
@@ -538,9 +588,13 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => {
             card.morphToPolaroid({ photo: introPhoto.src, caption: introPhoto.caption }, 'normal', { captionEffect: 'letters' });
 
-            // O deck de polaroids assume o restante da cena ao redor da polaroid principal,
-            // já com a transformação e a legenda assentadas
+            // O deck de polaroids nasce de trás da polaroid principal e assume o resto
+            // da cena assim que a moldura já virou polaroid (a legenda pode continuar
+            // digitando em paralelo, sem travar o deck)
             setTimeout(() => {
+                const fromWidth = getComputedStyle(card.root).width;
+                mAnimate(card.root, { width: [fromWidth, `${MAIN_CARD_SHRINK_WIDTH}px`] }, { duration: 0.7, easing: [0.22, 1, 0.36, 1] });
+
                 cycleHeroScattered();
                 setInterval(cycleHeroScattered, 9000);
             }, DECK_DELAY);

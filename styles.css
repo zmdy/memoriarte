@@ -576,11 +576,30 @@ nav ul li:hover .dropdown-menu {
     width: 100%;
     height: 100%;
     position: absolute;
+    top: 0;
+    left: 0;
+    /* Fica atrás da polaroid principal (.morph-card-stage) quando ambas existem
+       na mesma cena (home2.html) — em index.html não há .morph-card-stage, então
+       isso não muda nada por lá.
+       IMPORTANTE: top/left:0 (ou inset:0) é obrigatório aqui — sem isso, um elemento
+       position:absolute sem offsets explícitos cai na 'static position' (onde ficaria
+       em fluxo normal), o que o empurrava para BAIXO do .morph-card-stage irmão
+       (560px, a altura do primeiro filho) em vez de sobrepor a cena inteira. */
+    z-index: 1;
     transform-style: preserve-3d;
     will-change: transform;
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+/* Camada da frente do deck: mesma estrutura de .hero-3d-scene, mas com z-index
+   acima do .morph-card-stage (2) — forma seu próprio contexto de empilhamento
+   (por causa de position+z-index e transform-style:preserve-3d dos filhos), então
+   tudo dentro dela pinta como um bloco por cima da polaroid principal, mesmo que os
+   z-index internos dos cards (10-15) sejam mais baixos que 2 individualmente. */
+.hero-3d-scene.hero-3d-scene-front {
+    z-index: 3;
 }
 
 .photo-deck-3d {
@@ -912,6 +931,7 @@ nav ul li:hover .dropdown-menu {
    ========================================================================== */
 .morph-card-stage {
     position: relative;
+    z-index: 2;
     width: 100%;
     height: 100%;
     display: flex;
