@@ -3725,3 +3725,310 @@ footer {
         padding: 40px 24px;
     }
 }
+
+/* ==========================================================================
+   HOME2 — MANIFESTO DA MARCA, CATÁLOGO COMPLETO E SEÇÃO B2B
+   Seções exclusivas da home2.html, inseridas logo após a hero — contam a
+   história da marca e apresentam o catálogo completo (decoração/presentes +
+   ferramentas para empreendedores), sem alterar as seções compartilhadas com
+   index/home/home3 (como-funciona, produtos, tamanhos, etc.), que continuam
+   abaixo, inalteradas.
+   ========================================================================== */
+
+/* ---- Manifesto da marca ---- */
+.brand-manifesto-section {
+    padding: 90px 0 60px;
+    text-align: center;
+    background: var(--bg-light);
+}
+
+.brand-manifesto-section .hero-tag {
+    margin: 0 auto 20px;
+}
+
+.brand-manifesto-title {
+    font-family: var(--font-heading);
+    font-size: 38px;
+    line-height: 1.32;
+    color: var(--text-main);
+    max-width: 780px;
+    margin: 0 auto 24px;
+}
+
+.brand-manifesto-lead {
+    font-size: 16px;
+    line-height: 1.85;
+    color: var(--text-muted);
+    max-width: 700px;
+    margin: 0 auto 18px;
+}
+
+.brand-manifesto-pillars {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+}
+
+.manifesto-pillar-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    padding: 14px 26px;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-main);
+    transition: var(--transition-fast);
+}
+
+.manifesto-pillar-link:hover {
+    background: var(--text-main);
+    color: var(--bg-light);
+    border-color: var(--text-main);
+    transform: translateY(-2px);
+}
+
+/* ---- Catálogo completo (Para Você) ---- */
+.catalog-section {
+    padding: 50px 0 90px;
+    background: var(--bg-card);
+}
+
+.catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+    max-width: 1200px;
+    margin: 44px auto 0;
+}
+
+.catalog-card {
+    background: var(--bg-light);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    transition: var(--transition-smooth);
+}
+
+.catalog-card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-4px);
+}
+
+.catalog-card-img {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    position: relative;
+    background: var(--bg-card);
+}
+
+.catalog-card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.catalog-card-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: var(--text-main);
+    color: var(--bg-light);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 30px;
+}
+
+.catalog-card-badge.badge-new {
+    background: var(--accent-teal);
+}
+
+.catalog-card-body {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-grow: 1;
+}
+
+.catalog-card h3 {
+    font-family: var(--font-heading);
+    font-size: 15.5px;
+    color: var(--text-main);
+    line-height: 1.3;
+}
+
+.catalog-card p {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.55;
+    flex-grow: 1;
+}
+
+.catalog-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border-color);
+}
+
+.catalog-card-price {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.catalog-card-price strong {
+    font-size: 14px;
+    color: var(--text-main);
+    font-family: var(--font-heading);
+}
+
+.catalog-card-cta {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent-teal);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* ---- Seção B2B (Para o Seu Negócio) ---- */
+.b2b-section {
+    padding: 90px 0;
+    background: var(--text-main);
+    color: var(--bg-light);
+}
+
+.b2b-section-header {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.b2b-section-header .hero-tag {
+    background: rgba(10, 217, 255, 0.12);
+    border-color: rgba(10, 217, 255, 0.3);
+    color: var(--accent-cyan);
+    margin: 0 auto 18px;
+}
+
+.b2b-title {
+    font-family: var(--font-heading);
+    font-size: 34px;
+    color: var(--bg-light);
+    margin-bottom: 14px;
+}
+
+.b2b-subtitle {
+    font-size: 15px;
+    line-height: 1.75;
+    color: rgba(253, 252, 251, 0.7);
+    max-width: 620px;
+    margin: 0 auto;
+}
+
+.b2b-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 26px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.b2b-card {
+    background: rgba(253, 252, 251, 0.04);
+    border: 1px solid rgba(253, 252, 251, 0.12);
+    border-radius: var(--radius-lg);
+    padding: 34px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: var(--transition-smooth);
+}
+
+.b2b-card:hover {
+    background: rgba(253, 252, 251, 0.08);
+    transform: translateY(-4px);
+}
+
+.b2b-card-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: rgba(10, 217, 255, 0.12);
+    color: var(--accent-cyan);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.b2b-card h3 {
+    font-family: var(--font-heading);
+    font-size: 19px;
+    color: var(--bg-light);
+}
+
+.b2b-card p {
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: rgba(253, 252, 251, 0.65);
+    flex-grow: 1;
+}
+
+.b2b-card-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-cyan);
+    margin-top: 4px;
+}
+
+.b2b-card-cta i {
+    transition: transform 0.2s ease;
+}
+
+.b2b-card:hover .b2b-card-cta i {
+    transform: translateX(3px);
+}
+
+/* ---- Responsivo: seções da home2 ---- */
+@media (max-width: 1024px) {
+    .catalog-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .b2b-grid {
+        grid-template-columns: 1fr;
+        max-width: 520px;
+    }
+}
+
+@media (max-width: 768px) {
+    .brand-manifesto-title {
+        font-size: 28px;
+    }
+    .b2b-title {
+        font-size: 26px;
+    }
+    .catalog-grid {
+        grid-template-columns: 1fr;
+    }
+    .brand-manifesto-pillars {
+        flex-direction: column;
+        align-items: center;
+    }
+}
