@@ -1743,9 +1743,24 @@ nav ul li:hover .dropdown-menu {
 
 /* .morph-card nasce com opacity:0 (pensado pra entrada animada via Motion, na
    hero) — aqui o card é estático/sempre visível, sem sequência de entrada, então
-   força opacity:1 direto. */
+   força opacity:1 direto.
+   Além disso (e diferente da hero, que usa Motion pra orquestrar a transição
+   Instagram -> Polaroid), aqui a troca é só entre tamanhos de polaroid — então
+   uma transição CSS simples nas propriedades que o renderAsPolaroid() atualiza
+   já basta pra não mudar abruptamente, sem precisar duplicar a sequência de
+   morph. Escopado só nesse card (por id) pra não interferir no morph da hero
+   nem no deck de polaroids, que usam a mesma classe .morph-card.card-polaroid. */
 #details-size-morph-card {
     opacity: 1;
+    transition:
+        width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        padding 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        border-radius 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        rotate 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#details-size-morph-card .morph-image {
+    transition: aspect-ratio 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Coluna 2: mesmo conteúdo de sempre (badge/título/dims/descrição/preço/cta),
