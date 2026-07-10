@@ -1741,6 +1741,13 @@ nav ul li:hover .dropdown-menu {
     min-height: 260px;
 }
 
+/* .morph-card nasce com opacity:0 (pensado pra entrada animada via Motion, na
+   hero) — aqui o card é estático/sempre visível, sem sequência de entrada, então
+   força opacity:1 direto. */
+#details-size-morph-card {
+    opacity: 1;
+}
+
 /* Coluna 2: mesmo conteúdo de sempre (badge/título/dims/descrição/preço/cta),
    só que agora dentro de uma coluna ao lado do card em vez de ocupar a caixa inteira */
 .details-info-col {
