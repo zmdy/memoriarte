@@ -461,88 +461,105 @@ document.addEventListener('DOMContentLoaded', () => {
     // Entrada do card do mockup Instagram (home.html) é feita via Motion dentro de initHeroInstagramMockup()
 
     // 🌪️ OTIMIZAÇÃO PERFORMANCE: REVEAL SUAVE NO SCROLL COM STAGGER POR SEÇÃO (Sem Blurs Pesados)
+    // As seções abaixo (como-funciona, produtos, inspiração, estatísticas,
+    // depoimentos, banner de desconto) só existem nas páginas home — guardado
+    // com querySelector pra esse mesmo common.js poder ser reaproveitado em
+    // páginas internas/blog sem essas seções, sem tentar criar ScrollTrigger
+    // pra um trigger que não existe no DOM.
     // Seção Como Funciona
-    gsap.from(".how-header h2, .how-step", {
-        scrollTrigger: {
-            trigger: ".how-it-works",
-            start: "top 85%",
-            toggleActions: "play none none none"
-        },
-        opacity: 0,
-        y: 25,
-        stagger: 0.1,
-        duration: 0.8,
-        ease: "power2.out"
-    });
+    if (document.querySelector(".how-it-works")) {
+        gsap.from(".how-header h2, .how-step", {
+            scrollTrigger: {
+                trigger: ".how-it-works",
+                start: "top 85%",
+                toggleActions: "play none none none"
+            },
+            opacity: 0,
+            y: 25,
+            stagger: 0.1,
+            duration: 0.8,
+            ease: "power2.out"
+        });
+    }
 
     // Seção Produtos
-    gsap.from(".products-section .section-header, .product-card", {
-        scrollTrigger: {
-            trigger: ".products-section",
-            start: "top 85%",
-            toggleActions: "play none none none"
-        },
-        opacity: 0,
-        y: 25,
-        stagger: 0.15,
-        duration: 0.8,
-        ease: "power2.out"
-    });
+    if (document.querySelector(".products-section")) {
+        gsap.from(".products-section .section-header, .product-card", {
+            scrollTrigger: {
+                trigger: ".products-section",
+                start: "top 85%",
+                toggleActions: "play none none none"
+            },
+            opacity: 0,
+            y: 25,
+            stagger: 0.15,
+            duration: 0.8,
+            ease: "power2.out"
+        });
+    }
 
     // Seção Inspirações
-    gsap.from(".inspiration-info, .ins-card", {
-        scrollTrigger: {
-            trigger: ".inspiration-section",
-            start: "top 85%",
-            toggleActions: "play none none none"
-        },
-        opacity: 0,
-        y: 25,
-        stagger: 0.15,
-        duration: 0.8,
-        ease: "power2.out"
-    });
+    if (document.querySelector(".inspiration-section")) {
+        gsap.from(".inspiration-info, .ins-card", {
+            scrollTrigger: {
+                trigger: ".inspiration-section",
+                start: "top 85%",
+                toggleActions: "play none none none"
+            },
+            opacity: 0,
+            y: 25,
+            stagger: 0.15,
+            duration: 0.8,
+            ease: "power2.out"
+        });
+    }
 
     // Seção Estatísticas
-    gsap.from(".badges-bar .badge-item", {
-        scrollTrigger: {
-            trigger: ".trust-badges",
-            start: "top 90%",
-            toggleActions: "play none none none"
-        },
-        opacity: 0,
-        y: 20,
-        stagger: 0.1,
-        duration: 0.7,
-        ease: "power2.out"
-    });
+    if (document.querySelector(".trust-badges")) {
+        gsap.from(".badges-bar .badge-item", {
+            scrollTrigger: {
+                trigger: ".trust-badges",
+                start: "top 90%",
+                toggleActions: "play none none none"
+            },
+            opacity: 0,
+            y: 20,
+            stagger: 0.1,
+            duration: 0.7,
+            ease: "power2.out"
+        });
+    }
 
     // Seção Depoimentos
-    gsap.from(".testimonials-section .section-title, .testimonial-card", {
-        scrollTrigger: {
-            trigger: ".testimonials-section",
-            start: "top 85%",
-            toggleActions: "play none none none"
-        },
-        opacity: 0,
-        y: 25,
-        stagger: 0.15,
-        duration: 0.8,
-        ease: "power2.out"
-    });
+    if (document.querySelector(".testimonials-section")) {
+        gsap.from(".testimonials-section .section-title, .testimonial-card", {
+            scrollTrigger: {
+                trigger: ".testimonials-section",
+                start: "top 85%",
+                toggleActions: "play none none none"
+            },
+            opacity: 0,
+            y: 25,
+            stagger: 0.15,
+            duration: 0.8,
+            ease: "power2.out"
+        });
+    }
 
     // Banner de Desconto
-    gsap.from(".promo-card", {
-        scrollTrigger: {
-            trigger: ".promo-banner",
-            start: "top 90%",
-            toggleActions: "play none none none"
-        },
-        opacity: 0,
-        y: 25,
-        duration: 0.8,
-        ease: "power2.out"
-    });
+    if (document.querySelector(".promo-banner")) {
+        gsap.from(".promo-card", {
+            scrollTrigger: {
+                trigger: ".promo-banner",
+                start: "top 90%",
+                toggleActions: "play none none none"
+            },
+            opacity: 0,
+            y: 25,
+            duration: 0.8,
+            ease: "power2.out"
+        });
+    }
 
     // Rodapé
     gsap.from("footer .footer-grid > *", {
