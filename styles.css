@@ -807,6 +807,22 @@ nav ul li:hover .dropdown-menu {
     margin-top: 4px;
 }
 
+/* Legenda no estilo polaroid (usada após a transformação do ig-card em home2.html) */
+.ig-caption-as-polaroid {
+    font-family: 'Caveat', cursive;
+    font-weight: 700;
+    font-size: 1.35rem;
+    color: #2d3230;
+    text-align: center;
+    display: block;
+    margin-top: 6px;
+    letter-spacing: 0.2px;
+}
+
+.ig-caption-as-polaroid .ig-caption-user {
+    display: none;
+}
+
 .ig-float-badge {
     position: absolute;
     bottom: 8%;

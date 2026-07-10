@@ -667,6 +667,20 @@ document.addEventListener('DOMContentLoaded', () => {
         const introLikeIcon = document.getElementById('ig-intro-like-icon');
         const introHeartBurst = document.getElementById('ig-intro-heart-burst');
         const introLikesCountEl = document.getElementById('ig-intro-likes-count');
+        const introPhotoWrap = document.getElementById('ig-intro-photo-wrap');
+
+        // ==========================================================================
+        // Proporções da polaroid para a transformação do card (parametrizável)
+        // ==========================================================================
+        const POLAROID_MORPH = {
+            photoAspectRatio: '1 / 1', // formato da foto após a transformação (ex: '1 / 1', '3 / 4', '4 / 3')
+            photoRadius: 0,            // px — raio da foto (polaroids reais não têm cantos arredondados)
+            cardRadius: 3,             // px — raio da moldura (quase reta, como uma polaroid real)
+            cardPaddingTop: 16,        // px
+            cardPaddingSides: 16,      // px
+            cardPaddingBottom: 56,     // px — área maior embaixo, reservada para a legenda
+            cardRotate: -2             // graus — leve inclinação, igual à do card original
+        };
 
         // Entrada do card (Motion)
         mAnimate(introCard, { opacity: [0, 1], scale: [0.92, 1], y: [30, 0] }, { duration: 0.9, delay: 0.4, easing: [0.22, 1, 0.36, 1] });
@@ -694,18 +708,72 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }, 1200);
 
-        // Transformação: o card do Instagram dá lugar à primeira polaroid (após ~2.5s)
-        setTimeout(() => {
-            mAnimate(introMockup, { opacity: [1, 0], scale: [1, 0.82], rotate: [0, -6], y: [0, -12] }, { duration: 0.55, easing: [0.4, 0, 1, 1] })
-                .finished.then(() => {
-                    introMockup.style.display = 'none';
-                });
+        // ==========================================================================
+        // Transformação: o ig-card vira uma polaroid (o mesmo elemento é reaproveitado,
+        // não é trocado por outro). Remove o que não existe numa polaroid e ajusta
+        // moldura + foto para as proporções parametrizadas acima.
+        // ==========================================================================
+        function morphIgCardToPolaroid() {
+            const header = introCard.querySelector('.ig-header');
+            const actions = introCard.querySelector('.ig-actions');
+            const dots = introCard.querySelector('.ig-dots');
+            const likesLine = introCard.querySelector('.ig-likes');
+            const commentsLine = introCard.querySelector('.ig-comments');
+            const captionLine = introCard.querySelector('.ig-caption');
 
-            // O deck de polaroids assume a cena (primeira foto/legenda seguem a partir da mesma pool)
+            // 1) Retira a opacidade do que não existe numa polaroid (header, dots, ações)...
+            const partsToStrip = [header, dots, actions].filter(Boolean);
+            if (partsToStrip.length) {
+                mAnimate(partsToStrip, { opacity: [1, 0] }, { duration: 0.35, easing: 'ease-in' })
+                    .finished.then(() => {
+                        // ...e então remove da tela
+                        partsToStrip.forEach(el => el.remove());
+                    });
+            }
+
+            // 2) O mesmo para as linhas de curtidas/comentários dentro do ig-meta
+            const metaPartsToStrip = [likesLine, commentsLine].filter(Boolean);
+            if (metaPartsToStrip.length) {
+                mAnimate(metaPartsToStrip, { opacity: [1, 0] }, { duration: 0.35, easing: 'ease-in' })
+                    .finished.then(() => {
+                        metaPartsToStrip.forEach(el => el.remove());
+                    });
+            }
+
+            // 3) O ig-meta passa a ser a área de legenda da polaroid (fonte manuscrita, centralizada)
+            if (captionLine) {
+                captionLine.classList.add('ig-caption-as-polaroid');
+            }
+
+            // 4) Moldura: remove o border-radius do card e ajusta o padding para as
+            //    proporções parametrizadas (área maior embaixo, para a legenda)
+            mAnimate(introCard, {
+                borderRadius: `${POLAROID_MORPH.cardRadius}px`,
+                paddingTop: `${POLAROID_MORPH.cardPaddingTop}px`,
+                paddingLeft: `${POLAROID_MORPH.cardPaddingSides}px`,
+                paddingRight: `${POLAROID_MORPH.cardPaddingSides}px`,
+                paddingBottom: `${POLAROID_MORPH.cardPaddingBottom}px`,
+                rotate: `${POLAROID_MORPH.cardRotate}deg`
+            }, { duration: 0.7, easing: [0.22, 1, 0.36, 1] });
+
+            // 5) Foto: remove o border-radius e ajusta a proporção para o formato polaroid
+            if (introPhotoWrap) {
+                mAnimate(introPhotoWrap, {
+                    borderRadius: `${POLAROID_MORPH.photoRadius}px`
+                }, { duration: 0.7, easing: [0.22, 1, 0.36, 1] });
+                introPhotoWrap.style.aspectRatio = POLAROID_MORPH.photoAspectRatio;
+            }
+        }
+
+        // Dispara a transformação ~2.5s após a entrada do card
+        setTimeout(() => {
+            morphIgCardToPolaroid();
+
+            // O deck de polaroids assume o restante da cena ao redor da polaroid principal
             setTimeout(() => {
                 cycleHeroScattered();
                 setInterval(cycleHeroScattered, 9000);
-            }, 200);
+            }, 900);
         }, 2500);
     })();
 
