@@ -648,8 +648,66 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Initialize cycling gallery (cycle every 9s)
-    cycleHeroScattered();
-    setInterval(cycleHeroScattered, 9000);
+    // Em home2.html a primeira exibição é disparada pelo intro do Instagram (initHeroInstagramIntro)
+    if (!document.getElementById('ig-intro-mockup')) {
+        cycleHeroScattered();
+        setInterval(cycleHeroScattered, 9000);
+    }
+
+    // ==========================================================================
+    // HERO - INTRO INSTAGRAM → POLAROID (Motion + Anime.js) — usado apenas em home2.html
+    // ==========================================================================
+    (function initHeroInstagramIntro() {
+        const introMockup = document.getElementById('ig-intro-mockup');
+        if (!introMockup || typeof Motion === 'undefined') return;
+
+        const { animate: mAnimate } = Motion;
+
+        const introCard = document.getElementById('ig-intro-card');
+        const introLikeIcon = document.getElementById('ig-intro-like-icon');
+        const introHeartBurst = document.getElementById('ig-intro-heart-burst');
+        const introLikesCountEl = document.getElementById('ig-intro-likes-count');
+
+        // Entrada do card (Motion)
+        mAnimate(introCard, { opacity: [0, 1], scale: [0.92, 1], y: [30, 0] }, { duration: 0.9, delay: 0.4, easing: [0.22, 1, 0.36, 1] });
+
+        // Curtida rápida para dar vida ao card antes da transformação (Anime.js)
+        setTimeout(() => {
+            if (introLikeIcon) {
+                introLikeIcon.classList.remove('fa-regular');
+                introLikeIcon.classList.add('fa-solid', 'liked');
+                anime({ targets: introLikeIcon, scale: [1, 1.4, 1], duration: 500, easing: 'easeOutElastic(1, .5)' });
+            }
+            if (introHeartBurst) {
+                anime({ targets: introHeartBurst, opacity: [0, 1, 0], scale: [0.4, 1.15, 1.05], duration: 900, easing: 'easeOutCubic' });
+            }
+            if (introLikesCountEl) {
+                const counterObj = { value: 128 };
+                anime({
+                    targets: counterObj,
+                    value: 128 + Math.floor(Math.random() * 30) + 10,
+                    round: 1,
+                    duration: 700,
+                    easing: 'easeOutExpo',
+                    update: () => { introLikesCountEl.textContent = Math.floor(counterObj.value).toLocaleString('pt-BR'); }
+                });
+            }
+        }, 1200);
+
+        // Transformação: o card do Instagram dá lugar à primeira polaroid (após ~2.5s)
+        setTimeout(() => {
+            mAnimate(introMockup, { opacity: [1, 0], scale: [1, 0.82], rotate: [0, -6], y: [0, -12] }, { duration: 0.55, easing: [0.4, 0, 1, 1] })
+                .finished.then(() => {
+                    introMockup.style.display = 'none';
+                });
+
+            // O deck de polaroids assume a cena (primeira foto/legenda seguem a partir da mesma pool)
+            setTimeout(() => {
+                cycleHeroScattered();
+                setInterval(cycleHeroScattered, 9000);
+            }, 200);
+        }, 2500);
+    })();
 
     // ==========================================================================
     // SIZES COMPARISON CAROUSEL LINEUP SECTION
