@@ -221,7 +221,7 @@ document.addEventListener('DOMContentLoaded', () => {
             likes: 128
         });
 
-        // Entrada do card (Motion)
+        // Entrada do card (Motion) — a flutuação em si é 100% CSS (@keyframes morphCardFloat), sempre ativa
         mAnimate(card.root, { opacity: [0, 1], scale: [0.92, 1], y: [30, 0] }, { duration: 0.9, delay: 0.4, easing: [0.22, 1, 0.36, 1] });
 
         // Carrossel contínuo de fotos, com curtida ocasional (nunca vira polaroid nesta página)
@@ -517,7 +517,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Espera antes do deck de polaroids assumir o resto da cena (dá tempo da transformação assentar)
         const DECK_DELAY = 2600; // ms
 
-        // Entrada do card (Motion)
+        // Entrada do card (Motion) — a flutuação em si é 100% CSS (@keyframes morphCardFloat), sempre ativa
         mAnimate(card.root, { opacity: [0, 1], scale: [0.92, 1], y: [30, 0] }, { duration: 0.9, delay: 0.4, easing: [0.22, 1, 0.36, 1] });
 
         // Curtida rápida para dar vida ao card antes da transformação (mesmo efeito do home.html)

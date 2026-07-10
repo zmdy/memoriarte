@@ -924,6 +924,19 @@ nav ul li:hover .dropdown-menu {
     background: #faf9f6;
 }
 
+/* Flutuação suave e contínua (deixa o card mais dinâmico) — 100% CSS, sempre ativa,
+   do modo Instagram até o modo Polaroid (inclusive durante a transição entre eles).
+   Usa "transform" puro, que compõe sem conflitar com as propriedades individuais
+   (translate/rotate/scale) que a Motion anima durante a entrada e o morph. */
+@keyframes morphCardFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.morph-card {
+    animation: morphCardFloat 4.2s ease-in-out infinite;
+}
+
 .morph-header {
     display: flex;
     align-items: center;
