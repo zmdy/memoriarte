@@ -61,6 +61,9 @@ class MorphCard {
     getCaptionEl() { return this.footer.querySelector('.ig-caption, .morph-caption'); }
 
     // -------------------- Template: Instagram --------------------
+    // data.photos: array de { src, caption } — vira um carrossel (com dots) quando
+    // tem mais de uma foto. Para compatibilidade, data.photo/data.caption isolados
+    // também funcionam (vira um carrossel de 1 item, sem dots).
     renderAsInstagram(data) {
         this.mode = 'instagram';
         this.root.classList.remove('card-polaroid');
@@ -69,15 +72,23 @@ class MorphCard {
         this.root.style.padding = '';
         this.root.style.rotate = '';
 
+        const photos = (data.photos && data.photos.length) ? data.photos : [{ src: data.photo, caption: data.caption || '' }];
+        this._igPhotos = photos;
+        this._igIndex = 0;
+        this._igLikes = data.likes || 0;
+        this._igSubtexts = (data.subtexts && data.subtexts.length) ? data.subtexts : [data.subtext || ''];
+        this._igUsername = data.username || '';
+        this.stopInstagramCarousel();
+
         this.header.className = 'morph-header ig-header';
         this.header.style.cssText = '';
         this.header.innerHTML = `
             <span class="ig-avatar-ring">
-                <img src="${data.avatar}" alt="${data.username}" class="ig-avatar-img">
+                <img src="${data.avatar || photos[0].src}" alt="${data.username}" class="ig-avatar-img">
             </span>
             <div class="ig-header-text">
                 <p class="ig-username">${data.username}</p>
-                <p class="ig-subtext">${data.subtext || ''}</p>
+                <p class="ig-subtext">${this._igSubtexts[0]}</p>
             </div>
             <i class="fa-solid fa-ellipsis ig-more"></i>
         `;
@@ -85,10 +96,11 @@ class MorphCard {
         this.image.className = 'morph-image ig-photo-wrap';
         this.image.style.aspectRatio = '';
         this.image.style.borderRadius = '';
-        this.image.innerHTML = `
-            <img class="ig-photo-item" src="${data.photo}" alt="${data.caption}" style="opacity: 1;">
-            <div class="ig-heart-burst"><i class="fa-solid fa-heart"></i></div>
-        `;
+        const stageImgs = photos.map((p, i) => `<img class="ig-photo-item" src="${p.src}" alt="${p.caption || ''}" style="opacity: ${i === 0 ? 1 : 0};">`).join('');
+        const dotsHtml = photos.length > 1
+            ? `<div class="ig-dots">${photos.map((_, i) => `<span class="ig-dot${i === 0 ? ' active' : ''}"></span>`).join('')}</div>`
+            : '';
+        this.image.innerHTML = `${dotsHtml}${stageImgs}<div class="ig-heart-burst"><i class="fa-solid fa-heart"></i></div>`;
 
         this.footer.className = 'morph-footer';
         this.footer.innerHTML = `
@@ -99,13 +111,160 @@ class MorphCard {
                 <i class="fa-regular fa-bookmark ig-icon ig-icon-save"></i>
             </div>
             <div class="ig-meta">
-                <p class="ig-likes"><span class="ig-likes-count">${data.likes}</span> curtidas</p>
-                <p class="ig-caption"><span class="ig-caption-user">${data.username}</span> <span class="ig-caption-text">${data.caption}</span></p>
+                <p class="ig-likes"><span class="ig-likes-count">${this._igLikes}</span> curtidas</p>
+                <p class="ig-caption"><span class="ig-caption-user">${data.username}</span> <span class="ig-caption-text">${photos[0].caption || ''}</span></p>
                 <p class="ig-comments">Ver todos os comentários</p>
             </div>
         `;
 
         return this;
+    }
+
+    // -------------------- Carrossel de fotos (modo Instagram) --------------------
+    getCurrentInstagramPhoto() {
+        return this._igPhotos ? this._igPhotos[this._igIndex] : null;
+    }
+
+    _showInstagramPhoto(nextIndex) {
+        if (typeof Motion === 'undefined' || !this._igPhotos) return;
+        const { animate } = Motion;
+
+        const photoItems = this.image.querySelectorAll('.ig-photo-item');
+        const dots = this.image.querySelectorAll('.ig-dot');
+        const prevImg = photoItems[this._igIndex];
+        const nextImg = photoItems[nextIndex];
+        if (!prevImg || !nextImg) return;
+
+        // Crossfade das fotos (Motion)
+        animate(prevImg, { opacity: [1, 0], scale: [1, 1.04] }, { duration: 0.6, easing: 'ease-in-out' });
+        animate(nextImg, { opacity: [0, 1], scale: [1.04, 1] }, { duration: 0.7, easing: 'ease-in-out' });
+
+        if (dots[this._igIndex]) dots[this._igIndex].classList.remove('active');
+        if (dots[nextIndex]) dots[nextIndex].classList.add('active');
+
+        const nextPhoto = this._igPhotos[nextIndex];
+        const captionTextEl = this.footer.querySelector('.ig-caption-text');
+        const subtextEl = this.header.querySelector('.ig-subtext');
+        const avatarImg = this.header.querySelector('.ig-avatar-img');
+        const likeIcon = this.getLikeIcon();
+
+        // Legenda + subtexto (crossfade via Motion)
+        if (captionTextEl) {
+            animate(captionTextEl, { opacity: [1, 0] }, { duration: 0.25 }).finished.then(() => {
+                captionTextEl.textContent = nextPhoto.caption || '';
+                animate(captionTextEl, { opacity: [0, 1] }, { duration: 0.35 });
+            });
+        }
+        if (subtextEl && this._igSubtexts.length > 1) {
+            const nextSubtext = this._igSubtexts[nextIndex % this._igSubtexts.length];
+            animate(subtextEl, { opacity: [1, 0] }, { duration: 0.25 }).finished.then(() => {
+                subtextEl.textContent = nextSubtext;
+                animate(subtextEl, { opacity: [0, 1] }, { duration: 0.35 });
+            });
+        }
+        if (avatarImg) avatarImg.src = nextPhoto.src;
+
+        // Reseta o coração para o próximo ciclo poder curtir de novo
+        if (likeIcon) {
+            likeIcon.classList.remove('fa-solid', 'liked');
+            likeIcon.classList.add('fa-regular');
+        }
+
+        this._igIndex = nextIndex;
+    }
+
+    // Troca de foto automática (igual à home.html), com curtida ocasional
+    startInstagramCarousel(options = {}) {
+        if (!this._igPhotos || this._igPhotos.length < 2) return this;
+        const opts = Object.assign({ intervalMs: 4200, likeChance: 0.65, likeDelayMs: 900 }, options);
+
+        this.stopInstagramCarousel();
+        this._igCarouselInterval = setInterval(() => {
+            const nextIndex = (this._igIndex + 1) % this._igPhotos.length;
+            this._showInstagramPhoto(nextIndex);
+
+            if (Math.random() < opts.likeChance) {
+                setTimeout(() => this.triggerLike(), opts.likeDelayMs);
+            }
+        }, opts.intervalMs);
+
+        return this;
+    }
+
+    stopInstagramCarousel() {
+        if (this._igCarouselInterval) {
+            clearInterval(this._igCarouselInterval);
+            this._igCarouselInterval = null;
+        }
+        return this;
+    }
+
+    // -------------------- Curtida: ícone, coração central, corações subindo, contador e badge --------------------
+    triggerLike({ showBadge = true, badgeText = 'Nova curtida' } = {}) {
+        const likeIcon = this.getLikeIcon();
+        const heartBurst = this.getHeartBurst();
+        const likesCountEl = this.getLikesCountEl();
+
+        if (likeIcon) {
+            likeIcon.classList.remove('fa-regular');
+            likeIcon.classList.add('fa-solid', 'liked');
+            if (typeof anime !== 'undefined') {
+                anime({ targets: likeIcon, scale: [1, 1.4, 1], duration: 500, easing: 'easeOutElastic(1, .5)' });
+            }
+        }
+
+        if (heartBurst && typeof anime !== 'undefined') {
+            anime({ targets: heartBurst, opacity: [0, 1, 0], scale: [0.4, 1.15, 1.05], duration: 900, easing: 'easeOutCubic' });
+        }
+
+        this._spawnFloatingHearts();
+
+        if (likesCountEl && typeof anime !== 'undefined') {
+            const counterObj = { value: this._igLikes || 0 };
+            const increment = Math.floor(Math.random() * 40) + 15;
+            const target = (this._igLikes || 0) + increment;
+            anime({
+                targets: counterObj,
+                value: target,
+                round: 1,
+                duration: 900,
+                easing: 'easeOutExpo',
+                update: () => { likesCountEl.textContent = Math.floor(counterObj.value).toLocaleString('pt-BR'); }
+            });
+            this._igLikes = target;
+        }
+
+        if (showBadge) {
+            this.showBadge({ icon: 'fa-heart', text: badgeText, position: 'bottom-left' });
+        }
+
+        return this;
+    }
+
+    // Corações subindo a partir do botão de curtir (igual à home.html)
+    _spawnFloatingHearts(count = 6) {
+        if (typeof anime === 'undefined') return;
+        for (let i = 0; i < count; i++) {
+            const heart = document.createElement('i');
+            heart.className = 'fa-solid fa-heart ig-floating-heart';
+            const startX = 12 + Math.random() * 16; // próximo ao ícone de curtir
+            heart.style.left = `${startX}px`;
+            heart.style.bottom = '-6px';
+            heart.style.opacity = '0';
+            this.image.appendChild(heart);
+
+            anime({
+                targets: heart,
+                translateY: [0, -(140 + Math.random() * 60)],
+                translateX: [0, (Math.random() * 40) - 20],
+                opacity: [0, 1, 0],
+                scale: [0.5 + Math.random() * 0.4, 1],
+                duration: 1600 + Math.random() * 900,
+                delay: i * 90,
+                easing: 'easeOutCubic',
+                complete: () => heart.remove()
+            });
+        }
     }
 
     // -------------------- Template: Polaroid --------------------
@@ -251,6 +410,14 @@ class MorphCard {
     // proporções parametrizadas em POLAROID_SIZES. Retorna uma Promise resolvida
     // quando a transição termina por completo (inclusive o typewriter da legenda).
     morphToPolaroid(data, size = 'normal', timing = {}) {
+        // Para o carrossel de fotos (se houver) — a foto/legenda atuais viram a polaroid
+        this.stopInstagramCarousel();
+        const current = this.getCurrentInstagramPhoto();
+        data = Object.assign({
+            photo: current ? current.src : undefined,
+            caption: current ? current.caption : ''
+        }, data || {});
+
         const t = Object.assign({}, MorphCard.DEFAULT_MORPH_TIMING, timing);
         const cfg = MorphCard.POLAROID_SIZES[size] || MorphCard.POLAROID_SIZES.normal;
 
@@ -265,6 +432,9 @@ class MorphCard {
         const likesLine = this.footer.querySelector('.ig-likes');
         const commentsLine = this.footer.querySelector('.ig-comments');
         const captionLine = this.footer.querySelector('.ig-caption');
+        const dotsEl = this.image.querySelector('.ig-dots');
+        const heartBurstEl = this.image.querySelector('.ig-heart-burst');
+        const otherPhotoItems = Array.from(this.image.querySelectorAll('.ig-photo-item')).filter((_, i) => i !== this._igIndex);
 
         // --- Pina os valores computados atuais como estilo inline explícito ANTES de
         //     trocar qualquer classe — evita o salto de padding/radius/proporção da foto
@@ -311,6 +481,14 @@ class MorphCard {
                 this._collapseElement(el, t.stripDuration, 'ease-in').then(() => el.remove());
             }, t.stripStagger * 1000);
         });
+
+        // 2.1) Remove os dots do carrossel, o heart-burst e as demais fotos empilhadas
+        //      (mantém só a foto que já estava em exibição, que passa a ser a foto da polaroid)
+        const imageExtras = [dotsEl, heartBurstEl, ...otherPhotoItems].filter(Boolean);
+        if (imageExtras.length) {
+            animate(imageExtras, { opacity: [1, 0] }, { duration: t.stripDuration, easing: 'ease-in' })
+                .finished.then(() => { imageExtras.forEach(el => el.remove()); });
+        }
 
         // 3) Moldura: anima do valor pinado até a configuração do tamanho-alvo
         animate(this.root, {

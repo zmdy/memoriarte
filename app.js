@@ -665,57 +665,42 @@ document.addEventListener('DOMContentLoaded', () => {
         const { animate: mAnimate } = Motion;
         const card = new MorphCard(morphCardEl);
 
-        const introPhoto = photoPool[0]; // mesma foto/legenda que abrem o deck de polaroids logo depois
+        const introSubtexts = [
+            'Momentos reais ✦',
+            'Fotos que ficam ✦',
+            'Direto do coração ✦',
+            'Lembranças em papel ✦',
+            'Feito com carinho ✦'
+        ];
+
+        // Carrossel com o mesmo pool de fotos do deck de polaroids (igual à home.html)
         card.renderAsInstagram({
-            avatar: introPhoto.src,
+            avatar: photoPool[0].src,
             username: 'memoriarte.fotos',
-            subtext: 'Momentos reais ✦',
-            photo: introPhoto.src,
-            caption: introPhoto.caption,
+            subtexts: introSubtexts,
+            photos: photoPool,
             likes: 128
         });
+        card.startInstagramCarousel();
 
         // Tempo em tela como post do Instagram antes de começar a virar polaroid
-        const INTRO_TRIGGER_DELAY = 3200; // ms
+        // (dá espaço para pelo menos um ciclo do carrossel ser visto)
+        const INTRO_TRIGGER_DELAY = 5200; // ms
         // Espera antes do deck de polaroids assumir o resto da cena (dá tempo da transformação assentar)
         const DECK_DELAY = 2600; // ms
 
         // Entrada do card (Motion)
         mAnimate(card.root, { opacity: [0, 1], scale: [0.92, 1], y: [30, 0] }, { duration: 0.9, delay: 0.4, easing: [0.22, 1, 0.36, 1] });
 
-        // Curtida rápida para dar vida ao card antes da transformação (Anime.js)
+        // Curtida rápida para dar vida ao card antes da transformação (mesmo efeito do home.html)
         setTimeout(() => {
-            const likeIcon = card.getLikeIcon();
-            const heartBurst = card.getHeartBurst();
-            const likesCountEl = card.getLikesCountEl();
-
-            if (likeIcon) {
-                likeIcon.classList.remove('fa-regular');
-                likeIcon.classList.add('fa-solid', 'liked');
-                anime({ targets: likeIcon, scale: [1, 1.4, 1], duration: 500, easing: 'easeOutElastic(1, .5)' });
-            }
-            if (heartBurst) {
-                anime({ targets: heartBurst, opacity: [0, 1, 0], scale: [0.4, 1.15, 1.05], duration: 900, easing: 'easeOutCubic' });
-            }
-            if (likesCountEl) {
-                const counterObj = { value: 128 };
-                anime({
-                    targets: counterObj,
-                    value: 128 + Math.floor(Math.random() * 30) + 10,
-                    round: 1,
-                    duration: 700,
-                    easing: 'easeOutExpo',
-                    update: () => { likesCountEl.textContent = Math.floor(counterObj.value).toLocaleString('pt-BR'); }
-                });
-            }
-
-            // Badge flutuante "Nova curtida" (mesmo recurso usado na home.html, via MorphCard.showBadge)
-            card.showBadge({ icon: 'fa-heart', text: 'Nova curtida', position: 'bottom-left' });
+            card.triggerLike();
         }, 1200);
 
         // Dispara a transformação (Instagram → Polaroid) depois que o card já foi "lido"
+        // (o morphToPolaroid já para o carrossel e usa a foto atualmente exibida)
         setTimeout(() => {
-            card.morphToPolaroid({ photo: introPhoto.src, caption: introPhoto.caption }, 'normal');
+            card.morphToPolaroid({}, 'normal');
 
             // O deck de polaroids assume o restante da cena ao redor da polaroid principal,
             // já com a transformação e a legenda assentadas
