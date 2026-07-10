@@ -404,7 +404,10 @@ nav ul li:hover .dropdown-menu {
     display: flex;
     align-items: center;
     overflow: hidden;
-    background: radial-gradient(circle at 60% 40%, rgba(254, 253, 250, 1) 0%, rgba(250, 246, 238, 1) 35%, rgba(240, 230, 222, 1) 70%, rgba(229, 212, 226, 0.9) 100%);
+    background-image: radial-gradient(circle at 60% 40%, rgba(254, 253, 250, 0.4) 0%, rgba(250, 246, 238, 0.35) 35%, rgba(240, 230, 222, 0.3) 70%, rgba(229, 212, 226, 0.3) 100%), url('assets/bg_flowerish.png');
+    background-size: cover, cover;
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
 }
 
 .hero-bokeh-wrapper {
@@ -603,6 +606,254 @@ nav ul li:hover .dropdown-menu {
 
 .photo-deck-3d .polaroid-card:hover {
     box-shadow: 0 25px 55px rgba(28, 28, 26, 0.2), 0 10px 25px rgba(28, 28, 26, 0.1);
+}
+
+/* ==========================================================================
+   HERO - INSTAGRAM FEED MOCKUP (Motion + Anime.js) — usado apenas em home.html
+   ========================================================================== */
+.ig-mockup {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ig-mockup-glow {
+    position: absolute;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201, 124, 84, 0.28) 0%, rgba(10, 143, 168, 0.14) 55%, transparent 75%);
+    filter: blur(50px);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.ig-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 320px;
+    background: var(--bg-light);
+    border-radius: 22px;
+    box-shadow: var(--shadow-polaroid), 0 30px 60px -20px rgba(38, 40, 42, 0.28);
+    border: 1px solid var(--border-color);
+    padding: 14px 14px 18px;
+    transform: rotate(-2deg);
+    opacity: 0;
+}
+
+.ig-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 4px 12px;
+}
+
+.ig-avatar-ring {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    padding: 2px;
+    background: linear-gradient(45deg, var(--accent-caramel), var(--accent-cyan), var(--accent-teal));
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.ig-avatar-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--bg-light);
+    display: block;
+}
+
+.ig-header-text {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.25;
+}
+
+.ig-username {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.ig-subtext {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.ig-more {
+    color: var(--text-muted);
+    font-size: 1rem;
+}
+
+.ig-photo-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--bg-card);
+}
+
+.ig-photo-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.ig-photo-item {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+}
+
+.ig-dots {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 5px;
+    z-index: 3;
+}
+
+.ig-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.55);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    transition: background 0.3s ease, transform 0.3s ease;
+}
+
+.ig-dot.active {
+    background: #fff;
+    transform: scale(1.3);
+}
+
+.ig-heart-burst {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0;
+}
+
+.ig-heart-burst i {
+    font-size: 5rem;
+    color: #fff;
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.25));
+}
+
+.ig-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 4px 6px;
+    position: relative;
+}
+
+.ig-icon {
+    font-size: 1.35rem;
+    color: var(--text-main);
+}
+
+.ig-icon-save {
+    margin-left: auto;
+}
+
+.ig-icon-like.liked {
+    color: var(--accent-caramel);
+}
+
+.ig-meta {
+    padding: 2px 4px 0;
+}
+
+.ig-likes {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 2px;
+}
+
+.ig-caption {
+    font-size: 0.82rem;
+    color: var(--text-main);
+    line-height: 1.4;
+}
+
+.ig-caption-user {
+    font-weight: 700;
+    margin-right: 4px;
+}
+
+.ig-comments {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+.ig-float-badge {
+    position: absolute;
+    bottom: 8%;
+    right: -2%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-light);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 8px 12px;
+    box-shadow: var(--shadow-lg);
+    z-index: 3;
+    opacity: 0;
+}
+
+.ig-float-badge-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent-caramel);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+}
+
+.ig-float-badge-text {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-main);
+    white-space: nowrap;
+}
+
+.ig-floating-heart {
+    position: absolute;
+    color: var(--accent-caramel);
+    pointer-events: none;
+    z-index: 5;
+    font-size: 1.1rem;
+}
+
+@media (max-width: 480px) {
+    .ig-card {
+        max-width: 280px;
+    }
 }
 
 .floating-elements {
@@ -2022,6 +2273,9 @@ footer {
 }
 
 @media (max-width: 768px) {
+    .hero {
+        background-image: radial-gradient(circle at 60% 40%, rgba(254, 253, 250, 0.9) 0%, rgba(250, 246, 238, 0.9) 35%, rgba(240, 230, 222, 0.9) 70%, rgba(229, 212, 226, 0.9) 100%), url('assets/bg_flowerish.png');
+    }
     .hero-title {
         font-size: 38px;
     }
