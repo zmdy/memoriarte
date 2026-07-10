@@ -119,43 +119,17 @@
             </div>
             
             <div class="hero-visual" id="hero-interactive-stage">
-                <!-- Intro: card estilo Instagram (foto única) que se transforma na primeira polaroid -->
-                <div class="ig-mockup" id="ig-intro-mockup">
-                    <div class="ig-mockup-glow"></div>
-
-                    <div class="ig-card" id="ig-intro-card">
-                        <div class="ig-header">
-                            <span class="ig-avatar-ring" id="ig-intro-avatar-ring">
-                                <img src="assets/couple.jpg" alt="Perfil Memoriarte" class="ig-avatar-img" id="ig-intro-avatar-img">
-                            </span>
-                            <div class="ig-header-text">
-                                <p class="ig-username">memoriarte.fotos</p>
-                                <p class="ig-subtext" id="ig-intro-subtext">Momentos reais ✦</p>
-                            </div>
-                            <i class="fa-solid fa-ellipsis ig-more"></i>
-                        </div>
-
-                        <div class="ig-photo-wrap" id="ig-intro-photo-wrap">
-                            <img class="ig-photo-item" id="ig-intro-photo" src="assets/couple.jpg" alt="Com você, tudo faz sentido" style="opacity: 1;">
-                            <div class="ig-heart-burst" id="ig-intro-heart-burst"><i class="fa-solid fa-heart"></i></div>
-                        </div>
-
-                        <div class="ig-actions">
-                            <i class="fa-regular fa-heart ig-icon ig-icon-like" id="ig-intro-like-icon"></i>
-                            <i class="fa-regular fa-comment ig-icon"></i>
-                            <i class="fa-regular fa-paper-plane ig-icon"></i>
-                            <i class="fa-regular fa-bookmark ig-icon ig-icon-save"></i>
-                        </div>
-
-                        <div class="ig-meta">
-                            <p class="ig-likes"><span id="ig-intro-likes-count">128</span> curtidas</p>
-                            <p class="ig-caption"><span class="ig-caption-user">memoriarte.fotos</span> <span id="ig-intro-caption-text">Com você, tudo faz sentido ♡</span></p>
-                            <p class="ig-comments">Ver todos os comentários</p>
-                        </div>
+                <!-- MorphCard: componente padronizado que transiciona entre formatos (Instagram → Polaroid) -->
+                <div class="morph-card-stage" id="morph-card-stage">
+                    <div class="morph-card-glow"></div>
+                    <div class="morph-card" id="hero-morph-card">
+                        <div class="morph-header"></div>
+                        <div class="morph-image"></div>
+                        <div class="morph-footer"></div>
                     </div>
                 </div>
 
-                <!-- Deck de polaroids: assume a cena após a transformação do card do Instagram -->
+                <!-- Deck de polaroids: assume a cena após a transformação do MorphCard -->
                 <div class="hero-3d-scene" id="hero-3d-scene">
                     <div id="hero-photo-deck" class="photo-deck-3d"></div>
                 </div>
@@ -906,6 +880,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/Draggable.min.js"></script>
+    <script src="morph-card.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

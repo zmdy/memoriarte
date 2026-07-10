@@ -870,6 +870,109 @@ nav ul li:hover .dropdown-menu {
     .ig-card {
         max-width: 280px;
     }
+    .morph-card {
+        max-width: 280px;
+    }
+}
+
+/* ==========================================================================
+   MORPH CARD — componente padronizado (Instagram ⇄ Polaroid), usado em home2.html
+   Estrutura fixa: .morph-card > .morph-header, .morph-image, .morph-footer
+   ========================================================================== */
+.morph-card-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.morph-card-glow {
+    position: absolute;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201, 124, 84, 0.28) 0%, rgba(10, 143, 168, 0.14) 55%, transparent 75%);
+    filter: blur(50px);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.morph-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 320px;
+    background: var(--bg-light);
+    box-shadow: var(--shadow-polaroid), 0 30px 60px -20px rgba(38, 40, 42, 0.28);
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+}
+
+/* Modo: Instagram */
+.morph-card.card-instagram {
+    border-radius: 22px;
+    padding: 14px 14px 18px;
+    rotate: -2deg;
+}
+
+/* Modo: Polaroid (raio/padding finais são aplicados via JS, a partir de MorphCard.POLAROID_SIZES) */
+.morph-card.card-polaroid {
+    background: #faf9f6;
+}
+
+.morph-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.morph-card.card-instagram .morph-header {
+    padding: 2px 4px 12px;
+}
+
+.morph-image {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: var(--bg-card);
+}
+
+.morph-card.card-instagram .morph-image {
+    aspect-ratio: 1 / 1;
+    border-radius: 14px;
+}
+
+.morph-card.card-polaroid .morph-image {
+    background: #1c1c1a;
+}
+
+.morph-image-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.morph-footer {
+    position: relative;
+}
+
+.morph-card.card-instagram .morph-footer {
+    padding: 0 4px;
+}
+
+.morph-caption {
+    font-family: 'Caveat', cursive;
+    font-weight: 700;
+    font-size: 1.35rem;
+    color: #2d3230;
+    text-align: center;
+    margin-top: 10px;
+    letter-spacing: 0.2px;
 }
 
 .floating-elements {
