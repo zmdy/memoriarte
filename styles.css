@@ -4032,3 +4032,100 @@ footer {
         align-items: center;
     }
 }
+
+/* ==========================================================================
+   HOME4.HTML — Ferramentas B2B (botões e hero invertidos para fundo escuro)
+   ========================================================================== */
+.btn-primary-inverse {
+    background: var(--bg-light);
+    color: var(--text-main);
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-weight: 500;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: var(--shadow-sm);
+}
+.btn-primary-inverse:hover {
+    background: var(--accent-cyan);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-secondary-inverse {
+    background: transparent;
+    border-bottom: 1.5px solid var(--bg-light);
+    color: var(--bg-light);
+    padding: 2px 0;
+    border-radius: 0;
+    font-weight: 600;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.btn-secondary-inverse:hover {
+    color: var(--accent-cyan);
+    border-color: var(--accent-cyan);
+}
+
+.b2b-hero-section {
+    padding: 64px 0 90px;
+}
+
+.b2b-hero-ctas {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+
+.b2b-hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    margin-top: 56px;
+    flex-wrap: wrap;
+}
+
+.b2b-hero-stat {
+    text-align: center;
+}
+
+.b2b-hero-stat strong {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 28px;
+    color: var(--accent-cyan);
+}
+
+.b2b-hero-stat span {
+    font-size: 12px;
+    color: rgba(253, 252, 251, 0.6);
+}
+
+.b2b-tool-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.b2b-tool-header .info-card-icon {
+    margin-bottom: 0;
+    flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+    .b2b-hero-ctas {
+        flex-direction: column;
+        gap: 18px;
+    }
+    .b2b-hero-stats {
+        gap: 30px;
+    }
+}
