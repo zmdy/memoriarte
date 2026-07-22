@@ -2027,6 +2027,7 @@ nav ul li:hover .dropdown-menu {
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
 }
 
 .polaroid-fan {
