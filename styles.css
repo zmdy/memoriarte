@@ -1086,19 +1086,21 @@ nav ul li:hover .dropdown-menu {
 /* Modo: Polaroid (raio/padding finais são aplicados via JS, a partir de MorphCard.POLAROID_SIZES) */
 .morph-card.card-polaroid {
     background: #faf9f6;
-    display: flex !important;
-    flex-direction: column !important;
-    box-sizing: border-box !important;
 }
-.morph-card.card-polaroid .morph-header {
-    display: none !important;
-}
-.morph-card.card-polaroid .morph-image {
-    flex-grow: 1 !important;
-    width: 100% !important;
-    height: auto !important;
-    aspect-ratio: auto !important;
-}
+
+/* Tamanhos originais em pixels para os MorphCards na hero */
+.morph-card.card-polaroid.polaroid-normal { width: 190px !important; height: 228px !important; }
+.morph-card.card-polaroid.polaroid-instax { width: 140px !important; height: 224px !important; }
+.morph-card.card-polaroid.polaroid-instax-square { width: 170px !important; height: 204px !important; }
+.morph-card.card-polaroid.polaroid-horizontal { width: 220px !important; height: 184px !important; }
+.morph-card.card-polaroid.polaroid-mini { width: 100px !important; height: 160px !important; }
+
+/* Aliases de centimetro para compatibilidade do simulator */
+.morph-card.card-polaroid.polaroid-7x10 { width: 190px !important; height: 228px !important; }
+.morph-card.card-polaroid.polaroid-10x7 { width: 220px !important; height: 184px !important; }
+.morph-card.card-polaroid.polaroid-7x7 { width: 170px !important; height: 204px !important; }
+.morph-card.card-polaroid.polaroid-5x7 { width: 100px !important; height: 160px !important; }
+.morph-card.card-polaroid.polaroid-tirinha { width: 140px !important; height: 224px !important; }
 
 /* Variantes de cor de moldura (mesma paleta do antigo .polaroid-card.frame-*), usadas
    pelo deck de polaroids flutuantes via renderAsPolaroid(data, size, { frame: '...' }) —
