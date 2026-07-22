@@ -591,18 +591,31 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Abrir customizador de polaroids
+    // Abrir customizador de polaroids (modal em páginas antigas, scroll até o estúdio
+    // inline em criar.html, ou navega para criar.html a partir de outras páginas)
+    const criarStudioAnchor = document.getElementById('criar-studio-anchor');
     document.querySelectorAll('.btn-open-polaroid-customizer').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
-            polaroidModal.classList.add('open');
-            initPolaroidPreviewParallax();
-
-            // Sync size from dataset if present
             const targetSize = btn.dataset.size || btn.getAttribute('data-size');
-            if (targetSize) {
-                const opt = document.querySelector(`#polaroid-size-selector .selector-option[data-size="${targetSize}"]`);
-                if (opt) opt.click();
+
+            if (polaroidModal) {
+                polaroidModal.classList.add('open');
+                initPolaroidPreviewParallax();
+                if (targetSize) {
+                    const opt = document.querySelector(`#polaroid-size-selector .selector-option[data-size="${targetSize}"]`);
+                    if (opt) opt.click();
+                }
+            } else if (criarStudioAnchor) {
+                criarStudioAnchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                if (targetSize) {
+                    const opt = document.querySelector(`#polaroid-size-selector .selector-option[data-size="${targetSize}"]`);
+                    if (opt) opt.click();
+                }
+            } else {
+                // Página sem modal e sem estúdio inline (ex: index.html) — manda pra criar.html,
+                // já levando o tamanho escolhido via querystring
+                window.location.href = 'criar.html' + (targetSize ? `?size=${encodeURIComponent(targetSize)}` : '');
             }
         });
     });
@@ -611,12 +624,14 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.btn-open-magnet-customizer').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
-            magnetModal.classList.add('open');
+            magnetModal?.classList.add('open');
         });
     });
 
     // --------------------------------------------------------------------------
     // Lógica do Customizador de Polaroids
+    // (inline em criar.html, ou dentro do modal em páginas antigas — este bloco
+    // inteiro só roda se os elementos existirem na página atual)
     // --------------------------------------------------------------------------
     const polaroidFileInput = document.getElementById('polaroid-file-input');
     const polaroidPreviewImg = document.getElementById('polaroid-preview-img');
@@ -626,90 +641,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const polaroidLiveCard = document.getElementById('polaroid-live-card');
     const polaroidUnitPriceEl = document.getElementById('polaroid-unit-price');
     const polaroidQtyValEl = document.getElementById('polaroid-customizer-qty');
-
-    // Simular Upload de Imagem no Preview
-    polaroidFileInput.addEventListener('change', function(e) {
-        const file = e.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = function(evt) {
-                polaroidPreviewImg.src = evt.target.result;
-                state.polaroidCustomizer.imageSrc = evt.target.result;
-                polaroidUploadTip.style.display = 'none';
-            };
-            reader.readAsDataURL(file);
-        }
-    });
-
-    // Seleção de tamanho da Polaroid
-    const sizeOptions = document.querySelectorAll('#polaroid-size-selector .selector-option');
-    sizeOptions.forEach(opt => {
-        opt.addEventListener('click', () => {
-            sizeOptions.forEach(o => o.classList.remove('active'));
-            opt.classList.add('active');
-            
-            const size = opt.dataset.size;
-            const price = parseFloat(opt.dataset.price);
-            
-            state.polaroidCustomizer.size = size;
-            state.polaroidCustomizer.unitPrice = price;
-            
-            // Atualizar tamanho do preview visual da Polaroid
-            polaroidLiveCard.className = `polaroid-card polaroid-${size} live-polaroid-preview frame-${state.polaroidCustomizer.frame}`;
-            polaroidUnitPriceEl.textContent = `R$ ${price.toFixed(2)}`;
-        });
-    });
-
-    // Seleção de moldura da Polaroid
-    const frameOptions = document.querySelectorAll('#polaroid-frame-selector .selector-option');
-    frameOptions.forEach(opt => {
-        opt.addEventListener('click', () => {
-            frameOptions.forEach(o => o.classList.remove('active'));
-            opt.classList.add('active');
-            
-            const frame = opt.dataset.frame;
-            state.polaroidCustomizer.frame = frame;
-            
-            // Mudar classe do frame no preview da Polaroid
-            polaroidLiveCard.className = `polaroid-card polaroid-${state.polaroidCustomizer.size} live-polaroid-preview frame-${frame}`;
-        });
-    });
-
-    // Atualização da legenda em tempo real
-    polaroidCaptionInput.addEventListener('input', (e) => {
-        const val = e.target.value || 'Sua legenda aqui';
-        polaroidPreviewCaption.textContent = val;
-        state.polaroidCustomizer.caption = val;
-    });
-
-    // Controles de quantidade no customizador
-    document.getElementById('btn-polaroid-qty-minus').addEventListener('click', () => {
-        if (state.polaroidCustomizer.quantity > 1) {
-            state.polaroidCustomizer.quantity--;
-            polaroidQtyValEl.textContent = state.polaroidCustomizer.quantity;
-        }
-    });
-    document.getElementById('btn-polaroid-qty-plus').addEventListener('click', () => {
-        state.polaroidCustomizer.quantity++;
-        polaroidQtyValEl.textContent = state.polaroidCustomizer.quantity;
-    });
-
-    // Adicionar Polaroid Customizada ao Carrinho
-    document.getElementById('btn-add-polaroid-to-cart').addEventListener('click', () => {
-        const item = {
-            id: 'polaroid_' + Date.now(),
-            type: 'Polaroid',
-            title: `Polaroid (${state.polaroidCustomizer.size.toUpperCase()})`,
-            details: `Borda: ${state.polaroidCustomizer.frame} | Legenda: "${state.polaroidCustomizer.caption}"`,
-            imageSrc: state.polaroidCustomizer.imageSrc,
-            quantity: state.polaroidCustomizer.quantity,
-            price: state.polaroidCustomizer.unitPrice
-        };
-        
-        addToCart(item);
-        polaroidModal.classList.remove('open');
-        openCartDrawer();
-    });
 
     // Efeito Parallax/Tilt 3D no Preview da Polaroid com o Mouse
     const previewArea = document.getElementById('polaroid-preview-area');
@@ -721,13 +652,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const rect = previewArea.getBoundingClientRect();
             const x = e.clientX - rect.left; // x position inside element.
             const y = e.clientY - rect.top;  // y position inside element.
-            
+
             const centerX = rect.width / 2;
             const centerY = rect.height / 2;
-            
+
             const rotX = -((y - centerY) / centerY) * 15; // Max 15 deg
             const rotY = ((x - centerX) / centerX) * 15;
-            
+
             gsap.to(tiltWrapper, {
                 rotationX: rotX,
                 rotationY: rotY,
@@ -744,6 +675,103 @@ document.addEventListener('DOMContentLoaded', () => {
                 ease: "power2.out",
                 duration: 0.6
             });
+        });
+    }
+
+    if (polaroidFileInput) {
+        // Numa página sem modal (criar.html) o preview já fica visível o tempo todo — ativa o parallax direto
+        if (!polaroidModal) initPolaroidPreviewParallax();
+
+        // Simular Upload de Imagem no Preview
+        polaroidFileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    polaroidPreviewImg.src = evt.target.result;
+                    state.polaroidCustomizer.imageSrc = evt.target.result;
+                    polaroidUploadTip.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Seleção de tamanho da Polaroid
+        const sizeOptions = document.querySelectorAll('#polaroid-size-selector .selector-option');
+        sizeOptions.forEach(opt => {
+            opt.addEventListener('click', () => {
+                sizeOptions.forEach(o => o.classList.remove('active'));
+                opt.classList.add('active');
+
+                const size = opt.dataset.size;
+                const price = parseFloat(opt.dataset.price);
+
+                state.polaroidCustomizer.size = size;
+                state.polaroidCustomizer.unitPrice = price;
+
+                // Atualizar tamanho do preview visual da Polaroid
+                polaroidLiveCard.className = `polaroid-card polaroid-${size} live-polaroid-preview frame-${state.polaroidCustomizer.frame}`;
+                polaroidUnitPriceEl.textContent = `R$ ${price.toFixed(2)}`;
+            });
+        });
+
+        // Se chegamos em criar.html vindos de um link com ?size=..., já seleciona
+        // o tamanho certo no estúdio (ex: clique em "Personalizar este tamanho" na home)
+        const sizeFromUrl = new URLSearchParams(window.location.search).get('size');
+        if (sizeFromUrl) {
+            const preselectedOpt = document.querySelector(`#polaroid-size-selector .selector-option[data-size="${sizeFromUrl}"]`);
+            if (preselectedOpt) preselectedOpt.click();
+        }
+
+        // Seleção de moldura da Polaroid
+        const frameOptions = document.querySelectorAll('#polaroid-frame-selector .selector-option');
+        frameOptions.forEach(opt => {
+            opt.addEventListener('click', () => {
+                frameOptions.forEach(o => o.classList.remove('active'));
+                opt.classList.add('active');
+
+                const frame = opt.dataset.frame;
+                state.polaroidCustomizer.frame = frame;
+
+                // Mudar classe do frame no preview da Polaroid
+                polaroidLiveCard.className = `polaroid-card polaroid-${state.polaroidCustomizer.size} live-polaroid-preview frame-${frame}`;
+            });
+        });
+
+        // Atualização da legenda em tempo real
+        polaroidCaptionInput.addEventListener('input', (e) => {
+            const val = e.target.value || 'Sua legenda aqui';
+            polaroidPreviewCaption.textContent = val;
+            state.polaroidCustomizer.caption = val;
+        });
+
+        // Controles de quantidade no customizador
+        document.getElementById('btn-polaroid-qty-minus').addEventListener('click', () => {
+            if (state.polaroidCustomizer.quantity > 1) {
+                state.polaroidCustomizer.quantity--;
+                polaroidQtyValEl.textContent = state.polaroidCustomizer.quantity;
+            }
+        });
+        document.getElementById('btn-polaroid-qty-plus').addEventListener('click', () => {
+            state.polaroidCustomizer.quantity++;
+            polaroidQtyValEl.textContent = state.polaroidCustomizer.quantity;
+        });
+
+        // Adicionar Polaroid Customizada ao Carrinho
+        document.getElementById('btn-add-polaroid-to-cart').addEventListener('click', () => {
+            const item = {
+                id: 'polaroid_' + Date.now(),
+                type: 'Polaroid',
+                title: `Polaroid (${state.polaroidCustomizer.size.toUpperCase()})`,
+                details: `Borda: ${state.polaroidCustomizer.frame} | Legenda: "${state.polaroidCustomizer.caption}"`,
+                imageSrc: state.polaroidCustomizer.imageSrc,
+                quantity: state.polaroidCustomizer.quantity,
+                price: state.polaroidCustomizer.unitPrice
+            };
+
+            addToCart(item);
+            polaroidModal?.classList.remove('open');
+            openCartDrawer();
         });
     }
 
