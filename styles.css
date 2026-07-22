@@ -301,8 +301,7 @@ nav ul li:hover .dropdown-menu {
    Grid de 2 linhas: 1fr (foto) + calc(--pb * --mm) (legenda).
    Padding top/right/left = bordas menores. Borda inferior = row da legenda.
    ========================================================================== */
-.polaroid-card,
-.morph-card.card-polaroid {
+.polaroid-card {
     /* Bordas internas: cada classe de tamanho sobrescreve estes defaults */
     --pt: 3; --pr: 3; --pb: 23; --pl: 3;
 
@@ -1087,9 +1086,18 @@ nav ul li:hover .dropdown-menu {
 /* Modo: Polaroid (raio/padding finais são aplicados via JS, a partir de MorphCard.POLAROID_SIZES) */
 .morph-card.card-polaroid {
     background: #faf9f6;
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
 }
 .morph-card.card-polaroid .morph-header {
     display: none !important;
+}
+.morph-card.card-polaroid .morph-image {
+    flex-grow: 1 !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: auto !important;
 }
 
 /* Variantes de cor de moldura (mesma paleta do antigo .polaroid-card.frame-*), usadas
