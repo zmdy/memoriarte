@@ -1,0 +1,262 @@
+document.addEventListener('DOMContentLoaded', () => {
+    // ==========================================================================
+    // 1. LINEUP SIMULATOR INTERCEPTOR (#details-size-morph-card on index/home pages)
+    // ==========================================================================
+    const detailsSizeMorphCardEl = document.getElementById('details-size-morph-card');
+    if (detailsSizeMorphCardEl) {
+        // Monitor class changes to dynamically replace the image container HTML with 3 photos
+        // when the tirinha format is selected in the lineup carousel.
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+                    const isTirinha = detailsSizeMorphCardEl.classList.contains('polaroid-tirinha') || 
+                                     detailsSizeMorphCardEl.classList.contains('polaroid-instax');
+                    if (isTirinha) {
+                        const morphImage = detailsSizeMorphCardEl.querySelector('.morph-image');
+                        if (morphImage && morphImage.querySelectorAll('img').length < 3) {
+                            const photoPool = window.photoPool || [
+                                { src: 'assets/couple.jpg' },
+                                { src: 'assets/sunset.jpg' },
+                                { src: 'assets/friends.jpg' }
+                            ];
+                            const src1 = photoPool[0] ? photoPool[0].src : 'assets/couple.jpg';
+                            const src2 = photoPool[1] ? photoPool[1].src : 'assets/sunset.jpg';
+                            const src3 = photoPool[2] ? photoPool[2].src : 'assets/friends.jpg';
+                            
+                            morphImage.innerHTML = `
+                                <img class="morph-image-photo" src="${src1}" alt="" style="width: 100% !important; height: calc((100% - 16.2px) / 3) !important; object-fit: cover !important; border-radius: 2px !important; margin: 0 !important; padding: 0 !important;">
+                                <img class="morph-image-photo" src="${src2}" alt="" style="width: 100% !important; height: calc((100% - 16.2px) / 3) !important; object-fit: cover !important; border-radius: 2px !important; margin: 0 !important; padding: 0 !important;">
+                                <img class="morph-image-photo" src="${src3}" alt="" style="width: 100% !important; height: calc((100% - 16.2px) / 3) !important; object-fit: cover !important; border-radius: 2px !important; margin: 0 !important; padding: 0 !important;">
+                            `;
+                        }
+                    }
+                }
+            });
+        });
+        observer.observe(detailsSizeMorphCardEl, { attributes: true });
+    }
+
+    // ==========================================================================
+    // 2. PRODUCT CUSTOMIZER (criar.html only)
+    // ==========================================================================
+    const sizeSelector = document.getElementById('polaroid-size-selector');
+    if (sizeSelector) {
+        // Re-render size list in HTML to include traditional sizes
+        sizeSelector.innerHTML = `
+            <div class="selector-option active" data-size="7x10" data-price="0.89">
+                Polaroid 7x10<br><span style="font-size: 9px; font-weight: normal;">R$ 0,89/un</span>
+            </div>
+            <div class="selector-option" data-size="7x7" data-price="1.09">
+                Polaroid 7x7<br><span style="font-size: 9px; font-weight: normal;">R$ 1,09/un</span>
+            </div>
+            <div class="selector-option" data-size="5x7" data-price="0.79">
+                Mini Polaroid 5x7<br><span style="font-size: 9px; font-weight: normal;">R$ 0,79/un</span>
+            </div>
+            <div class="selector-option" data-size="10x7" data-price="1.19">
+                Polaroid 10x7<br><span style="font-size: 9px; font-weight: normal;">R$ 1,19/un</span>
+            </div>
+            <div class="selector-option" data-size="tirinha" data-price="1.50">
+                Tirinha 5x15<br><span style="font-size: 9px; font-weight: normal;">R$ 1,50/un</span>
+            </div>
+            <div class="selector-option" data-size="trad-7x10" data-price="0.89">
+                Foto Trad. 7x10<br><span style="font-size: 9px; font-weight: normal;">R$ 0,89/un</span>
+            </div>
+            <div class="selector-option" data-size="trad-10x7" data-price="1.10">
+                Foto Trad. 10x7<br><span style="font-size: 9px; font-weight: normal;">R$ 1,10/un</span>
+            </div>
+            <div class="selector-option" data-size="trad-5x7" data-price="0.79">
+                Foto Trad. 5x7<br><span style="font-size: 9px; font-weight: normal;">R$ 0,79/un</span>
+            </div>
+            <div class="selector-option" data-size="trad-7x5" data-price="1.00">
+                Foto Trad. 7x5<br><span style="font-size: 9px; font-weight: normal;">R$ 1,00/un</span>
+            </div>
+            <div class="selector-option" data-size="trad-7x7" data-price="0.89">
+                Foto Trad. 7x7<br><span style="font-size: 9px; font-weight: normal;">R$ 0,89/un</span>
+            </div>
+        `;
+
+        // Inject the Traditional Border control group right above the Legenda group
+        const captionGroup = document.getElementById('polaroid-caption-input').closest('.control-group');
+        captionGroup.id = 'polaroid-caption-group';
+        
+        const borderGroup = document.createElement('div');
+        borderGroup.className = 'control-group';
+        borderGroup.id = 'traditional-border-group';
+        borderGroup.style.display = 'none';
+        borderGroup.innerHTML = `
+            <span class="control-label">Moldura / Borda</span>
+            <div class="selector-grid" id="traditional-border-selector">
+                <div class="selector-option" data-border="sem">Sem Borda</div>
+                <div class="selector-option active" data-border="com">Borda Branca (3mm)</div>
+            </div>
+        `;
+        captionGroup.parentNode.insertBefore(borderGroup, captionGroup);
+
+        // Clone selectors and buttons to strip previous listeners attached by common.js
+        const cleanSizeSelector = sizeSelector.cloneNode(true);
+        sizeSelector.parentNode.replaceChild(cleanSizeSelector, sizeSelector);
+
+        const borderSelector = document.getElementById('traditional-border-selector');
+
+        const btnAdd = document.getElementById('btn-add-polaroid-to-cart');
+        const cleanBtnAdd = btnAdd.cloneNode(true);
+        btnAdd.parentNode.replaceChild(cleanBtnAdd, btnAdd);
+
+        // Local state parameters mapped to window.state.polaroidCustomizer
+        const customizerState = window.state ? window.state.polaroidCustomizer : {
+            imageSrc: 'assets/couple.jpg',
+            size: '7x10',
+            frame: 'classic',
+            caption: 'Love is in the air',
+            quantity: 1,
+            unitPrice: 0.89
+        };
+
+        let currentTradBorder = 'com';
+        
+        // Initial setup for preview card
+        const polaroidLiveCard = document.getElementById('polaroid-live-card');
+        const polaroidUnitPriceEl = document.getElementById('polaroid-unit-price');
+        const polaroidQtyValEl = document.getElementById('polaroid-customizer-qty');
+
+        // Apply dynamic initial values
+        customizerState.size = '7x10';
+        customizerState.unitPrice = 0.89;
+        if (polaroidLiveCard) {
+            polaroidLiveCard.className = `polaroid-card polaroid-7x10 live-polaroid-preview frame-classic`;
+        }
+
+        // Add border options toggle listeners
+        const borderOptions = borderSelector.querySelectorAll('.selector-option');
+        borderOptions.forEach(opt => {
+            opt.addEventListener('click', () => {
+                borderOptions.forEach(o => o.classList.remove('active'));
+                opt.classList.add('active');
+                currentTradBorder = opt.dataset.border;
+                updateBorderClasses();
+            });
+        });
+
+        function updateBorderClasses() {
+            if (!polaroidLiveCard) return;
+            const isTrad = customizerState.size && customizerState.size.startsWith('trad-');
+            if (isTrad) {
+                if (currentTradBorder === 'com') {
+                    polaroidLiveCard.classList.remove('sem-borda');
+                    polaroidLiveCard.classList.add('com-borda');
+                } else {
+                    polaroidLiveCard.classList.remove('com-borda');
+                    polaroidLiveCard.classList.add('sem-borda');
+                }
+            } else {
+                polaroidLiveCard.classList.remove('com-borda', 'sem-borda');
+            }
+        }
+
+        // Size click listeners
+        const sizeOptions = cleanSizeSelector.querySelectorAll('.selector-option');
+        sizeOptions.forEach(opt => {
+            opt.addEventListener('click', () => {
+                sizeOptions.forEach(o => o.classList.remove('active'));
+                opt.classList.add('active');
+
+                const size = opt.dataset.size;
+                const price = parseFloat(opt.dataset.price);
+
+                customizerState.size = size;
+                customizerState.unitPrice = price;
+                
+                if (polaroidUnitPriceEl) polaroidUnitPriceEl.textContent = `R$ ${price.toFixed(2)}`;
+
+                // Update size and border classnames on preview card
+                if (polaroidLiveCard) {
+                    polaroidLiveCard.className = `polaroid-card polaroid-${size} live-polaroid-preview frame-${customizerState.frame}`;
+                }
+
+                // Show/hide borders or caption inputs
+                const isTrad = size.startsWith('trad-');
+                const tradGroup = document.getElementById('traditional-border-group');
+                const captionGroup = document.getElementById('polaroid-caption-group');
+                
+                if (isTrad) {
+                    if (tradGroup) tradGroup.style.display = 'block';
+                    if (captionGroup) captionGroup.style.display = 'none';
+                    updateBorderClasses();
+                } else {
+                    if (tradGroup) tradGroup.style.display = 'none';
+                    if (captionGroup) captionGroup.style.display = 'block';
+                    if (polaroidLiveCard) polaroidLiveCard.classList.remove('com-borda', 'sem-borda');
+                }
+
+                // Tirinha 3-photo rendering logic
+                const photoContainer = polaroidLiveCard ? polaroidLiveCard.querySelector('.photo-container') : null;
+                if (photoContainer) {
+                    const currentImgSrc = customizerState.imageSrc || 'assets/couple.jpg';
+                    const uploadTipStyle = customizerState.imageSrc ? 'display: none' : 'display: block';
+                    
+                    if (size === 'tirinha') {
+                        photoContainer.innerHTML = `
+                            <img src="${currentImgSrc}" alt="Foto para prévia" class="polaroid-preview-img">
+                            <img src="${currentImgSrc}" alt="Foto para prévia" class="polaroid-preview-img">
+                            <img src="${currentImgSrc}" alt="Foto para prévia" class="polaroid-preview-img">
+                            <div class="placeholder-msg" id="polaroid-upload-tip" style="${uploadTipStyle}">Arraste uma foto ou use padrão</div>
+                        `;
+                    } else {
+                        photoContainer.innerHTML = `
+                            <img src="${currentImgSrc}" alt="Foto para prévia" id="polaroid-preview-img">
+                            <div class="placeholder-msg" id="polaroid-upload-tip" style="${uploadTipStyle}">Arraste uma foto ou use padrão</div>
+                        `;
+                    }
+                }
+            });
+        });
+
+        // Intercept File Upload changes to duplicate in tirinhas
+        const fileInput = document.getElementById('polaroid-file-input');
+        if (fileInput) {
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(evt) {
+                        customizerState.imageSrc = evt.target.result;
+                        const uploadTip = document.getElementById('polaroid-upload-tip');
+                        if (uploadTip) uploadTip.style.display = 'none';
+
+                        const imgs = polaroidLiveCard.querySelectorAll('.photo-container img');
+                        imgs.forEach(img => {
+                            img.src = evt.target.result;
+                        });
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        // Add to Cart handler
+        cleanBtnAdd.addEventListener('click', () => {
+            const size = customizerState.size || '7x10';
+            const isTrad = size.startsWith('trad-');
+            const detailsText = isTrad
+                ? `Tipo: Foto Tradicional | Borda: ${currentTradBorder === 'com' ? 'Com Borda (3mm)' : 'Sem Borda'}`
+                : `Borda: ${customizerState.frame} | Legenda: "${customizerState.caption || ''}"`;
+
+            const item = {
+                id: 'polaroid_' + Date.now(),
+                type: isTrad ? 'Foto Tradicional' : 'Polaroid',
+                title: isTrad
+                    ? `Foto Tradicional (${size.replace('trad-', '').toUpperCase()})`
+                    : `Polaroid (${size.toUpperCase()})`,
+                details: detailsText,
+                imageSrc: customizerState.imageSrc,
+                quantity: customizerState.quantity,
+                price: customizerState.unitPrice
+            };
+
+            if (window.addToCart && window.openCartDrawer) {
+                window.addToCart(item);
+                window.openCartDrawer();
+            }
+        });
+    }
+});
