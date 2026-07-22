@@ -126,8 +126,14 @@
                             <div class="selector-option" data-size="trad-7x10" data-price="0.80">
                                 Foto 7x10<br><span style="font-size: 9px; font-weight: normal;">R$ 0,80/un</span>
                             </div>
+                            <div class="selector-option" data-size="trad-10x7" data-price="1.10">
+                                Foto 10x7<br><span style="font-size: 9px; font-weight: normal;">R$ 1,10/un</span>
+                            </div>
                             <div class="selector-option" data-size="trad-5x7" data-price="0.70">
                                 Foto 5x7<br><span style="font-size: 9px; font-weight: normal;">R$ 0,70/un</span>
+                            </div>
+                            <div class="selector-option" data-size="trad-7x5" data-price="1.00">
+                                Foto 7x5<br><span style="font-size: 9px; font-weight: normal;">R$ 1,00/un</span>
                             </div>
                             <div class="selector-option" data-size="trad-7x7" data-price="0.75">
                                 Foto 7x7<br><span style="font-size: 9px; font-weight: normal;">R$ 0,75/un</span>
@@ -146,7 +152,15 @@
                         </div>
                     </div>
 
-                    <div class="control-group">
+                    <div class="control-group" id="traditional-border-group" style="display: none;">
+                        <span class="control-label">Moldura / Borda</span>
+                        <div class="selector-grid" id="traditional-border-selector">
+                            <div class="selector-option active" data-border="sem">Sem Borda</div>
+                            <div class="selector-option" data-border="com">Borda Branca (3mm)</div>
+                        </div>
+                    </div>
+
+                    <div class="control-group" id="polaroid-caption-group">
                         <span class="control-label">4. Legenda (Texto)</span>
                         <input type="text" placeholder="Escreva algo especial..." class="text-input" id="polaroid-caption-input" maxlength="30" aria-label="Legenda da polaroid">
                     </div>

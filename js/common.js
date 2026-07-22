@@ -707,6 +707,38 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Seleção de tamanho da Polaroid
         const sizeOptions = document.querySelectorAll('#polaroid-size-selector .selector-option');
+        const traditionalBorderGroup = document.getElementById('traditional-border-group');
+        const polaroidCaptionGroup = document.getElementById('polaroid-caption-group');
+        const traditionalBorderOptions = document.querySelectorAll('#traditional-border-selector .selector-option');
+
+        // State default for traditional border: sem borda
+        let currentTradBorder = 'sem';
+
+        // Border toggle click listeners
+        traditionalBorderOptions.forEach(opt => {
+            opt.addEventListener('click', () => {
+                traditionalBorderOptions.forEach(o => o.classList.remove('active'));
+                opt.classList.add('active');
+                currentTradBorder = opt.dataset.border;
+                updateBorderClasses();
+            });
+        });
+
+        function updateBorderClasses() {
+            const isTrad = state.polaroidCustomizer.size && state.polaroidCustomizer.size.startsWith('trad-');
+            if (isTrad) {
+                if (currentTradBorder === 'com') {
+                    polaroidLiveCard.classList.remove('sem-borda');
+                    polaroidLiveCard.classList.add('com-borda');
+                } else {
+                    polaroidLiveCard.classList.remove('com-borda');
+                    polaroidLiveCard.classList.add('sem-borda');
+                }
+            } else {
+                polaroidLiveCard.classList.remove('com-borda', 'sem-borda');
+            }
+        }
+
         sizeOptions.forEach(opt => {
             opt.addEventListener('click', () => {
                 sizeOptions.forEach(o => o.classList.remove('active'));
@@ -721,6 +753,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Atualizar tamanho do preview visual da Polaroid
                 polaroidLiveCard.className = `polaroid-card polaroid-${size} live-polaroid-preview frame-${state.polaroidCustomizer.frame}`;
                 polaroidUnitPriceEl.textContent = `R$ ${price.toFixed(2)}`;
+
+                // Mostrar/esconder controles baseado se é foto tradicional ou não
+                const isTrad = size.startsWith('trad-');
+                if (isTrad) {
+                    if (traditionalBorderGroup) traditionalBorderGroup.style.display = 'block';
+                    if (polaroidCaptionGroup) polaroidCaptionGroup.style.display = 'none';
+                    updateBorderClasses();
+                } else {
+                    if (traditionalBorderGroup) traditionalBorderGroup.style.display = 'none';
+                    if (polaroidCaptionGroup) polaroidCaptionGroup.style.display = 'block';
+                    polaroidLiveCard.classList.remove('com-borda', 'sem-borda');
+                }
 
                 // Atualizar conteúdo interno (1 imagem vs 3 imagens para tirinha)
                 const photoContainer = polaroidLiveCard.querySelector('.photo-container');
@@ -783,13 +827,21 @@ document.addEventListener('DOMContentLoaded', () => {
             polaroidQtyValEl.textContent = state.polaroidCustomizer.quantity;
         });
 
-        // Adicionar Polaroid Customizada ao Carrinho
+        // Adicionar Polaroid/Foto Customizada ao Carrinho
         document.getElementById('btn-add-polaroid-to-cart').addEventListener('click', () => {
+            const size = state.polaroidCustomizer.size || '7x10';
+            const isTrad = size.startsWith('trad-');
+            const detailsText = isTrad
+                ? `Tipo: Foto Tradicional | Borda: ${currentTradBorder === 'com' ? 'Com Borda (3mm)' : 'Sem Borda'}`
+                : `Borda: ${state.polaroidCustomizer.frame} | Legenda: "${state.polaroidCustomizer.caption || ''}"`;
+
             const item = {
                 id: 'polaroid_' + Date.now(),
-                type: 'Polaroid',
-                title: `Polaroid (${state.polaroidCustomizer.size.toUpperCase()})`,
-                details: `Borda: ${state.polaroidCustomizer.frame} | Legenda: "${state.polaroidCustomizer.caption}"`,
+                type: isTrad ? 'Foto Tradicional' : 'Polaroid',
+                title: isTrad
+                    ? `Foto Tradicional (${size.replace('trad-', '').toUpperCase()})`
+                    : `Polaroid (${size.toUpperCase()})`,
+                details: detailsText,
                 imageSrc: state.polaroidCustomizer.imageSrc,
                 quantity: state.polaroidCustomizer.quantity,
                 price: state.polaroidCustomizer.unitPrice

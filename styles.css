@@ -451,20 +451,39 @@ nav ul li:hover .dropdown-menu {
 /* ==========================================================================
    Tamanhos Tradicionais (foto sem margem inferior extra)
    ========================================================================== */
-.trad-7x10 { width: calc(70 * var(--mm)); height: calc(100 * var(--mm)); }
-.trad-5x7  { width: calc(50 * var(--mm)); height: calc(70  * var(--mm)); }
-.trad-7x7  { width: calc(70 * var(--mm)); height: calc(70  * var(--mm)); }
+.polaroid-trad-7x10, .trad-7x10 { width: calc(70 * var(--mm)); height: calc(100 * var(--mm)); }
+.polaroid-trad-5x7, .trad-5x7   { width: calc(50 * var(--mm)); height: calc(70  * var(--mm)); }
+.polaroid-trad-7x7, .trad-7x7   { width: calc(70 * var(--mm)); height: calc(70  * var(--mm)); }
+.polaroid-trad-10x7, .trad-10x7 { width: calc(100 * var(--mm)); height: calc(70 * var(--mm)); }
+.polaroid-trad-7x5, .trad-7x5   { width: calc(70 * var(--mm)); height: calc(50 * var(--mm)); }
 
-.polaroid-card.tradicional-foto {
-    --pt: 3; --pr: 3; --pb: 3; --pl: 3;
-    background: #fff;
-    border-radius: 0;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    grid-template-rows: 1fr;  /* sem linha de legenda */
+/* Configuração do Grid e Borda para fotos tradicionais no preview e cards */
+.polaroid-card[class*="polaroid-trad-"],
+.morph-card[class*="polaroid-trad-"] {
+    grid-template-rows: 1fr !important;
+    padding-bottom: calc(var(--pb) * var(--mm)) !important;
+    border-radius: 0 !important; /* Foto tradicional sem cantos arredondados das polaroids */
 }
-.polaroid-card.tradicional-foto .caption { display: none; }
-.polaroid-card.tradicional-foto.sem-borda {
+
+/* Ocultar legenda em fotos tradicionais */
+.polaroid-card[class*="polaroid-trad-"] .caption,
+.morph-card[class*="polaroid-trad-"] .morph-caption,
+.morph-card[class*="polaroid-trad-"] .morph-footer {
+    display: none !important;
+}
+
+/* Estado: Sem Borda (padrão) */
+.polaroid-card[class*="polaroid-trad-"],
+.morph-card[class*="polaroid-trad-"],
+.polaroid-card[class*="polaroid-trad-"].sem-borda,
+.morph-card[class*="polaroid-trad-"].sem-borda {
     --pt: 0; --pr: 0; --pb: 0; --pl: 0;
+}
+
+/* Estado: Com Borda (3mm em toda volta) */
+.polaroid-card[class*="polaroid-trad-"].com-borda,
+.morph-card[class*="polaroid-trad-"].com-borda {
+    --pt: 3; --pr: 3; --pb: 3; --pl: 3;
 }
 
 /* Magnet Styles */
