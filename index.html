@@ -119,10 +119,172 @@
             </div>
             
             <div class="hero-visual" id="hero-interactive-stage">
-                <!-- 3D Perspective Scene for Polaroids -->
+                <!-- MorphCard: componente padronizado que transiciona entre formatos (Instagram → Polaroid) -->
+                <div class="morph-card-stage" id="morph-card-stage">
+                    <div class="morph-card-glow"></div>
+                    <div class="morph-card" id="hero-morph-card">
+                        <div class="morph-header"></div>
+                        <div class="morph-image"></div>
+                        <div class="morph-footer"></div>
+                    </div>
+                </div>
+
+                <!-- Deck de polaroids: assume a cena após a transformação do MorphCard -->
                 <div class="hero-3d-scene" id="hero-3d-scene">
                     <div id="hero-photo-deck" class="photo-deck-3d"></div>
                 </div>
+
+                <!-- Camada da frente: polaroids que ficam por cima da polaroid principal -->
+                <div class="hero-3d-scene hero-3d-scene-front" id="hero-3d-scene-front">
+                    <div id="hero-photo-deck-front" class="photo-deck-3d"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================================================
+       MANIFESTO DA MARCA (exclusivo da home2.html)
+       ========================================================================== -->
+    <section class="brand-manifesto-section" id="nossa-historia">
+        <div class="container">
+            <div class="hero-tag"><span>★</span> Ateliê Memoriarte</div>
+            <h2 class="brand-manifesto-title">Histórias que decoram, memórias que a gente cuida com carinho</h2>
+            <p class="brand-manifesto-lead">Sabe aquela foto incrível perdida na galeria do celular? A gente dá vida a ela. Transformamos memórias digitais em objetos que você pode segurar, pendurar na parede ou guardar numa caixinha — com qualidade premium e um tanto de carinho artesanal em cada detalhe.</p>
+            <p class="brand-manifesto-lead">Da polaroid clássica ao quadro iluminado, cada produto do nosso catálogo foi pensado pra transformar espaço vazio em galeria de boas lembranças.</p>
+            <div class="brand-manifesto-pillars">
+                <a href="#catalogo-completo" class="manifesto-pillar-link">🎁 Ver catálogo completo</a>
+                <a href="home4.html" class="manifesto-pillar-link">🚀 Tem um negócio? Conheça nossas ferramentas</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================================================
+       CATÁLOGO COMPLETO — PARA VOCÊ (exclusivo da home2.html)
+       ========================================================================== -->
+    <section class="catalog-section" id="catalogo-completo">
+        <div class="container">
+            <div class="section-header" style="border-bottom: none; flex-direction: column; align-items: center; text-align: center; gap: 10px;">
+                <div class="hero-tag"><span>🎁</span> Para Você</div>
+                <h2 class="section-title" style="justify-content: center;">Decoração com alma e afeto</h2>
+                <p class="section-subtitle" style="margin-bottom: 0;">Transformamos paredes frias e espaços vazios em galerias de boas lembranças — com qualidade premium e um toque de carinho em cada detalhe.</p>
+            </div>
+
+            <div class="catalog-grid">
+
+                <div class="catalog-card">
+                    <div class="catalog-card-img">
+                        <img src="assets/pet.jpg" alt="Fotos-ímã personalizadas na geladeira">
+                    </div>
+                    <div class="catalog-card-body">
+                        <h3>Fotos-Ímã e Revelações Especiais</h3>
+                        <p>Verso em manta magnética, prontas para decorar geladeiras e painéis sem furar parede.</p>
+                        <div class="catalog-card-footer">
+                            <span class="catalog-card-price">a partir de <strong>R$ 1,29</strong></span>
+                            <a href="#" class="btn-open-magnet-customizer catalog-card-cta">Personalizar <i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="catalog-card">
+                    <div class="catalog-card-img">
+                        <img src="assets/couple.jpg" alt="Polaroids em três formatos diferentes">
+                    </div>
+                    <div class="catalog-card-body">
+                        <h3>O Charme das Polaroids</h3>
+                        <p>Clássica (7x10cm), Mini (5x7cm) ou Quadrada (7x7cm) — um toque retrô e cheio de estilo.</p>
+                        <div class="catalog-card-footer">
+                            <span class="catalog-card-price">a partir de <strong>R$ 0,79</strong></span>
+                            <a href="#" class="btn-open-polaroid-customizer catalog-card-cta">Personalizar <i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="catalog-card">
+                    <div class="catalog-card-img">
+                        <img src="assets/travel.jpg" alt="Fotos tradicionais com borda branca ou full frame">
+                    </div>
+                    <div class="catalog-card-body">
+                        <h3>Fotos Tradicionais</h3>
+                        <p>Formato clássico (7x10 e 5x7cm) com borda branca elegante ou Full Frame, sem bordas.</p>
+                        <div class="catalog-card-footer">
+                            <span class="catalog-card-price">a partir de <strong>R$ 0,69</strong></span>
+                            <a href="fotos-e-quadros.html" class="catalog-card-cta">Ver opções <i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="catalog-card">
+                    <div class="catalog-card-img">
+                        <img src="assets/friends.jpg" alt="Ímãs decorativos 3D com relevo e textura">
+                        <span class="catalog-card-badge badge-new">Diferencial</span>
+                    </div>
+                    <div class="catalog-card-body">
+                        <h3>Ímãs Decorativos 3D</h3>
+                        <p>Volume e textura modernos — uma experiência tátil e inovadora na sua decoração magnética.</p>
+                        <div class="catalog-card-footer">
+                            <span class="catalog-card-price">a partir de <strong>R$ 1,79</strong></span>
+                            <a href="imas-decorativos.html" class="catalog-card-cta">Conhecer <i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="catalog-card">
+                    <div class="catalog-card-img">
+                        <img src="assets/sunset.jpg" alt="Quadro decorativo em MDF com foto">
+                    </div>
+                    <div class="catalog-card-body">
+                        <h3>Quadros Decorativos em MDF</h3>
+                        <p>Acabamento impecável e estrutura resistente (10x15 e A4), prontos para aquela parede pedindo vida.</p>
+                        <div class="catalog-card-footer">
+                            <span class="catalog-card-price">a partir de <strong>R$ 24,90</strong></span>
+                            <a href="fotos-e-quadros.html" class="catalog-card-cta">Ver opções <i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="catalog-card">
+                    <div class="catalog-card-img">
+                        <img src="assets/couple.jpg" alt="Varal de fotos com fio de fada">
+                    </div>
+                    <div class="catalog-card-body">
+                        <h3>Varal de Fotos com Fio de Fada</h3>
+                        <p>A união mais fofa entre Polaroids e uma iluminação mágica — o presente perfeito para aquecer o quarto.</p>
+                        <div class="catalog-card-footer">
+                            <span class="catalog-card-price">a partir de <strong>R$ 39,90</strong></span>
+                            <a href="varal-de-fotos.html" class="catalog-card-cta">Ver opções <i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="catalog-card">
+                    <div class="catalog-card-img">
+                        <img src="assets/pet.jpg" alt="Quadro iluminado com polaroids">
+                        <span class="catalog-card-badge badge-new">Novidade</span>
+                    </div>
+                    <div class="catalog-card-body">
+                        <h3>Quadro Iluminado com Polaroids</h3>
+                        <p>Sofisticação e emoção juntas — suas memórias em destaque com uma luz suave que abraça o ambiente.</p>
+                        <div class="catalog-card-footer">
+                            <span class="catalog-card-price">a partir de <strong>R$ 59,90</strong></span>
+                            <a href="quadro-iluminado.html" class="catalog-card-cta">Conhecer <i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="catalog-card">
+                    <div class="catalog-card-img">
+                        <img src="assets/friends.jpg" alt="Papelaria personalizada com identidade própria">
+                    </div>
+                    <div class="catalog-card-body">
+                        <h3>Papelaria Totalmente Sua</h3>
+                        <p>100% personalizável: escolha cores, datas, textos e emojis favoritos. Exclusividade que chama.</p>
+                        <div class="catalog-card-footer">
+                            <span class="catalog-card-price">a partir de <strong>R$ 14,90</strong></span>
+                            <a href="papelaria-personalizada.html" class="catalog-card-cta">Ver opções <i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
     </section>
@@ -878,11 +1040,13 @@
        ========================================================================== -->
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/motion@11/dist/motion.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/Draggable.min.js"></script>
     <script src="morph-card.js"></script>
     <script src="js/common.js"></script>
     <script src="js/hero-polaroid-deck.js"></script>
+    <script src="js/home2.js"></script>
 </body>
 </html>
