@@ -784,66 +784,70 @@ document.addEventListener('DOMContentLoaded', () => {
     const magnetUnitPriceEl = document.getElementById('magnet-unit-price');
     const magnetQtyValEl = document.getElementById('magnet-customizer-qty');
 
-    // Simular Upload de Imagem no Preview
-    magnetFileInput.addEventListener('change', function(e) {
-        const file = e.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = function(evt) {
-                magnetPreviewImg.src = evt.target.result;
-                state.magnetCustomizer.imageSrc = evt.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-    });
-
-    // Seleção de formato do Ímã
-    const shapeOptions = document.querySelectorAll('#magnet-shape-selector .selector-option');
-    shapeOptions.forEach(opt => {
-        opt.addEventListener('click', () => {
-            shapeOptions.forEach(o => o.classList.remove('active'));
-            opt.classList.add('active');
-            
-            const shape = opt.dataset.shape;
-            const price = parseFloat(opt.dataset.price);
-            
-            state.magnetCustomizer.shape = shape;
-            state.magnetCustomizer.unitPrice = price;
-            
-            // Mudar borda do preview (redondo / quadrado)
-            magnetLiveCard.className = `magnet-card magnet-${shape}`;
-            magnetUnitPriceEl.textContent = `R$ ${price.toFixed(2)}`;
+    // Todo este bloco depende do modal de ímãs (ausente em páginas como a index.html,
+    // que não tem mais nenhum modal/carrinho interno) — só roda se o input de foto existir.
+    if (magnetFileInput) {
+        // Simular Upload de Imagem no Preview
+        magnetFileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    magnetPreviewImg.src = evt.target.result;
+                    state.magnetCustomizer.imageSrc = evt.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
         });
-    });
 
-    // Controles de quantidade no customizador
-    document.getElementById('btn-magnet-qty-minus').addEventListener('click', () => {
-        if (state.magnetCustomizer.quantity > 1) {
-            state.magnetCustomizer.quantity--;
+        // Seleção de formato do Ímã
+        const shapeOptions = document.querySelectorAll('#magnet-shape-selector .selector-option');
+        shapeOptions.forEach(opt => {
+            opt.addEventListener('click', () => {
+                shapeOptions.forEach(o => o.classList.remove('active'));
+                opt.classList.add('active');
+
+                const shape = opt.dataset.shape;
+                const price = parseFloat(opt.dataset.price);
+
+                state.magnetCustomizer.shape = shape;
+                state.magnetCustomizer.unitPrice = price;
+
+                // Mudar borda do preview (redondo / quadrado)
+                magnetLiveCard.className = `magnet-card magnet-${shape}`;
+                magnetUnitPriceEl.textContent = `R$ ${price.toFixed(2)}`;
+            });
+        });
+
+        // Controles de quantidade no customizador
+        document.getElementById('btn-magnet-qty-minus').addEventListener('click', () => {
+            if (state.magnetCustomizer.quantity > 1) {
+                state.magnetCustomizer.quantity--;
+                magnetQtyValEl.textContent = state.magnetCustomizer.quantity;
+            }
+        });
+        document.getElementById('btn-magnet-qty-plus').addEventListener('click', () => {
+            state.magnetCustomizer.quantity++;
             magnetQtyValEl.textContent = state.magnetCustomizer.quantity;
-        }
-    });
-    document.getElementById('btn-magnet-qty-plus').addEventListener('click', () => {
-        state.magnetCustomizer.quantity++;
-        magnetQtyValEl.textContent = state.magnetCustomizer.quantity;
-    });
+        });
 
-    // Adicionar Ímã Customizado ao Carrinho
-    document.getElementById('btn-add-magnet-to-cart').addEventListener('click', () => {
-        const item = {
-            id: 'magnet_' + Date.now(),
-            type: 'Ímã',
-            title: `Ímã de Geladeira (${state.magnetCustomizer.shape.toUpperCase()})`,
-            details: `Formato: ${state.magnetCustomizer.shape}`,
-            imageSrc: state.magnetCustomizer.imageSrc,
-            quantity: state.magnetCustomizer.quantity,
-            price: state.magnetCustomizer.unitPrice
-        };
-        
-        addToCart(item);
-        magnetModal.classList.remove('open');
-        openCartDrawer();
-    });
+        // Adicionar Ímã Customizado ao Carrinho
+        document.getElementById('btn-add-magnet-to-cart').addEventListener('click', () => {
+            const item = {
+                id: 'magnet_' + Date.now(),
+                type: 'Ímã',
+                title: `Ímã de Geladeira (${state.magnetCustomizer.shape.toUpperCase()})`,
+                details: `Formato: ${state.magnetCustomizer.shape}`,
+                imageSrc: state.magnetCustomizer.imageSrc,
+                quantity: state.magnetCustomizer.quantity,
+                price: state.magnetCustomizer.unitPrice
+            };
+
+            addToCart(item);
+            magnetModal.classList.remove('open');
+            openCartDrawer();
+        });
+    }
 
 
     // ==========================================================================
@@ -992,21 +996,26 @@ document.addEventListener('DOMContentLoaded', () => {
         cartOverlay.classList.remove('open');
     }
 
-    document.getElementById('btn-cart').addEventListener('click', openCartDrawer);
-    document.getElementById('btn-close-cart').addEventListener('click', closeCartDrawer);
-    cartOverlay.addEventListener('click', closeCartDrawer);
+    // Todo este bloco depende do drawer do carrinho (ausente em páginas sem carrinho
+    // interno, como a index.html, que agora manda direto pra Shopee) — só roda se
+    // o drawer existir na página atual.
+    if (cartDrawer) {
+        document.getElementById('btn-cart').addEventListener('click', openCartDrawer);
+        document.getElementById('btn-close-cart').addEventListener('click', closeCartDrawer);
+        cartOverlay.addEventListener('click', closeCartDrawer);
 
-    // Aplicar cupom de desconto no Carrinho
-    document.getElementById('btn-apply-cart-coupon').addEventListener('click', () => {
-        const inputVal = document.getElementById('cart-coupon-input').value.trim().toUpperCase();
-        if (inputVal === state.couponCode) {
-            state.couponApplied = true;
-            updateCartUI();
-            alert('Cupom PRIMEIRAFOTO aplicado! Você ganhou 5% de desconto.');
-        } else {
-            alert('Cupom inválido. Experimente PRIMEIRAFOTO');
-        }
-    });
+        // Aplicar cupom de desconto no Carrinho
+        document.getElementById('btn-apply-cart-coupon').addEventListener('click', () => {
+            const inputVal = document.getElementById('cart-coupon-input').value.trim().toUpperCase();
+            if (inputVal === state.couponCode) {
+                state.couponApplied = true;
+                updateCartUI();
+                alert('Cupom PRIMEIRAFOTO aplicado! Você ganhou 5% de desconto.');
+            } else {
+                alert('Cupom inválido. Experimente PRIMEIRAFOTO');
+            }
+        });
+    }
 
     // Copiar cupom com um clique (usabilidade premium)
     function setupCopyCoupon(btnId, textVal) {
@@ -1026,29 +1035,34 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     setupCopyCoupon('btn-copy-coupon-footer', state.couponCode);
 
-    // Finalizar compra (simulação completa)
-    document.getElementById('btn-checkout').addEventListener('click', () => {
-        if (state.cart.length === 0) {
-            alert('Seu carrinho está vazio. Adicione produtos antes de finalizar.');
-            return;
-        }
-        
-        closeCartDrawer();
-        successModal.classList.add('open');
-        
-        // Limpar carrinho após compra simulada
-        state.cart = [];
-        state.couponApplied = false;
-        document.getElementById('cart-coupon-input').value = "";
-        updateCartUI();
-    });
+    // Finalizar compra (simulação completa) — depende do drawer do carrinho
+    if (cartDrawer) {
+        document.getElementById('btn-checkout').addEventListener('click', () => {
+            if (state.cart.length === 0) {
+                alert('Seu carrinho está vazio. Adicione produtos antes de finalizar.');
+                return;
+            }
 
-    document.getElementById('btn-success-close').addEventListener('click', () => {
-        successModal.classList.remove('open');
-    });
-    document.getElementById('btn-close-success-modal').addEventListener('click', () => {
-        successModal.classList.remove('open');
-    });
+            closeCartDrawer();
+            successModal.classList.add('open');
+
+            // Limpar carrinho após compra simulada
+            state.cart = [];
+            state.couponApplied = false;
+            document.getElementById('cart-coupon-input').value = "";
+            updateCartUI();
+        });
+    }
+
+    // Fechar modal de sucesso do checkout — depende do modal existir na página
+    if (successModal) {
+        document.getElementById('btn-success-close').addEventListener('click', () => {
+            successModal.classList.remove('open');
+        });
+        document.getElementById('btn-close-success-modal').addEventListener('click', () => {
+            successModal.classList.remove('open');
+        });
+    }
 
     // ==========================================================================
     // INSPIRATION SLIDER - DRAG E NAVEGAÇÃO DE FOTOS

@@ -43,13 +43,7 @@
             </nav>
 
             <div class="header-actions">
-                <button class="icon-btn" id="btn-search" aria-label="Buscar"><i class="fa-solid fa-magnifying-glass"></i></button>
-                <button class="icon-btn" id="btn-profile" aria-label="Minha Conta"><i class="fa-regular fa-user"></i></button>
-                <button class="icon-btn" id="btn-cart" aria-label="Carrinho">
-                    <i class="fa-solid fa-cart-shopping"></i>
-                    <span class="cart-badge" id="cart-counter">0</span>
-                </button>
-                <button class="btn-primary btn-open-polaroid-customizer" id="btn-create-now" style="padding: 10px 22px; font-size: 13px;">Criar agora</button>
+                <a href="https://shopee.com.br/shop/1377332249" target="_blank" rel="noopener" class="btn-primary" id="btn-create-now" style="padding: 10px 22px; font-size: 13px;"><i class="fa-solid fa-cart-shopping"></i> Comprar agora</a>
                 <button class="menu-trigger icon-btn" id="btn-mobile-menu" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
             </div>
         </div>
@@ -618,13 +612,13 @@
                     </div>
                     <div class="product-visual-container">
                         <div class="polaroid-fan" id="product-polaroid-fan">
-                            <div class="polaroid-card polaroid-mini fan-photo frame-classic" style="transform: rotate(5deg) translate(20px, -6px); z-index: 1;">
+                            <div class="polaroid-card polaroid-normal fan-photo frame-classic" style="transform: rotate(-6deg) translate(-10px, 0px); z-index: 1;">
                                 <div class="photo-container">
                                     <img src="assets/couple.jpg" alt="Casal na praia">
                                 </div>
                                 <div class="caption">Love is in the air</div>
                             </div>
-                            <div class="polaroid-card polaroid-instax fan-photo frame-vintage" style="transform: rotate(-3deg) translate(-6px, 8px); z-index: 2;">
+                            <div class="polaroid-card polaroid-instax fan-photo frame-vintage" style="transform: rotate(8deg) translate(30px, -10px); z-index: 2;">
                                 <div class="photo-container">
                                     <img src="assets/travel.jpg" alt="Viagem balões">
                                 </div>
@@ -1201,136 +1195,6 @@ Concerteza voltarei a comprar</p>
             </div>
         </div>
     </footer>
-
-    <!-- ==========================================================================
-       CART SLIDE-OVER DRAWER
-       ========================================================================== -->
-    <div class="cart-overlay" id="cart-drawer-overlay"></div>
-    <div class="cart-drawer" id="cart-drawer">
-        <div class="cart-header">
-            <h3>Seu Carrinho</h3>
-            <button class="close-cart-btn" id="btn-close-cart" aria-label="Fechar Carrinho"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        
-        <div class="cart-items" id="cart-drawer-items-list">
-            <div class="cart-empty-message" id="cart-empty-msg">
-                <i class="fa-regular fa-folder-open"></i>
-                <p>Seu carrinho está vazio.</p>
-                <p style="font-size: 11px; margin-top: 6px;">Adicione polaroids ou ímãs personalizados para começar!</p>
-            </div>
-        </div>
-        
-        <div class="cart-footer">
-            <div class="cart-coupon-apply">
-                <input type="text" placeholder="Cupom de desconto" id="cart-coupon-input" aria-label="Código do cupom">
-                <button class="btn-apply-coupon" id="btn-apply-cart-coupon">Aplicar</button>
-            </div>
-            <div class="cart-summary-row">
-                <span>Subtotal</span>
-                <span id="cart-subtotal">R$ 0,00</span>
-            </div>
-            <div class="cart-summary-row" id="cart-discount-row" style="display: none; color: var(--accent-caramel);">
-                <span>Desconto (5%)</span>
-                <span id="cart-discount">- R$ 0,00</span>
-            </div>
-            <div class="cart-summary-row total">
-                <span>Total</span>
-                <span id="cart-total">R$ 0,00</span>
-            </div>
-            <button class="btn-primary" id="btn-checkout" style="width: 100%; justify-content: center; border-radius: 50px;">
-                Finalizar Pedido <i class="fa-solid fa-lock"></i>
-            </button>
-        </div>
-    </div>
-
-    <!-- ==========================================================================
-       FRIDGE MAGNET CUSTOMIZER MODAL
-       ========================================================================== -->
-    <div class="modal-overlay" id="magnet-customizer-modal">
-        <div class="modal-content">
-            <button class="close-modal-btn" id="btn-close-magnet-modal" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
-            
-            <!-- Controls (Left) -->
-            <div class="customizer-controls">
-                <h3>Criar seus Ímãs</h3>
-                
-                <div class="control-group">
-                    <span class="control-label">1. Escolha sua foto</span>
-                    <div class="upload-btn-wrapper">
-                        <button class="btn-upload">
-                            <i class="fa-solid fa-cloud-arrow-up" style="font-size: 20px;"></i>
-                            <span>Carregar imagem</span>
-                            <span style="font-size: 10px; font-weight: normal; color: var(--text-muted);">PNG ou JPG</span>
-                        </button>
-                        <input type="file" id="magnet-file-input" accept="image/*" aria-label="Carregar foto para ímã">
-                    </div>
-                </div>
-                
-                <div class="control-group">
-                    <span class="control-label">2. Formato do Ímã</span>
-                    <div class="selector-grid" id="magnet-shape-selector">
-                        <div class="selector-option active" data-shape="square" data-price="1.29">
-                            Quadrado<br><span style="font-size: 10px; font-weight: normal;">R$ 1,29/un</span>
-                        </div>
-                        <div class="selector-option" data-shape="round" data-price="1.49">
-                            Redondo<br><span style="font-size: 10px; font-weight: normal;">R$ 1,49/un</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="control-group">
-                    <span class="control-label">3. Quantidade</span>
-                    <div class="quantity-customizer">
-                        <div class="quantity-input-wrapper">
-                            <button id="btn-magnet-qty-minus">-</button>
-                            <span id="magnet-customizer-qty">1</span>
-                            <button id="btn-magnet-qty-plus">+</button>
-                        </div>
-                        <div style="font-size: 13px; font-weight: 600;">
-                            Preço unitário: <span id="magnet-unit-price">R$ 1,29</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <button class="btn-primary" id="btn-add-magnet-to-cart" style="margin-top: 18px; justify-content: center; border-radius: 50px;">
-                    Adicionar ao Carrinho <i class="fa-solid fa-cart-plus"></i>
-                </button>
-            </div>
-            
-            <!-- Fridge Board Simulator Preview (Right) -->
-            <div class="customizer-preview">
-                <div class="magnet-fridge-board">
-                    <!-- Live magnet photo preview -->
-                    <div class="magnet-card magnet-square" id="magnet-live-card" style="width: 140px; height: 140px; pointer-events: none;">
-                        <img src="assets/sunset.jpg" alt="Preview Pôr do sol" id="magnet-preview-img" style="width: 100%; height: 100%; object-fit: cover;">
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==========================================================================
-       CHECKOUT SUCCESS MODAL
-       ========================================================================== -->
-    <div class="modal-overlay" id="checkout-success-modal">
-        <div class="modal-content" style="width: 420px; height: auto; max-height: 80vh; grid-template-columns: 1fr;">
-            <button class="close-modal-btn" id="btn-close-success-modal" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
-            <div class="checkout-success-view">
-                <div class="success-icon"><i class="fa-solid fa-circle-check"></i></div>
-                <h3 style="font-size: 24px; color: var(--text-main); font-family: var(--font-heading);">Pedido Realizado!</h3>
-                <p style="font-size: 13px; color: var(--text-muted);">
-                    Seu pedido de revelação de fotos foi recebido com muito amor. Estamos preparando tudo com carinho para enviar o mais rápido possível!
-                </p>
-                <div style="background: var(--bg-card); border: 1px dashed var(--border-color); border-radius: var(--radius-md); padding: 16px; width: 100%; font-size: 12px; text-align: left; margin: 10px 0;">
-                    <strong>Número do Pedido:</strong> #FA-2026-98174<br>
-                    <strong>Acompanhamento:</strong> Enviado para o seu e-mail.
-                </div>
-                <button class="btn-primary" id="btn-success-close" style="width: 100%; justify-content: center; border-radius: 50px;">
-                    Continuar Navegando
-                </button>
-            </div>
-        </div>
-    </div>
 
     <!-- ==========================================================================
        GSAP ANIMATIONS & CORE JAVASCRIPT CDN
