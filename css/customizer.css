@@ -138,9 +138,15 @@
 }
 
 
-/* ==========================================================================
-   #details-size-morph-card (homepage lineup simulator)
-   ========================================================================== */
+#details-size-morph-card {
+    transition:
+        width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        padding 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        border-radius 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        rotate 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
 #details-size-morph-card.card-polaroid {
     display: grid !important;
     grid-template-rows: 1fr calc(var(--pb) * var(--mm)) !important;
