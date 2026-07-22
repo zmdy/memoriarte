@@ -4298,38 +4298,19 @@ footer {
    (substitui o antigo popup "Criar suas Polaroids" por uma página cheia)
    ========================================================================== */
 .criar-hero-section {
-    padding: 160px 0 60px;
-    text-align: center;
+    position: relative;
+    padding: 40px 0 70px;
+    overflow: hidden;
     background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-light) 100%);
     border-bottom: 1px solid var(--border-color);
 }
 
-.criar-hero-section .hero-tag {
-    margin: 0 auto 18px;
-}
-
-.criar-hero-title {
-    font-family: var(--font-heading);
-    font-size: 44px;
-    color: var(--text-main);
-    margin-bottom: 16px;
-    line-height: 1.15;
-}
-
-.criar-hero-subtitle {
-    font-size: 15px;
-    color: var(--text-muted);
-    max-width: 560px;
-    margin: 0 auto 10px;
-    line-height: 1.7;
-}
-
 .criar-hero-trust-row {
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 26px;
     flex-wrap: wrap;
-    margin-top: 30px;
+    margin-top: 8px;
     font-size: 12.5px;
     color: var(--text-muted);
 }
@@ -4378,7 +4359,10 @@ footer {
         border-left: none;
         border-top: 1px solid var(--border-color);
     }
-    .criar-hero-title {
+    .criar-hero-section .hero-title {
         font-size: 32px;
+    }
+    .criar-hero-trust-row {
+        justify-content: center;
     }
 }
