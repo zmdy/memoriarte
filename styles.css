@@ -372,6 +372,24 @@ nav ul li:hover .dropdown-menu {
 .polaroid-instax { width: 140px; height: 224px; padding: 10px 10px 30px 10px; }
 .polaroid-instax .photo-container { aspect-ratio: 3 / 4; }
 
+/* Variante "tirinha" (várias fotos empilhadas num único card, tipo faixa de fotomatic) —
+   usa flex-basis em vez de height:100% nas imagens, senão elas ficam com a altura
+   natural (intrínseca) e estouram o card, empurrando a seção de baixo */
+.polaroid-instax.polaroid-strip { height: 280px; }
+.polaroid-strip .photo-container {
+    aspect-ratio: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.polaroid-strip .photo-container img {
+    width: 100%;
+    height: 0;
+    flex: 1 1 0%;
+    min-height: 0;
+    object-fit: cover;
+}
+
 .polaroid-instax-square { width: 170px; height: 204px; padding: 10px 10px 22px 10px; }
 .polaroid-instax-square .photo-container { aspect-ratio: 1 / 1; }
 
@@ -1604,7 +1622,7 @@ nav ul li:hover .dropdown-menu {
 .sizes-lineup {
     position: relative;
     width: 100%;
-    height: 330px;
+    height: 390px;
     margin: 0 auto;
     overflow: visible;
 }
@@ -1633,7 +1651,7 @@ nav ul li:hover .dropdown-menu {
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    min-height: 230px;
+    min-height: 280px;
 }
 
 /* Demo polaroid card style */
