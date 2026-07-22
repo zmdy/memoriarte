@@ -4,6 +4,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================================================
     const detailsSizeMorphCardEl = document.getElementById('details-size-morph-card');
     if (detailsSizeMorphCardEl) {
+        let previousSize = 'normal';
+
         // Monitor style attribute changes (which are triggered by renderAsPolaroid in common.js)
         const observer = new MutationObserver((mutations) => {
             mutations.forEach((mutation) => {
@@ -16,6 +18,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (activeItem) {
                         const size = activeItem.dataset.size || 'normal'; // e.g. normal, instax, instax-square, horizontal, mini
                         
+                        // Toggle slow transition speed for transitions to/from tirinha (instax)
+                        if (size === 'instax' || previousSize === 'instax') {
+                            detailsSizeMorphCardEl.classList.add('slow-morph');
+                        } else {
+                            detailsSizeMorphCardEl.classList.remove('slow-morph');
+                        }
+                        previousSize = size;
+
                         // 2. Remove any old size classes
                         const sizeClasses = ['polaroid-normal', 'polaroid-instax', 'polaroid-instax-square', 'polaroid-horizontal', 'polaroid-mini', 'polaroid-7x10', 'polaroid-10x7', 'polaroid-7x7', 'polaroid-5x7', 'polaroid-tirinha'];
                         sizeClasses.forEach(cls => detailsSizeMorphCardEl.classList.remove(cls));
