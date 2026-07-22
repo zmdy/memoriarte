@@ -209,36 +209,36 @@ document.addEventListener('DOMContentLoaded', () => {
     const sizesData = {
         'mini': {
             badge: 'COMPACTA',
-            title: 'Mini Polaroid',
-            dims: '4,6 × 4,6 cm (Foto: 3,4 × 3,4 cm)',
-            price: 'R$ 0,79',
-            desc: 'A menor da família, ideal para carregar na carteira, colar no verso do celular ou criar varais de recordações super delicados.'
+            title: 'Mini Polaroid 5x7',
+            dims: '5,0 × 7,0 cm (Foto: 4,4 × 4,9 cm)',
+            price: 'R$ 1,00',
+            desc: 'A menor da família, super charmosa e perfeita para murais compactos ou carregar sempre com você.'
         },
         'instax': {
-            badge: 'DELICADA',
-            title: 'Instax Mini',
-            dims: '5,4 × 8,6 cm (Foto: 4,6 × 6,2 cm)',
-            price: 'R$ 0,99',
-            desc: 'O formato clássico das câmeras instantâneas Instax. Retangular vertical, excelente para álbuns de viagem e painéis magnéticos.'
+            badge: 'TIRINHA',
+            title: 'Tirinha 5x15',
+            dims: '5,0 × 15,0 cm (Fotos: 4,4 × 3,9 cm)',
+            price: 'R$ 1,50',
+            desc: 'O formato clássico das cabines de fotos. Perfeito para contar uma história com 3 momentos especiais em sequência.'
         },
         'instax-square': {
             badge: 'QUADRADA',
-            title: 'Instax Square',
-            dims: '6,2 × 6,2 cm (Foto: 6,2 × 6,2 cm)',
-            price: 'R$ 1,09',
-            desc: 'O charme quadrado perfeito. Excelente para retratos centralizados e composições minimalistas modernas.'
+            title: 'Polaroid Quadrada 7x7',
+            dims: '7,0 × 7,0 cm (Foto: 6,4 × 4,4 cm)',
+            price: 'R$ 1,30',
+            desc: 'O charme do formato quadrado perfeito. Ideal para retratos centralizados e composições minimalistas modernas.'
         },
         'horizontal': {
             badge: 'PANORÂMICA',
-            title: 'Polaroid Horizontal (Wide)',
-            dims: '10,2 × 7,6 cm (Foto: 9,0 × 6,2 cm)',
-            price: 'R$ 1,19',
-            desc: 'O formato wide dá uma atmosfera cinematográfica única. Perfeito para fotos de paisagem, horizontes e grandes fotos de grupo com amigos.'
+            title: 'Polaroid Horizontal 10x7',
+            dims: '10,0 × 7,0 cm (Foto: 9,4 × 4,4 cm)',
+            price: 'R$ 1,50',
+            desc: 'Excelente para fotos de paisagem, horizontes e grandes fotos de grupo com amigos.'
         },
         'normal': {
             badge: 'CLÁSSICA',
-            title: 'Polaroid Normal',
-            dims: '7,9 × 7,9 cm (Foto: 7,9 × 7,9 cm)',
+            title: 'Polaroid Normal 7x10',
+            dims: '7,0 × 10,0 cm (Foto: 6,4 × 7,4 cm)',
             price: 'R$ 0,89',
             desc: 'A legítima e inconfundível. Com borda branca inferior ideal para legendar momentos especiais à mão. O formato mais amado do mundo.'
         }
@@ -274,11 +274,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // do card em px — dá pra comparar visualmente o tamanho entre os formatos
     // (mesmos valores do "dims" de sizesData, só a primeira medida).
     const SIZE_DEMO_WIDTH_CM = {
-        mini: 4.6,
-        instax: 5.4,
-        'instax-square': 6.2,
-        horizontal: 10.2,
-        normal: 7.9
+        mini: 5.0,
+        instax: 5.0,
+        'instax-square': 7.0,
+        horizontal: 10.0,
+        normal: 7.0
     };
     const SIZE_DEMO_PX_PER_CM = 20;
 

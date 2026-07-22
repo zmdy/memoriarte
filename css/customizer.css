@@ -29,6 +29,7 @@
 .polaroid-card .photo-container {
     width: 100% !important;
     height: 100% !important;
+    aspect-ratio: auto !important;
     background: #1c1c1a;
     overflow: hidden;
     position: relative;
@@ -190,22 +191,27 @@
 #details-size-morph-card.card-polaroid.polaroid-7x10,
 #details-size-morph-card.card-polaroid.polaroid-normal {
     --pt: 3; --pr: 3; --pb: 23; --pl: 3;
+    height: 200px !important;
 }
 #details-size-morph-card.card-polaroid.polaroid-10x7,
 #details-size-morph-card.card-polaroid.polaroid-horizontal {
     --pt: 3; --pr: 3; --pb: 23; --pl: 3;
+    height: 140px !important;
 }
 #details-size-morph-card.card-polaroid.polaroid-7x7,
 #details-size-morph-card.card-polaroid.polaroid-instax-square {
     --pt: 3; --pr: 3; --pb: 23; --pl: 3;
+    height: 140px !important;
 }
 #details-size-morph-card.card-polaroid.polaroid-5x7,
 #details-size-morph-card.card-polaroid.polaroid-mini {
     --pt: 3; --pr: 3; --pb: 18; --pl: 3;
+    height: 140px !important;
 }
 #details-size-morph-card.card-polaroid.polaroid-tirinha,
 #details-size-morph-card.card-polaroid.polaroid-instax {
     --pt: 3; --pr: 3; --pb: 23; --pl: 3;
+    height: 300px !important;
 }
 
 #details-size-morph-card.card-polaroid.polaroid-tirinha .morph-image,
