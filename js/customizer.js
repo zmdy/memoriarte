@@ -4,36 +4,59 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================================================
     const detailsSizeMorphCardEl = document.getElementById('details-size-morph-card');
     if (detailsSizeMorphCardEl) {
-        // Monitor class changes to dynamically replace the image container HTML with 3 photos
-        // when the tirinha format is selected in the lineup carousel.
+        // Monitor style attribute changes (which are triggered by renderAsPolaroid in common.js)
         const observer = new MutationObserver((mutations) => {
             mutations.forEach((mutation) => {
-                if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
-                    const isTirinha = detailsSizeMorphCardEl.classList.contains('polaroid-tirinha') || 
-                                     detailsSizeMorphCardEl.classList.contains('polaroid-instax');
-                    if (isTirinha) {
-                        const morphImage = detailsSizeMorphCardEl.querySelector('.morph-image');
-                        if (morphImage && morphImage.querySelectorAll('img').length < 3) {
-                            const photoPool = window.photoPool || [
-                                { src: 'assets/couple.jpg' },
-                                { src: 'assets/sunset.jpg' },
-                                { src: 'assets/friends.jpg' }
-                            ];
-                            const src1 = photoPool[0] ? photoPool[0].src : 'assets/couple.jpg';
-                            const src2 = photoPool[1] ? photoPool[1].src : 'assets/sunset.jpg';
-                            const src3 = photoPool[2] ? photoPool[2].src : 'assets/friends.jpg';
-                            
-                            morphImage.innerHTML = `
-                                <img class="morph-image-photo" src="${src1}" alt="" style="width: 100% !important; height: calc((100% - 16.2px) / 3) !important; object-fit: cover !important; border-radius: 2px !important; margin: 0 !important; padding: 0 !important;">
-                                <img class="morph-image-photo" src="${src2}" alt="" style="width: 100% !important; height: calc((100% - 16.2px) / 3) !important; object-fit: cover !important; border-radius: 2px !important; margin: 0 !important; padding: 0 !important;">
-                                <img class="morph-image-photo" src="${src3}" alt="" style="width: 100% !important; height: calc((100% - 16.2px) / 3) !important; object-fit: cover !important; border-radius: 2px !important; margin: 0 !important; padding: 0 !important;">
-                            `;
+                if (mutation.type === 'attributes' && mutation.attributeName === 'style') {
+                    // Temporarily disconnect observer to avoid infinite loops
+                    observer.disconnect();
+                    
+                    // 1. Get the current active size key from the lineup carousel
+                    const activeItem = document.querySelector('.lineup-item.active');
+                    if (activeItem) {
+                        const size = activeItem.dataset.size || 'normal'; // e.g. normal, instax, instax-square, horizontal, mini
+                        
+                        // 2. Remove any old size classes
+                        const sizeClasses = ['polaroid-normal', 'polaroid-instax', 'polaroid-instax-square', 'polaroid-horizontal', 'polaroid-mini', 'polaroid-7x10', 'polaroid-10x7', 'polaroid-7x7', 'polaroid-5x7', 'polaroid-tirinha'];
+                        sizeClasses.forEach(cls => detailsSizeMorphCardEl.classList.remove(cls));
+                        
+                        // 3. Add the corresponding new size class
+                        detailsSizeMorphCardEl.classList.add(`polaroid-${size}`);
+                        
+                        // 4. If it's tirinha (instax), inject 3 photos
+                        const isTirinha = (size === 'instax');
+                        if (isTirinha) {
+                            const morphImage = detailsSizeMorphCardEl.querySelector('.morph-image');
+                            if (morphImage) {
+                                const photoPool = window.photoPool || [
+                                    { src: 'assets/couple.jpg' },
+                                    { src: 'assets/sunset.jpg' },
+                                    { src: 'assets/friends.jpg' }
+                                ];
+                                const src1 = photoPool[0] ? photoPool[0].src : 'assets/couple.jpg';
+                                const src2 = photoPool[1] ? photoPool[1].src : 'assets/sunset.jpg';
+                                const src3 = photoPool[2] ? photoPool[2].src : 'assets/friends.jpg';
+                                
+                                morphImage.innerHTML = `
+                                    <img class="morph-image-photo" src="${src1}" alt="" style="width: 100% !important; height: calc((100% - 16.2px) / 3) !important; object-fit: cover !important; border-radius: 2px !important; margin: 0 !important; padding: 0 !important;">
+                                    <img class="morph-image-photo" src="${src2}" alt="" style="width: 100% !important; height: calc((100% - 16.2px) / 3) !important; object-fit: cover !important; border-radius: 2px !important; margin: 0 !important; padding: 0 !important;">
+                                    <img class="morph-image-photo" src="${src3}" alt="" style="width: 100% !important; height: calc((100% - 16.2px) / 3) !important; object-fit: cover !important; border-radius: 2px !important; margin: 0 !important; padding: 0 !important;">
+                                `;
+                            }
                         }
                     }
+                    
+                    // Re-observe
+                    observer.observe(detailsSizeMorphCardEl, { attributes: true, attributeFilter: ['style'] });
                 }
             });
         });
-        observer.observe(detailsSizeMorphCardEl, { attributes: true });
+        
+        // Start observing style attributes only
+        observer.observe(detailsSizeMorphCardEl, { attributes: true, attributeFilter: ['style'] });
+        
+        // Also run once initially to apply the starting normal size
+        detailsSizeMorphCardEl.classList.add('polaroid-normal');
     }
 
     // ==========================================================================
