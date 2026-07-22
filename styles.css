@@ -3025,10 +3025,12 @@ footer {
    ========================================================================== */
 
 /* ---- Breadcrumb (usado no topo de todas as páginas internas/blog) ---- */
+/* padding-top compensa o header fixo (position: fixed), que não ocupa espaço
+   no fluxo normal do documento e por isso sobrepõe o primeiro elemento da página */
 .breadcrumb-bar {
     background: var(--bg-card);
     border-bottom: 1px solid var(--border-color);
-    padding: 16px 0;
+    padding: 108px 0 16px;
 }
 
 .breadcrumb {
