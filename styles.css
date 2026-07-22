@@ -1088,6 +1088,9 @@ nav ul li:hover .dropdown-menu {
 .morph-card.card-polaroid {
     background: #faf9f6;
 }
+.morph-card.card-polaroid .morph-header {
+    display: none !important;
+}
 
 /* Variantes de cor de moldura (mesma paleta do antigo .polaroid-card.frame-*), usadas
    pelo deck de polaroids flutuantes via renderAsPolaroid(data, size, { frame: '...' }) —

@@ -711,8 +711,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const polaroidCaptionGroup = document.getElementById('polaroid-caption-group');
         const traditionalBorderOptions = document.querySelectorAll('#traditional-border-selector .selector-option');
 
-        // State default for traditional border: sem borda
-        let currentTradBorder = 'sem';
+        // State default for traditional border: com borda
+        let currentTradBorder = 'com';
 
         // Border toggle click listeners
         traditionalBorderOptions.forEach(opt => {
