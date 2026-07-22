@@ -26,11 +26,18 @@
 class MorphCard {
     // Proporções de cada tamanho de polaroid (espelham as classes .polaroid-* do CSS)
     static POLAROID_SIZES = {
-        normal:          { photoRatio: '1 / 1', radius: 3, paddingTop: 16, paddingSides: 16, paddingBottom: 56, rotate: -2 },
-        instax:          { photoRatio: '3 / 4', radius: 3, paddingTop: 14, paddingSides: 14, paddingBottom: 64, rotate: -2 },
-        'instax-square': { photoRatio: '1 / 1', radius: 3, paddingTop: 14, paddingSides: 14, paddingBottom: 48, rotate: -2 },
-        horizontal:      { photoRatio: '4 / 3', radius: 3, paddingTop: 14, paddingSides: 14, paddingBottom: 48, rotate: -2 },
-        mini:            { photoRatio: '3 / 4', radius: 3, paddingTop: 10, paddingSides: 10, paddingBottom: 40, rotate: -2 }
+        '7x10':          { photoRatio: '64 / 74', radius: 3, paddingTop: 8, paddingSides: 8, paddingBottom: 62, rotate: -2 },
+        '10x7':          { photoRatio: '94 / 44', radius: 3, paddingTop: 8, paddingSides: 8, paddingBottom: 62, rotate: -2 },
+        '7x7':           { photoRatio: '64 / 44', radius: 3, paddingTop: 8, paddingSides: 8, paddingBottom: 62, rotate: -2 },
+        '5x7':           { photoRatio: '44 / 49', radius: 3, paddingTop: 8, paddingSides: 8, paddingBottom: 49, rotate: -2 },
+        'tirinha':       { photoRatio: 'auto',    radius: 3, paddingTop: 8, paddingSides: 8, paddingBottom: 62, rotate: -2 },
+        
+        // Fallbacks for existing JS code calls
+        normal:          { photoRatio: '64 / 74', radius: 3, paddingTop: 8, paddingSides: 8, paddingBottom: 62, rotate: -2 },
+        instax:          { photoRatio: '44 / 49', radius: 3, paddingTop: 8, paddingSides: 8, paddingBottom: 49, rotate: -2 },
+        'instax-square': { photoRatio: '64 / 44', radius: 3, paddingTop: 8, paddingSides: 8, paddingBottom: 62, rotate: -2 },
+        horizontal:      { photoRatio: '94 / 44', radius: 3, paddingTop: 8, paddingSides: 8, paddingBottom: 62, rotate: -2 },
+        mini:            { photoRatio: '44 / 49', radius: 3, paddingTop: 8, paddingSides: 8, paddingBottom: 49, rotate: -2 }
     };
 
     // Tamanho da fonte da legenda, proporcional à largura do card — evita que a
