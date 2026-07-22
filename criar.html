@@ -108,20 +108,29 @@
                     <div class="control-group">
                         <span class="control-label">2. Tamanho / Formato</span>
                         <div class="selector-grid" id="polaroid-size-selector">
-                            <div class="selector-option active" data-size="normal" data-price="0.89">
-                                Polaroid Normal<br><span style="font-size: 9px; font-weight: normal;">R$ 0,89/un</span>
+                            <div class="selector-option active" data-size="7x10" data-price="0.89">
+                                Polaroid 7x10<br><span style="font-size: 9px; font-weight: normal;">R$ 0,89/un</span>
                             </div>
-                            <div class="selector-option" data-size="instax" data-price="0.99">
-                                Instax Mini<br><span style="font-size: 9px; font-weight: normal;">R$ 0,99/un</span>
+                            <div class="selector-option" data-size="10x7" data-price="1.19">
+                                Polaroid Horiz. 10x7<br><span style="font-size: 9px; font-weight: normal;">R$ 1,19/un</span>
                             </div>
-                            <div class="selector-option" data-size="instax-square" data-price="1.09">
-                                Instax Quadrada<br><span style="font-size: 9px; font-weight: normal;">R$ 1,09/un</span>
+                            <div class="selector-option" data-size="7x7" data-price="1.09">
+                                Polaroid Quadrada 7x7<br><span style="font-size: 9px; font-weight: normal;">R$ 1,09/un</span>
                             </div>
-                            <div class="selector-option" data-size="horizontal" data-price="1.19">
-                                Polaroid Horiz.<br><span style="font-size: 9px; font-weight: normal;">R$ 1,19/un</span>
+                            <div class="selector-option" data-size="5x7" data-price="0.79">
+                                Mini Polaroid 5x7<br><span style="font-size: 9px; font-weight: normal;">R$ 0,79/un</span>
                             </div>
-                            <div class="selector-option" data-size="mini" data-price="0.79">
-                                Mini Polaroid<br><span style="font-size: 9px; font-weight: normal;">R$ 0,79/un</span>
+                            <div class="selector-option" data-size="tirinha" data-price="1.50">
+                                Tirinha (3 fotos) 5x15<br><span style="font-size: 9px; font-weight: normal;">R$ 1,50/un</span>
+                            </div>
+                            <div class="selector-option" data-size="trad-7x10" data-price="0.80">
+                                Foto 7x10<br><span style="font-size: 9px; font-weight: normal;">R$ 0,80/un</span>
+                            </div>
+                            <div class="selector-option" data-size="trad-5x7" data-price="0.70">
+                                Foto 5x7<br><span style="font-size: 9px; font-weight: normal;">R$ 0,70/un</span>
+                            </div>
+                            <div class="selector-option" data-size="trad-7x7" data-price="0.75">
+                                Foto 7x7<br><span style="font-size: 9px; font-weight: normal;">R$ 0,75/un</span>
                             </div>
                         </div>
                     </div>
@@ -165,7 +174,7 @@
                 <div class="customizer-preview" id="polaroid-preview-area">
                     <div class="preview-card-container" id="polaroid-3d-wrapper">
                         <!-- Preview Polaroid generated strictly in HTML/CSS -->
-                        <div class="polaroid-card polaroid-normal live-polaroid-preview frame-classic" id="polaroid-live-card">
+                        <div class="polaroid-card polaroid-7x10 live-polaroid-preview frame-classic" id="polaroid-live-card">
                             <div class="photo-container">
                                 <img src="assets/couple.jpg" alt="Foto para prévia" id="polaroid-preview-img">
                                 <div class="placeholder-msg" id="polaroid-upload-tip">Arraste uma foto ou use padrão</div>
@@ -194,7 +203,7 @@
                 <!-- Mini -->
                 <div class="lineup-item" id="lineup-mini" data-size="mini">
                     <div class="lineup-card-wrap">
-                        <div class="polaroid-card polaroid-mini frame-dark lineup-demo-card" id="lineup-card-mini">
+                        <div class="polaroid-card polaroid-5x7 frame-dark lineup-demo-card" id="lineup-card-mini">
                             <div class="photo-container">
                                 <img src="assets/pet.jpg" alt="Mini Polaroid">
                             </div>
@@ -202,33 +211,35 @@
                         </div>
                     </div>
                     <div class="lineup-info">
-                        <span class="lineup-name">Mini Polaroid</span>
-                        <span class="lineup-dims">4,6 × 4,6 cm</span>
-                        <span class="lineup-img-dims">Foto: 3,4 × 3,4 cm</span>
+                        <span class="lineup-name">Mini Polaroid 5x7</span>
+                        <span class="lineup-dims">5,0 × 7,0 cm</span>
+                        <span class="lineup-img-dims">Foto: 4,4 × 4,9 cm</span>
                     </div>
                 </div>
 
                 <!-- Instax Mini -->
                 <div class="lineup-item" id="lineup-instax" data-size="instax">
                     <div class="lineup-card-wrap">
-                        <div class="polaroid-card polaroid-instax frame-vintage lineup-demo-card" id="lineup-card-instax">
+                        <div class="polaroid-card polaroid-tirinha frame-vintage lineup-demo-card" id="lineup-card-instax">
                             <div class="photo-container">
-                                <img src="assets/travel.jpg" alt="Instax Mini">
+                                <img src="assets/travel.jpg" alt="Tirinha Photo 1">
+                                <img src="assets/sunset.jpg" alt="Tirinha Photo 2">
+                                <img src="assets/couple.jpg" alt="Tirinha Photo 3">
                             </div>
-                            <div class="caption">Instax Mini</div>
+                            <div class="caption">Tirinha ♡</div>
                         </div>
                     </div>
                     <div class="lineup-info">
-                        <span class="lineup-name">Instax Mini</span>
-                        <span class="lineup-dims">5,4 × 8,6 cm</span>
-                        <span class="lineup-img-dims">Foto: 4,6 × 6,2 cm</span>
+                        <span class="lineup-name">Tirinha 5x15</span>
+                        <span class="lineup-dims">5,0 × 15,0 cm</span>
+                        <span class="lineup-img-dims">Fotos: 4,4 × 3,9 cm</span>
                     </div>
                 </div>
 
                 <!-- Instax Square -->
                 <div class="lineup-item" id="lineup-square" data-size="instax-square">
                     <div class="lineup-card-wrap">
-                        <div class="polaroid-card polaroid-instax-square frame-pink lineup-demo-card" id="lineup-card-square">
+                        <div class="polaroid-card polaroid-7x7 frame-pink lineup-demo-card" id="lineup-card-square">
                             <div class="photo-container">
                                 <img src="assets/friends.jpg" alt="Instax Square">
                             </div>
@@ -236,16 +247,16 @@
                         </div>
                     </div>
                     <div class="lineup-info">
-                        <span class="lineup-name">Instax Square</span>
-                        <span class="lineup-dims">6,2 × 6,2 cm</span>
-                        <span class="lineup-img-dims">Foto: 6,2 × 6,2 cm</span>
+                        <span class="lineup-name">Polaroid Quadrada 7x7</span>
+                        <span class="lineup-dims">7,0 × 7,0 cm</span>
+                        <span class="lineup-img-dims">Foto: 6,4 × 4,4 cm</span>
                     </div>
                 </div>
 
                 <!-- Horizontal -->
                 <div class="lineup-item" id="lineup-horizontal" data-size="horizontal">
                     <div class="lineup-card-wrap">
-                        <div class="polaroid-card polaroid-horizontal frame-floral lineup-demo-card" id="lineup-card-horizontal">
+                        <div class="polaroid-card polaroid-10x7 frame-floral lineup-demo-card" id="lineup-card-horizontal">
                             <div class="photo-container">
                                 <img src="assets/sunset.jpg" alt="Horizontal">
                             </div>
@@ -253,16 +264,16 @@
                         </div>
                     </div>
                     <div class="lineup-info">
-                        <span class="lineup-name">Wide Landscape</span>
-                        <span class="lineup-dims">10,2 × 7,6 cm</span>
-                        <span class="lineup-img-dims">Foto: 9,0 × 6,2 cm</span>
+                        <span class="lineup-name">Polaroid Horizontal 10x7</span>
+                        <span class="lineup-dims">10,0 × 7,0 cm</span>
+                        <span class="lineup-img-dims">Foto: 9,4 × 4,4 cm</span>
                     </div>
                 </div>
 
                 <!-- Normal -->
                 <div class="lineup-item" id="lineup-normal" data-size="normal">
                     <div class="lineup-card-wrap">
-                        <div class="polaroid-card polaroid-normal frame-classic lineup-demo-card" id="lineup-card-normal">
+                        <div class="polaroid-card polaroid-7x10 frame-classic lineup-demo-card" id="lineup-card-normal">
                             <div class="photo-container">
                                 <img src="assets/couple.jpg" alt="Polaroid Normal">
                             </div>
@@ -270,9 +281,9 @@
                         </div>
                     </div>
                     <div class="lineup-info">
-                        <span class="lineup-name">Polaroid Normal</span>
-                        <span class="lineup-dims">7,9 × 7,9 cm</span>
-                        <span class="lineup-img-dims">Foto: 7,9 × 7,9 cm</span>
+                        <span class="lineup-name">Polaroid 7x10</span>
+                        <span class="lineup-dims">7,0 × 10,0 cm</span>
+                        <span class="lineup-img-dims">Foto: 6,4 × 7,4 cm</span>
                     </div>
                 </div>
 
