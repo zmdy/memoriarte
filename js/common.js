@@ -1045,15 +1045,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (testTrack && testTrack.classList.contains('real-reviews')) {
         // Vitrine com 20+ avaliações reais: arrastar horizontalmente (mesmo padrão do insTrack)
-        Draggable.create(testTrack, {
+        // + setas de navegação (avançam/recuam um card por clique, dentro dos mesmos limites do drag)
+        const testMinX = () => -testTrack.scrollWidth + testTrack.parentElement.offsetWidth - 20;
+        const testMaxX = 0;
+
+        const [testDraggable] = Draggable.create(testTrack, {
             type: "x",
             edgeResistance: 0.8,
             bounds: {
-                minX: -testTrack.scrollWidth + testTrack.parentElement.offsetWidth - 20,
-                maxX: 0
+                minX: testMinX(),
+                maxX: testMaxX
             },
             inertia: true
         });
+
+        const testPrevBtn = document.getElementById('testimonial-prev');
+        const testNextBtn = document.getElementById('testimonial-next');
+
+        function moveTestimonials(direction) {
+            const card = testTrack.querySelector('.testimonial-card');
+            if (!card) return;
+            const step = card.offsetWidth + 20; // largura do card + gap
+            const currentX = gsap.getProperty(testTrack, "x");
+            let newX = currentX - (direction * step);
+            newX = Math.max(testMinX(), Math.min(testMaxX, newX));
+            gsap.to(testTrack, {
+                x: newX,
+                duration: 0.5,
+                ease: "power2.out",
+                onUpdate: () => testDraggable && testDraggable.update()
+            });
+        }
+
+        if (testPrevBtn) testPrevBtn.addEventListener('click', () => moveTestimonials(-1));
+        if (testNextBtn) testNextBtn.addEventListener('click', () => moveTestimonials(1));
     } else if (testTrack) {
         // Slider antigo com poucos cards fixos, navegado por dots de paginação
         const dots = document.querySelectorAll('#testimonial-pagination .pag-dot');

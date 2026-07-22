@@ -2,7 +2,7 @@
    MEMORIARTE - ESTILOS GERAIS & DESIGN SYSTEM (Brand Guide Identity)
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=Outfit:wght@300;400;500;600;700;800&family=Caveat:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=Outfit:wght@300;400;500;600;700;800&family=Caveat:wght@600;700&family=Noto+Emoji&display=swap');
 
 :root {
     /* Color Palette (Brand Manual Tokens) */
@@ -27,8 +27,8 @@
     --radius-sm: 8px;
 
     /* Fonts (Balanced Editorial Pairing) */
-    --font-heading: 'Fraunces', serif;
-    --font-body: 'Outfit', sans-serif;
+    --font-heading: 'Fraunces', 'Noto Emoji', serif;
+    --font-body: 'Outfit', 'Noto Emoji', sans-serif;
     
     /* Transitions */
     --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
@@ -4181,6 +4181,7 @@ footer {
 /* ---- Testimonials reais (Shopee): grid draggable, mais denso que o slider antigo ---- */
 .testimonials-track.real-reviews {
     display: flex;
+    align-items: flex-start; /* impede que os cards estiquem pra altura do maior irmao (bug de space-between) */
     gap: 20px;
     cursor: grab;
 }
@@ -4192,13 +4193,28 @@ footer {
 .testimonial-card.real-review {
     flex: 0 0 300px;
     width: 300px;
+    justify-content: flex-start; /* sobrescreve o space-between do card padrao */
+    gap: 12px;
+}
+
+.testimonial-card.real-review .author-rating {
+    margin-bottom: 0;
+}
+
+.testimonial-card.real-review .quote-text {
+    margin-bottom: 0;
+    /* clampa avaliacoes muito longas em 6 linhas, pra nenhum card ficar desproporcional */
+    display: -webkit-box;
+    -webkit-line-clamp: 6;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 .testimonial-card .review-product-tag {
     font-size: 10.5px;
     color: var(--text-muted);
-    margin-top: 8px;
-    padding-top: 8px;
+    margin-top: 0;
+    padding-top: 10px;
     border-top: 1px dashed var(--border-color);
     display: flex;
     align-items: center;
@@ -4207,16 +4223,28 @@ footer {
 
 .testimonial-card .review-photos-row {
     display: flex;
-    gap: 6px;
-    margin: 8px 0;
+    gap: 8px;
+    margin: 0;
 }
 
 .testimonial-card .review-photos-row img {
-    width: 52px;
-    height: 52px;
+    width: 64px;
+    height: 64px;
     object-fit: cover;
-    border-radius: 6px;
+    border-radius: 8px;
     border: 1px solid var(--border-color);
+}
+
+/* ---- Setas de navegacao do carrossel de avaliacoes ---- */
+.testimonials-nav-wrap {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.testimonials-nav-wrap .testimonials-container {
+    flex-grow: 1;
+    min-width: 0;
 }
 
 .testimonials-rating-summary {
