@@ -1141,6 +1141,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 goToSlide(next);
             }, 6000);
         }
+    }
     window.state = state;
     window.addToCart = addToCart;
     window.openCartDrawer = openCartDrawer;
