@@ -294,84 +294,70 @@ nav ul li:hover .dropdown-menu {
 /* ==========================================================================
    POLAROIDS SIZES & STYLING
    ========================================================================== */
-/* ==========================================================================
-   POLAROID CARD — layout via CSS Grid para proporções perfeitas
-   O card é o wrapper com dimensão TOTAL (ex: 70×100mm).
-   --pt, --pr, --pb, --pl controlam as bordas internas em mm.
-   Grid de 2 linhas: 1fr (foto) + calc(--pb * --mm) (legenda).
-   Padding top/right/left = bordas menores. Borda inferior = row da legenda.
-   ========================================================================== */
 .polaroid-card {
-    /* Bordas internas: cada classe de tamanho sobrescreve estes defaults */
-    --pt: 3; --pr: 3; --pb: 23; --pl: 3;
-
     background: #ffffff;
+    padding: 12px;
     box-shadow: var(--shadow-polaroid);
     border-radius: 2px;
     border: 1px solid rgba(28, 28, 26, 0.05);
+    display: flex;
+    flex-direction: column;
     position: relative;
-    /* Grid de 2 linhas: foto (1fr) + legenda (--pb mm) */
-    display: grid !important;
-    grid-template-rows: 1fr calc(var(--pb) * var(--mm)) !important;
-    /* Padding nas 3 bordas menores; a borda inferior é a row da legenda */
-    padding: calc(var(--pt) * var(--mm)) calc(var(--pr) * var(--mm)) 0 calc(var(--pl) * var(--mm)) !important;
-    box-sizing: border-box;
     user-select: none;
     cursor: grab;
-    transition: box-shadow 0.3s ease, transform 0.3s ease,
-                width 0.5s cubic-bezier(0.25, 1, 0.5, 1),
-                height 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+    transition: box-shadow 0.3s ease, transform 0.3s ease, width 0.5s cubic-bezier(0.25, 1, 0.5, 1), height 0.5s cubic-bezier(0.25, 1, 0.5, 1), padding 0.5s cubic-bezier(0.25, 1, 0.5, 1);
     transform-style: preserve-3d;
     backface-visibility: hidden;
 }
 
-.polaroid-card:active { cursor: grabbing; }
+.polaroid-card:active {
+    cursor: grabbing;
+}
 
-/* Área da foto — ocupa a 1ª linha do grid */
 .polaroid-card .photo-container {
+    width: 100%;
     background: #1c1c1a;
     overflow: hidden;
     position: relative;
-    min-height: 0;  /* previne overflow no grid */
+    flex-grow: 1;
 }
 
 .polaroid-card .photo-container img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    display: block;
 }
 
-/* Overlay de textura/ruído */
 .polaroid-card::after {
     content: '';
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
     background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.025'/%3E%3C/svg%3E");
     pointer-events: none;
-    z-index: 3;
 }
 
-/* Legenda — 2ª linha do grid, com altura = borda inferior (--pb mm) */
 .polaroid-card .caption {
-    display: flex;
-    align-items: center;
-    justify-content: center;
     font-family: 'Caveat', cursive;
     font-weight: 700;
     color: #2d3230;
+    text-align: center;
+    margin-top: 8px;
     font-size: 19px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    min-height: 28px;
     letter-spacing: 0.2px;
 }
 
-/* Card frame/theme styles */
+/* Card custom styles */
 .polaroid-card.frame-classic { background: #faf9f6; }
 .polaroid-card.frame-vintage { background: #f2ead2; }
-.polaroid-card.frame-pink    { background: linear-gradient(135deg, #fcebec 0%, #f7d2d6 100%); }
-.polaroid-card.frame-dark    { background: #252523; color: #fcfbf8; }
+.polaroid-card.frame-pink { background: linear-gradient(135deg, #fcebec 0%, #f7d2d6 100%); }
+.polaroid-card.frame-dark { background: #252523; color: #fcfbf8; }
 .polaroid-card.frame-dark .caption { color: #fcfbf8; }
 .polaroid-card.frame-floral {
     background-color: #fff;
@@ -379,111 +365,22 @@ nav ul li:hover .dropdown-menu {
     background-size: 16px 16px;
 }
 
-/* ==========================================================================
-   SIZES — Proporcionais (--mm = 2.7px ≈ 1mm na tela)
-   Cada classe define o tamanho TOTAL do card e as 4 bordas internas.
-   A foto ocupa: total − bordas (calculado automaticamente pelo photo-container absoluto).
-   ========================================================================== */
-:root {
-    --mm: 2.7px;
-}
+/* Sizes (Aspect ratios matching photo placeholders) */
+.polaroid-normal { width: 190px; height: 228px; padding: 12px 12px 24px 12px; }
+.polaroid-normal .photo-container { aspect-ratio: 1 / 1; }
 
-/* Polaroid 7×10 cm  | bordas: top 3 · right 3 · bottom 23 · left 3 mm */
-.polaroid-7x10,
-.polaroid-normal {
-    --pt: 3; --pr: 3; --pb: 23; --pl: 3;
-    width:  calc(70  * var(--mm));
-    height: calc(100 * var(--mm));
-}
+.polaroid-instax { width: 140px; height: 224px; padding: 10px 10px 30px 10px; }
+.polaroid-instax .photo-container { aspect-ratio: 3 / 4; }
 
-/* Polaroid Horizontal 10×7 cm | bordas: 3-3-23-3 mm */
-.polaroid-10x7,
-.polaroid-horizontal {
-    --pt: 3; --pr: 3; --pb: 23; --pl: 3;
-    width:  calc(100 * var(--mm));
-    height: calc(70  * var(--mm));
-}
+.polaroid-instax-square { width: 170px; height: 204px; padding: 10px 10px 22px 10px; }
+.polaroid-instax-square .photo-container { aspect-ratio: 1 / 1; }
 
-/* Polaroid Quadrada 7×7 cm | bordas: 3-3-23-3 mm */
-.polaroid-7x7,
-.polaroid-instax-square {
-    --pt: 3; --pr: 3; --pb: 23; --pl: 3;
-    width:  calc(70 * var(--mm));
-    height: calc(70 * var(--mm));
-}
+.polaroid-horizontal { width: 220px; height: 184px; padding: 10px 10px 22px 10px; }
+.polaroid-horizontal .photo-container { aspect-ratio: 4 / 3; }
 
-/* Mini Polaroid 5×7 cm | bordas: 3-3-18-3 mm */
-.polaroid-5x7,
-.polaroid-mini {
-    --pt: 3; --pr: 3; --pb: 18; --pl: 3;
-    width:  calc(50 * var(--mm));
-    height: calc(70 * var(--mm));
-}
-.polaroid-5x7 .caption,
-.polaroid-mini .caption { font-size: 14px; }
-
-/* Tirinha 3 fotos 5×15 cm | bordas: 3-3-23-3 mm · gap 3 mm entre fotos */
-.polaroid-tirinha,
-.polaroid-instax {
-    --pt: 3; --pr: 3; --pb: 23; --pl: 3;
-    width:  calc(50  * var(--mm));
-    height: calc(150 * var(--mm));
-}
-.polaroid-tirinha .photo-container,
-.card-polaroid.polaroid-tirinha .morph-image,
-.card-polaroid.polaroid-instax .morph-image {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: calc(3 * var(--mm)) !important;
-    background: transparent !important;
-    height: 100% !important;
-}
-.polaroid-tirinha .photo-container img,
-.card-polaroid.polaroid-tirinha .morph-image img,
-.card-polaroid.polaroid-instax .morph-image img {
-    width: 100% !important;
-    height: calc((100% - 6 * var(--mm)) / 3) !important;
-    object-fit: cover !important;
-    border-radius: 2px !important;
-}
-
-/* ==========================================================================
-   Tamanhos Tradicionais (foto sem margem inferior extra)
-   ========================================================================== */
-.polaroid-trad-7x10, .trad-7x10 { width: calc(70 * var(--mm)); height: calc(100 * var(--mm)); }
-.polaroid-trad-5x7, .trad-5x7   { width: calc(50 * var(--mm)); height: calc(70  * var(--mm)); }
-.polaroid-trad-7x7, .trad-7x7   { width: calc(70 * var(--mm)); height: calc(70  * var(--mm)); }
-.polaroid-trad-10x7, .trad-10x7 { width: calc(100 * var(--mm)); height: calc(70 * var(--mm)); }
-.polaroid-trad-7x5, .trad-7x5   { width: calc(70 * var(--mm)); height: calc(50 * var(--mm)); }
-
-/* Configuração do Grid e Borda para fotos tradicionais no preview e cards */
-.polaroid-card[class*="polaroid-trad-"],
-.morph-card[class*="polaroid-trad-"] {
-    grid-template-rows: 1fr !important;
-    padding-bottom: calc(var(--pb) * var(--mm)) !important;
-    border-radius: 0 !important; /* Foto tradicional sem cantos arredondados das polaroids */
-}
-
-/* Ocultar legenda em fotos tradicionais */
-.polaroid-card[class*="polaroid-trad-"] .caption,
-.morph-card[class*="polaroid-trad-"] .morph-caption,
-.morph-card[class*="polaroid-trad-"] .morph-footer {
-    display: none !important;
-}
-
-/* Estado: Sem Borda (padrão) */
-.polaroid-card[class*="polaroid-trad-"],
-.morph-card[class*="polaroid-trad-"],
-.polaroid-card[class*="polaroid-trad-"].sem-borda,
-.morph-card[class*="polaroid-trad-"].sem-borda {
-    --pt: 0; --pr: 0; --pb: 0; --pl: 0;
-}
-
-/* Estado: Com Borda (3mm em toda volta) */
-.polaroid-card[class*="polaroid-trad-"].com-borda,
-.morph-card[class*="polaroid-trad-"].com-borda {
-    --pt: 3; --pr: 3; --pb: 3; --pl: 3;
-}
+.polaroid-mini { width: 100px; height: 160px; padding: 8px 8px 20px 8px; }
+.polaroid-mini .photo-container { aspect-ratio: 3 / 4; }
+.polaroid-mini .caption { font-size: 14px; margin-top: 4px; min-height: 20px; }
 
 /* Magnet Styles */
 .magnet-card {
@@ -1087,20 +984,6 @@ nav ul li:hover .dropdown-menu {
 .morph-card.card-polaroid {
     background: #faf9f6;
 }
-
-/* Tamanhos originais em pixels para os MorphCards na hero */
-.morph-card.card-polaroid.polaroid-normal { width: 190px !important; height: 228px !important; }
-.morph-card.card-polaroid.polaroid-instax { width: 140px !important; height: 224px !important; }
-.morph-card.card-polaroid.polaroid-instax-square { width: 170px !important; height: 204px !important; }
-.morph-card.card-polaroid.polaroid-horizontal { width: 220px !important; height: 184px !important; }
-.morph-card.card-polaroid.polaroid-mini { width: 100px !important; height: 160px !important; }
-
-/* Aliases de centimetro para compatibilidade do simulator */
-.morph-card.card-polaroid.polaroid-7x10 { width: 190px !important; height: 228px !important; }
-.morph-card.card-polaroid.polaroid-10x7 { width: 220px !important; height: 184px !important; }
-.morph-card.card-polaroid.polaroid-7x7 { width: 170px !important; height: 204px !important; }
-.morph-card.card-polaroid.polaroid-5x7 { width: 100px !important; height: 160px !important; }
-.morph-card.card-polaroid.polaroid-tirinha { width: 140px !important; height: 224px !important; }
 
 /* Variantes de cor de moldura (mesma paleta do antigo .polaroid-card.frame-*), usadas
    pelo deck de polaroids flutuantes via renderAsPolaroid(data, size, { frame: '...' }) —
@@ -1758,9 +1641,6 @@ nav ul li:hover .dropdown-menu {
     cursor: pointer !important;
     transition: box-shadow 0.4s ease !important;
     will-change: transform;
-    /* Impede que o flex container estique ou comprima o card */
-    align-self: flex-end;
-    flex-shrink: 0;
 }
 
 .lineup-demo-card:hover {
@@ -2970,8 +2850,6 @@ footer {
 
 .preview-card-container {
     transform-style: preserve-3d;
-    width: fit-content;
-    height: fit-content;
 }
 
 .live-polaroid-preview {

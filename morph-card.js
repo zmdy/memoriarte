@@ -30,14 +30,7 @@ class MorphCard {
         instax:          { photoRatio: '3 / 4', radius: 3, paddingTop: 14, paddingSides: 14, paddingBottom: 64, rotate: -2 },
         'instax-square': { photoRatio: '1 / 1', radius: 3, paddingTop: 14, paddingSides: 14, paddingBottom: 48, rotate: -2 },
         horizontal:      { photoRatio: '4 / 3', radius: 3, paddingTop: 14, paddingSides: 14, paddingBottom: 48, rotate: -2 },
-        mini:            { photoRatio: '3 / 4', radius: 3, paddingTop: 10, paddingSides: 10, paddingBottom: 40, rotate: -2 },
-        
-        // Centimeter aliases
-        '7x10':          { photoRatio: '1 / 1', radius: 3, paddingTop: 16, paddingSides: 16, paddingBottom: 56, rotate: -2 },
-        '10x7':          { photoRatio: '4 / 3', radius: 3, paddingTop: 14, paddingSides: 14, paddingBottom: 48, rotate: -2 },
-        '7x7':           { photoRatio: '1 / 1', radius: 3, paddingTop: 14, paddingSides: 14, paddingBottom: 48, rotate: -2 },
-        '5x7':           { photoRatio: '3 / 4', radius: 3, paddingTop: 10, paddingSides: 10, paddingBottom: 40, rotate: -2 },
-        'tirinha':       { photoRatio: '3 / 4', radius: 3, paddingTop: 14, paddingSides: 14, paddingBottom: 64, rotate: -2 }
+        mini:            { photoRatio: '3 / 4', radius: 3, paddingTop: 10, paddingSides: 10, paddingBottom: 40, rotate: -2 }
     };
 
     // Tamanho da fonte da legenda, proporcional à largura do card — evita que a
@@ -423,13 +416,6 @@ class MorphCard {
         this.root.classList.remove('card-instagram', 'card-camera', 'card-profile');
         this.root.classList.remove('frame-classic', 'frame-vintage', 'frame-pink', 'frame-dark', 'frame-floral');
         this.root.classList.add('card-polaroid');
-        // Clean up previous polaroid size classes
-        Array.from(this.root.classList).forEach(cls => {
-            if (cls.startsWith('polaroid-') || cls.startsWith('trad-')) {
-                this.root.classList.remove(cls);
-            }
-        });
-        this.root.classList.add(`polaroid-${size}`);
         if (cfg.frame) this.root.classList.add(`frame-${cfg.frame}`);
         this.root.style.width = cfg.width ? `${cfg.width}px` : '';
         this.root.style.left = '';
@@ -446,26 +432,7 @@ class MorphCard {
         this.image.className = 'morph-image';
         this.image.style.aspectRatio = cfg.photoRatio;
         this.image.style.borderRadius = '0px';
-        
-        if (size === 'tirinha' || size === 'instax') {
-            const isDefault = !data.photo || data.photo.includes('couple.jpg') || data.photo.includes('travel.jpg') || data.photo.includes('friends.jpg') || data.photo.includes('pet.jpg') || data.photo.includes('sunset.jpg');
-            if (isDefault && window.photoPool && window.photoPool.length >= 3) {
-                this.image.innerHTML = `
-                    <img class="morph-image-photo" src="${window.photoPool[0].src}" alt="">
-                    <img class="morph-image-photo" src="${window.photoPool[1].src}" alt="">
-                    <img class="morph-image-photo" src="${window.photoPool[2].src}" alt="">
-                `;
-            } else {
-                const photoSrc = data.photo || 'assets/couple.jpg';
-                this.image.innerHTML = `
-                    <img class="morph-image-photo" src="${photoSrc}" alt="">
-                    <img class="morph-image-photo" src="${photoSrc}" alt="">
-                    <img class="morph-image-photo" src="${photoSrc}" alt="">
-                `;
-            }
-        } else {
-            this.image.innerHTML = `<img class="morph-image-photo" src="${data.photo || 'assets/couple.jpg'}" alt="${data.caption || ''}">`;
-        }
+        this.image.innerHTML = `<img class="morph-image-photo" src="${data.photo}" alt="${data.caption || ''}">`;
 
         this.footer.className = 'morph-footer';
         this.footer.innerHTML = `<p class="morph-caption ig-caption-as-polaroid"><span class="morph-caption-text">${data.caption || ''}</span></p>`;
@@ -763,13 +730,6 @@ class MorphCard {
         this.mode = 'polaroid';
         this.root.classList.remove('card-instagram', 'card-camera');
         this.root.classList.add('card-polaroid');
-        // Clean up previous polaroid size classes
-        Array.from(this.root.classList).forEach(cls => {
-            if (cls.startsWith('polaroid-') || cls.startsWith('trad-')) {
-                this.root.classList.remove(cls);
-            }
-        });
-        this.root.classList.add(`polaroid-${size}`);
 
         // 1) Header colapsa (altura + padding + opacidade) em vez de simplesmente sumir
         if (header && header.children.length) {

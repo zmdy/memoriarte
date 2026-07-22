@@ -209,36 +209,36 @@ document.addEventListener('DOMContentLoaded', () => {
     const sizesData = {
         'mini': {
             badge: 'COMPACTA',
-            title: 'Mini Polaroid 5x7',
-            dims: '5,0 × 7,0 cm (Foto: 4,4 × 4,9 cm)',
+            title: 'Mini Polaroid',
+            dims: '4,6 × 4,6 cm (Foto: 3,4 × 3,4 cm)',
             price: 'R$ 0,79',
             desc: 'A menor da família, ideal para carregar na carteira, colar no verso do celular ou criar varais de recordações super delicados.'
         },
         'instax': {
-            badge: 'TIRINHA',
-            title: 'Tirinha 5x15 (3 fotos)',
-            dims: '5,0 × 15,0 cm (Fotos: 4,4 × 3,9 cm)',
-            price: 'R$ 1,50',
-            desc: 'O formato clássico das cabines de fotos. Perfeito para contar uma história com 3 momentos especiais em sequência.'
+            badge: 'DELICADA',
+            title: 'Instax Mini',
+            dims: '5,4 × 8,6 cm (Foto: 4,6 × 6,2 cm)',
+            price: 'R$ 0,99',
+            desc: 'O formato clássico das câmeras instantâneas Instax. Retangular vertical, excelente para álbuns de viagem e painéis magnéticos.'
         },
         'instax-square': {
             badge: 'QUADRADA',
-            title: 'Polaroid Quadrada 7x7',
-            dims: '7,0 × 7,0 cm (Foto: 6,4 × 4,4 cm)',
+            title: 'Instax Square',
+            dims: '6,2 × 6,2 cm (Foto: 6,2 × 6,2 cm)',
             price: 'R$ 1,09',
             desc: 'O charme quadrado perfeito. Excelente para retratos centralizados e composições minimalistas modernas.'
         },
         'horizontal': {
             badge: 'PANORÂMICA',
-            title: 'Polaroid Horizontal 10x7',
-            dims: '10,0 × 7,0 cm (Foto: 9,4 × 4,4 cm)',
+            title: 'Polaroid Horizontal (Wide)',
+            dims: '10,2 × 7,6 cm (Foto: 9,0 × 6,2 cm)',
             price: 'R$ 1,19',
             desc: 'O formato wide dá uma atmosfera cinematográfica única. Perfeito para fotos de paisagem, horizontes e grandes fotos de grupo com amigos.'
         },
         'normal': {
             badge: 'CLÁSSICA',
-            title: 'Polaroid 7x10',
-            dims: '7,0 × 10,0 cm (Foto: 6,4 × 7,4 cm)',
+            title: 'Polaroid Normal',
+            dims: '7,9 × 7,9 cm (Foto: 7,9 × 7,9 cm)',
             price: 'R$ 0,89',
             desc: 'A legítima e inconfundível. Com borda branca inferior ideal para legendar momentos especiais à mão. O formato mais amado do mundo.'
         }
@@ -274,11 +274,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // do card em px — dá pra comparar visualmente o tamanho entre os formatos
     // (mesmos valores do "dims" de sizesData, só a primeira medida).
     const SIZE_DEMO_WIDTH_CM = {
-        mini: 5.0,
-        instax: 5.0,
-        'instax-square': 7.0,
-        horizontal: 10.0,
-        normal: 7.0
+        mini: 4.6,
+        instax: 5.4,
+        'instax-square': 6.2,
+        horizontal: 10.2,
+        normal: 7.9
     };
     const SIZE_DEMO_PX_PER_CM = 20;
 
@@ -688,18 +688,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (file) {
                 const reader = new FileReader();
                 reader.onload = function(evt) {
+                    polaroidPreviewImg.src = evt.target.result;
                     state.polaroidCustomizer.imageSrc = evt.target.result;
-                    if (state.polaroidCustomizer.size === 'tirinha') {
-                        const imgs = polaroidLiveCard.querySelectorAll('.photo-container img');
-                        if (imgs.length > 0) {
-                            imgs.forEach(img => img.src = evt.target.result);
-                        }
-                    } else {
-                        const mainImg = document.getElementById('polaroid-preview-img');
-                        if (mainImg) mainImg.src = evt.target.result;
-                    }
-                    const tip = document.getElementById('polaroid-upload-tip');
-                    if (tip) tip.style.display = 'none';
+                    polaroidUploadTip.style.display = 'none';
                 };
                 reader.readAsDataURL(file);
             }
@@ -707,38 +698,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Seleção de tamanho da Polaroid
         const sizeOptions = document.querySelectorAll('#polaroid-size-selector .selector-option');
-        const traditionalBorderGroup = document.getElementById('traditional-border-group');
-        const polaroidCaptionGroup = document.getElementById('polaroid-caption-group');
-        const traditionalBorderOptions = document.querySelectorAll('#traditional-border-selector .selector-option');
-
-        // State default for traditional border: com borda
-        let currentTradBorder = 'com';
-
-        // Border toggle click listeners
-        traditionalBorderOptions.forEach(opt => {
-            opt.addEventListener('click', () => {
-                traditionalBorderOptions.forEach(o => o.classList.remove('active'));
-                opt.classList.add('active');
-                currentTradBorder = opt.dataset.border;
-                updateBorderClasses();
-            });
-        });
-
-        function updateBorderClasses() {
-            const isTrad = state.polaroidCustomizer.size && state.polaroidCustomizer.size.startsWith('trad-');
-            if (isTrad) {
-                if (currentTradBorder === 'com') {
-                    polaroidLiveCard.classList.remove('sem-borda');
-                    polaroidLiveCard.classList.add('com-borda');
-                } else {
-                    polaroidLiveCard.classList.remove('com-borda');
-                    polaroidLiveCard.classList.add('sem-borda');
-                }
-            } else {
-                polaroidLiveCard.classList.remove('com-borda', 'sem-borda');
-            }
-        }
-
         sizeOptions.forEach(opt => {
             opt.addEventListener('click', () => {
                 sizeOptions.forEach(o => o.classList.remove('active'));
@@ -753,35 +712,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Atualizar tamanho do preview visual da Polaroid
                 polaroidLiveCard.className = `polaroid-card polaroid-${size} live-polaroid-preview frame-${state.polaroidCustomizer.frame}`;
                 polaroidUnitPriceEl.textContent = `R$ ${price.toFixed(2)}`;
-
-                // Mostrar/esconder controles baseado se é foto tradicional ou não
-                const isTrad = size.startsWith('trad-');
-                if (isTrad) {
-                    if (traditionalBorderGroup) traditionalBorderGroup.style.display = 'block';
-                    if (polaroidCaptionGroup) polaroidCaptionGroup.style.display = 'none';
-                    updateBorderClasses();
-                } else {
-                    if (traditionalBorderGroup) traditionalBorderGroup.style.display = 'none';
-                    if (polaroidCaptionGroup) polaroidCaptionGroup.style.display = 'block';
-                    polaroidLiveCard.classList.remove('com-borda', 'sem-borda');
-                }
-
-                // Atualizar conteúdo interno (1 imagem vs 3 imagens para tirinha)
-                const photoContainer = polaroidLiveCard.querySelector('.photo-container');
-                const currentImgSrc = state.polaroidCustomizer.imageSrc || 'assets/couple.jpg';
-                if (size === 'tirinha') {
-                    photoContainer.innerHTML = `
-                        <img src="${currentImgSrc}" alt="Tirinha 1">
-                        <img src="assets/friends.jpg" alt="Tirinha 2">
-                        <img src="assets/pet.jpg" alt="Tirinha 3">
-                        <div class="placeholder-msg" id="polaroid-upload-tip" style="display: none;">Arraste uma foto ou use padrão</div>
-                    `;
-                } else {
-                    photoContainer.innerHTML = `
-                        <img src="${currentImgSrc}" alt="Foto para prévia" id="polaroid-preview-img">
-                        <div class="placeholder-msg" id="polaroid-upload-tip" style="display: ${state.polaroidCustomizer.imageSrc ? 'none' : 'block'};">Arraste uma foto ou use padrão</div>
-                    `;
-                }
             });
         });
 
@@ -827,21 +757,13 @@ document.addEventListener('DOMContentLoaded', () => {
             polaroidQtyValEl.textContent = state.polaroidCustomizer.quantity;
         });
 
-        // Adicionar Polaroid/Foto Customizada ao Carrinho
+        // Adicionar Polaroid Customizada ao Carrinho
         document.getElementById('btn-add-polaroid-to-cart').addEventListener('click', () => {
-            const size = state.polaroidCustomizer.size || '7x10';
-            const isTrad = size.startsWith('trad-');
-            const detailsText = isTrad
-                ? `Tipo: Foto Tradicional | Borda: ${currentTradBorder === 'com' ? 'Com Borda (3mm)' : 'Sem Borda'}`
-                : `Borda: ${state.polaroidCustomizer.frame} | Legenda: "${state.polaroidCustomizer.caption || ''}"`;
-
             const item = {
                 id: 'polaroid_' + Date.now(),
-                type: isTrad ? 'Foto Tradicional' : 'Polaroid',
-                title: isTrad
-                    ? `Foto Tradicional (${size.replace('trad-', '').toUpperCase()})`
-                    : `Polaroid (${size.toUpperCase()})`,
-                details: detailsText,
+                type: 'Polaroid',
+                title: `Polaroid (${state.polaroidCustomizer.size.toUpperCase()})`,
+                details: `Borda: ${state.polaroidCustomizer.frame} | Legenda: "${state.polaroidCustomizer.caption}"`,
                 imageSrc: state.polaroidCustomizer.imageSrc,
                 quantity: state.polaroidCustomizer.quantity,
                 price: state.polaroidCustomizer.unitPrice
