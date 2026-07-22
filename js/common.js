@@ -688,9 +688,18 @@ document.addEventListener('DOMContentLoaded', () => {
             if (file) {
                 const reader = new FileReader();
                 reader.onload = function(evt) {
-                    polaroidPreviewImg.src = evt.target.result;
                     state.polaroidCustomizer.imageSrc = evt.target.result;
-                    polaroidUploadTip.style.display = 'none';
+                    if (state.polaroidCustomizer.size === 'tirinha') {
+                        const imgs = polaroidLiveCard.querySelectorAll('.photo-container img');
+                        if (imgs.length > 0) {
+                            imgs.forEach(img => img.src = evt.target.result);
+                        }
+                    } else {
+                        const mainImg = document.getElementById('polaroid-preview-img');
+                        if (mainImg) mainImg.src = evt.target.result;
+                    }
+                    const tip = document.getElementById('polaroid-upload-tip');
+                    if (tip) tip.style.display = 'none';
                 };
                 reader.readAsDataURL(file);
             }
@@ -712,6 +721,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Atualizar tamanho do preview visual da Polaroid
                 polaroidLiveCard.className = `polaroid-card polaroid-${size} live-polaroid-preview frame-${state.polaroidCustomizer.frame}`;
                 polaroidUnitPriceEl.textContent = `R$ ${price.toFixed(2)}`;
+
+                // Atualizar conteúdo interno (1 imagem vs 3 imagens para tirinha)
+                const photoContainer = polaroidLiveCard.querySelector('.photo-container');
+                const currentImgSrc = state.polaroidCustomizer.imageSrc || 'assets/couple.jpg';
+                if (size === 'tirinha') {
+                    photoContainer.innerHTML = `
+                        <img src="${currentImgSrc}" alt="Tirinha 1">
+                        <img src="assets/friends.jpg" alt="Tirinha 2">
+                        <img src="assets/pet.jpg" alt="Tirinha 3">
+                        <div class="placeholder-msg" id="polaroid-upload-tip" style="display: none;">Arraste uma foto ou use padrão</div>
+                    `;
+                } else {
+                    photoContainer.innerHTML = `
+                        <img src="${currentImgSrc}" alt="Foto para prévia" id="polaroid-preview-img">
+                        <div class="placeholder-msg" id="polaroid-upload-tip" style="display: ${state.polaroidCustomizer.imageSrc ? 'none' : 'block'};">Arraste uma foto ou use padrão</div>
+                    `;
+                }
             });
         });
 

@@ -423,18 +423,23 @@ nav ul li:hover .dropdown-menu {
     width:  calc(50  * var(--mm));
     height: calc(150 * var(--mm));
 }
-.polaroid-tirinha .photo-container {
-    display: flex;
-    flex-direction: column;
-    gap: calc(3 * var(--mm));
-    background: transparent;
+.polaroid-tirinha .photo-container,
+.card-polaroid.polaroid-tirinha .morph-image,
+.card-polaroid.polaroid-instax .morph-image {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: calc(3 * var(--mm)) !important;
+    background: transparent !important;
+    height: 100% !important;
 }
-.polaroid-tirinha .photo-container img {
-    flex: 1;
-    width: 100%;
-    height: auto;
-    object-fit: cover;
-    border-radius: 2px;
+.polaroid-tirinha .photo-container img,
+.card-polaroid.polaroid-tirinha .morph-image img,
+.card-polaroid.polaroid-instax .morph-image img {
+    flex: 1 !important;
+    width: 100% !important;
+    height: auto !important;
+    object-fit: cover !important;
+    border-radius: 2px !important;
 }
 
 /* ==========================================================================

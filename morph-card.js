@@ -34,7 +34,7 @@ class MorphCard {
         
         // Fallbacks for existing JS code calls
         normal:          { photoRatio: '64 / 74', radius: 3, paddingTop: 8, paddingSides: 8, paddingBottom: 62, rotate: -2 },
-        instax:          { photoRatio: '44 / 49', radius: 3, paddingTop: 8, paddingSides: 8, paddingBottom: 49, rotate: -2 },
+        instax:          { photoRatio: 'auto',    radius: 3, paddingTop: 8, paddingSides: 8, paddingBottom: 62, rotate: -2 },
         'instax-square': { photoRatio: '64 / 44', radius: 3, paddingTop: 8, paddingSides: 8, paddingBottom: 62, rotate: -2 },
         horizontal:      { photoRatio: '94 / 44', radius: 3, paddingTop: 8, paddingSides: 8, paddingBottom: 62, rotate: -2 },
         mini:            { photoRatio: '44 / 49', radius: 3, paddingTop: 8, paddingSides: 8, paddingBottom: 49, rotate: -2 }
@@ -439,7 +439,26 @@ class MorphCard {
         this.image.className = 'morph-image';
         this.image.style.aspectRatio = cfg.photoRatio;
         this.image.style.borderRadius = '0px';
-        this.image.innerHTML = `<img class="morph-image-photo" src="${data.photo}" alt="${data.caption || ''}">`;
+        
+        if (size === 'tirinha' || size === 'instax') {
+            const isDefault = !data.photo || data.photo.includes('couple.jpg') || data.photo.includes('travel.jpg') || data.photo.includes('friends.jpg') || data.photo.includes('pet.jpg') || data.photo.includes('sunset.jpg');
+            if (isDefault && window.photoPool && window.photoPool.length >= 3) {
+                this.image.innerHTML = `
+                    <img class="morph-image-photo" src="${window.photoPool[0].src}" alt="">
+                    <img class="morph-image-photo" src="${window.photoPool[1].src}" alt="">
+                    <img class="morph-image-photo" src="${window.photoPool[2].src}" alt="">
+                `;
+            } else {
+                const photoSrc = data.photo || 'assets/couple.jpg';
+                this.image.innerHTML = `
+                    <img class="morph-image-photo" src="${photoSrc}" alt="">
+                    <img class="morph-image-photo" src="${photoSrc}" alt="">
+                    <img class="morph-image-photo" src="${photoSrc}" alt="">
+                `;
+            }
+        } else {
+            this.image.innerHTML = `<img class="morph-image-photo" src="${data.photo || 'assets/couple.jpg'}" alt="${data.caption || ''}">`;
+        }
 
         this.footer.className = 'morph-footer';
         this.footer.innerHTML = `<p class="morph-caption ig-caption-as-polaroid"><span class="morph-caption-text">${data.caption || ''}</span></p>`;
