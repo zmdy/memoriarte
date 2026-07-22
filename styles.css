@@ -2206,6 +2206,7 @@ nav ul li:hover .dropdown-menu {
     color: var(--text-main);
     line-height: 1.6;
     margin-bottom: 24px;
+    white-space: pre-line;
 }
 
 .quote-author {
@@ -2219,6 +2220,21 @@ nav ul li:hover .dropdown-menu {
     height: 44px;
     border-radius: 50%;
     object-fit: cover;
+}
+
+.author-img-initial {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--bg-card);
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-weight: 600;
+    flex-shrink: 0;
 }
 
 .author-info h4 {
@@ -4129,5 +4145,104 @@ footer {
     }
     .b2b-hero-stats {
         gap: 30px;
+    }
+}
+
+/* ==========================================================================
+   PRODUTOS REAIS DA SHOPEE (catálogo home2 + testimonials com avaliações reais)
+   ========================================================================== */
+.catalog-card-badge.badge-shopee {
+    background: #EE4D2D;
+}
+
+.catalog-card-rating {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: -2px;
+}
+
+.catalog-card-rating i {
+    color: #FFB800;
+    font-size: 10px;
+}
+
+.catalog-card-rating strong {
+    color: var(--text-main);
+    font-weight: 700;
+}
+
+.catalog-card-cta.cta-shopee {
+    color: #EE4D2D;
+}
+
+/* ---- Testimonials reais (Shopee): grid draggable, mais denso que o slider antigo ---- */
+.testimonials-track.real-reviews {
+    display: flex;
+    gap: 20px;
+    cursor: grab;
+}
+
+.testimonials-track.real-reviews:active {
+    cursor: grabbing;
+}
+
+.testimonial-card.real-review {
+    flex: 0 0 300px;
+    width: 300px;
+}
+
+.testimonial-card .review-product-tag {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.testimonial-card .review-photos-row {
+    display: flex;
+    gap: 6px;
+    margin: 8px 0;
+}
+
+.testimonial-card .review-photos-row img {
+    width: 52px;
+    height: 52px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+}
+
+.testimonials-rating-summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: -10px 0 28px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.testimonials-rating-summary strong {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    color: var(--text-main);
+}
+
+.testimonials-rating-summary i {
+    color: #FFB800;
+    font-size: 12px;
+}
+
+@media (max-width: 768px) {
+    .testimonial-card.real-review {
+        flex: 0 0 260px;
+        width: 260px;
     }
 }

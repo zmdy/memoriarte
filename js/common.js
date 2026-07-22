@@ -1039,40 +1039,54 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================================================
-    // TESTIMONIALS SLIDER - INTEGRADO COM PAGINAÇÃO POR BOTÕES
+    // TESTIMONIALS SLIDER - AVALIAÇÕES REAIS (ARRASTAR) OU PAGINAÇÃO POR BOTÕES
     // ==========================================================================
     const testTrack = document.getElementById('testimonial-slider-track');
-    const dots = document.querySelectorAll('#testimonial-pagination .pag-dot');
-    
-    if (testTrack && dots.length > 0) {
-        let currentSlide = 0;
-        const totalSlides = dots.length;
 
-        function goToSlide(index) {
-            dots.forEach(d => d.classList.remove('active'));
-            dots[index].classList.add('active');
-            
-            // Mover trilha de depoimentos
-            const slideWidth = testTrack.children[0].offsetWidth + 24; // Card width + gap
-            gsap.to(testTrack, {
-                x: -index * slideWidth,
-                duration: 0.6,
-                ease: "power2.out"
-            });
-            currentSlide = index;
-        }
-
-        dots.forEach(dot => {
-            dot.addEventListener('click', () => {
-                const idx = parseInt(dot.dataset.index);
-                goToSlide(idx);
-            });
+    if (testTrack && testTrack.classList.contains('real-reviews')) {
+        // Vitrine com 20+ avaliações reais: arrastar horizontalmente (mesmo padrão do insTrack)
+        Draggable.create(testTrack, {
+            type: "x",
+            edgeResistance: 0.8,
+            bounds: {
+                minX: -testTrack.scrollWidth + testTrack.parentElement.offsetWidth - 20,
+                maxX: 0
+            },
+            inertia: true
         });
+    } else if (testTrack) {
+        // Slider antigo com poucos cards fixos, navegado por dots de paginação
+        const dots = document.querySelectorAll('#testimonial-pagination .pag-dot');
+        if (dots.length > 0) {
+            let currentSlide = 0;
+            const totalSlides = dots.length;
 
-        // Loop automático lento dos depoimentos
-        setInterval(() => {
-            let next = (currentSlide + 1) % totalSlides;
-            goToSlide(next);
-        }, 6000);
+            function goToSlide(index) {
+                dots.forEach(d => d.classList.remove('active'));
+                dots[index].classList.add('active');
+
+                // Mover trilha de depoimentos
+                const slideWidth = testTrack.children[0].offsetWidth + 24; // Card width + gap
+                gsap.to(testTrack, {
+                    x: -index * slideWidth,
+                    duration: 0.6,
+                    ease: "power2.out"
+                });
+                currentSlide = index;
+            }
+
+            dots.forEach(dot => {
+                dot.addEventListener('click', () => {
+                    const idx = parseInt(dot.dataset.index);
+                    goToSlide(idx);
+                });
+            });
+
+            // Loop automático lento dos depoimentos
+            setInterval(() => {
+                let next = (currentSlide + 1) % totalSlides;
+                goToSlide(next);
+            }, 6000);
+        }
     }
 });
