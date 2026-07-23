@@ -711,7 +711,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 // Atualizar tamanho do preview visual da Polaroid
                 polaroidLiveCard.className = `polaroid-card polaroid-${size} live-polaroid-preview frame-${state.polaroidCustomizer.frame}`;
-                polaroidUnitPriceEl.textContent = `R$ ${price.toFixed(2)}`;
+                if (polaroidUnitPriceEl) polaroidUnitPriceEl.textContent = `R$ ${price.toFixed(2)}`;
             });
         });
 
@@ -745,17 +745,25 @@ document.addEventListener('DOMContentLoaded', () => {
             state.polaroidCustomizer.caption = val;
         });
 
-        // Controles de quantidade no customizador
-        document.getElementById('btn-polaroid-qty-minus').addEventListener('click', () => {
-            if (state.polaroidCustomizer.quantity > 1) {
-                state.polaroidCustomizer.quantity--;
+        // Controles de quantidade no customizador — ausentes em criar.html (o estúdio
+        // em 4 passos não tem etapa de quantidade/valor), presentes só nas páginas
+        // com o modal antigo.
+        const btnPolaroidQtyMinus = document.getElementById('btn-polaroid-qty-minus');
+        const btnPolaroidQtyPlus = document.getElementById('btn-polaroid-qty-plus');
+        if (btnPolaroidQtyMinus) {
+            btnPolaroidQtyMinus.addEventListener('click', () => {
+                if (state.polaroidCustomizer.quantity > 1) {
+                    state.polaroidCustomizer.quantity--;
+                    polaroidQtyValEl.textContent = state.polaroidCustomizer.quantity;
+                }
+            });
+        }
+        if (btnPolaroidQtyPlus) {
+            btnPolaroidQtyPlus.addEventListener('click', () => {
+                state.polaroidCustomizer.quantity++;
                 polaroidQtyValEl.textContent = state.polaroidCustomizer.quantity;
-            }
-        });
-        document.getElementById('btn-polaroid-qty-plus').addEventListener('click', () => {
-            state.polaroidCustomizer.quantity++;
-            polaroidQtyValEl.textContent = state.polaroidCustomizer.quantity;
-        });
+            });
+        }
 
         // Adicionar Polaroid Customizada ao Carrinho
         document.getElementById('btn-add-polaroid-to-cart').addEventListener('click', () => {

@@ -291,5 +291,59 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.openCartDrawer();
             }
         });
+
+        // ==========================================================================
+        // STEPPER — navegação entre os 4 passos do estúdio
+        // (1 Fotos > 2 Tamanho > 3 Legenda > 4 Fundo)
+        // ==========================================================================
+        const stepperSteps = document.querySelectorAll('#studio-stepper-steps .stepper-step');
+        const stepperConnectors = document.querySelectorAll('#studio-stepper-steps .stepper-connector');
+        const stepPanels = document.querySelectorAll('.step-panel');
+
+        function goToStep(step) {
+            stepPanels.forEach(panel => {
+                panel.classList.toggle('active', parseInt(panel.dataset.stepPanel, 10) === step);
+            });
+            stepperSteps.forEach(el => {
+                const n = parseInt(el.dataset.step, 10);
+                el.classList.remove('active', 'completed');
+                if (n === step) el.classList.add('active');
+                else if (n < step) el.classList.add('completed');
+            });
+            stepperConnectors.forEach((el, idx) => {
+                // O conector de índice idx fica entre os passos (idx+1) e (idx+2)
+                el.classList.toggle('completed', (idx + 2) <= step);
+            });
+        }
+
+        document.querySelectorAll('.btn-step-next, .btn-step-back').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const gotoStep = parseInt(btn.dataset.goto, 10);
+                if (gotoStep) goToStep(gotoStep);
+            });
+        });
+
+        // ==========================================================================
+        // FONTE DA LEGENDA — seleção placeholder (mais fontes chegam depois)
+        // ==========================================================================
+        const FONT_MAP = {
+            handwritten: "'Caveat', cursive",
+            elegant: "'Playfair Display', serif",
+            bold: "'Poppins', sans-serif",
+            typewriter: "'Courier Prime', monospace",
+            clean: "'Outfit', sans-serif"
+        };
+        const fontOptions = document.querySelectorAll('#polaroid-font-selector .font-option');
+        const previewCaptionEl = document.getElementById('polaroid-preview-caption');
+        fontOptions.forEach(opt => {
+            opt.addEventListener('click', () => {
+                fontOptions.forEach(o => o.classList.remove('active'));
+                opt.classList.add('active');
+                customizerState.captionFont = opt.dataset.font;
+                if (previewCaptionEl) {
+                    previewCaptionEl.style.fontFamily = FONT_MAP[opt.dataset.font] || '';
+                }
+            });
+        });
     }
 });

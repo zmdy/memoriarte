@@ -121,88 +121,138 @@
     <section class="criar-studio-section" id="criar-studio-anchor">
         <div class="container">
             <div class="criar-studio-box">
-                <!-- Controls (Left) -->
-                <div class="customizer-controls">
-                    <h3>Criar suas Polaroids</h3>
-
-                    <div class="control-group">
-                        <span class="control-label">1. Escolha sua foto</span>
-                        <div class="upload-btn-wrapper">
-                            <button class="btn-upload">
-                                <i class="fa-solid fa-cloud-arrow-up" style="font-size: 20px;"></i>
-                                <span>Carregar imagem</span>
-                                <span style="font-size: 10px; font-weight: normal; color: var(--text-muted);">PNG ou JPG</span>
-                            </button>
-                            <input type="file" id="polaroid-file-input" accept="image/*" aria-label="Carregar foto para polaroid">
+                <!-- Stepper: mostra em qual dos 4 passos o usuário está -->
+                <div class="studio-stepper">
+                    <h3 class="studio-stepper-title">Crie sua Polaroid em 4 passos</h3>
+                    <div class="stepper-steps" id="studio-stepper-steps">
+                        <div class="stepper-step active" data-step="1">
+                            <div class="stepper-circle">1</div>
+                            <span class="stepper-label">Envie suas fotos</span>
+                        </div>
+                        <div class="stepper-connector"></div>
+                        <div class="stepper-step" data-step="2">
+                            <div class="stepper-circle">2</div>
+                            <span class="stepper-label">Escolha o tamanho</span>
+                        </div>
+                        <div class="stepper-connector"></div>
+                        <div class="stepper-step" data-step="3">
+                            <div class="stepper-circle">3</div>
+                            <span class="stepper-label">Escreva a legenda</span>
+                        </div>
+                        <div class="stepper-connector"></div>
+                        <div class="stepper-step" data-step="4">
+                            <div class="stepper-circle">4</div>
+                            <span class="stepper-label">Escolha o fundo</span>
                         </div>
                     </div>
-
-                    <div class="control-group">
-                        <span class="control-label">2. Tamanho / Formato</span>
-                        <div class="selector-grid" id="polaroid-size-selector">
-                            <div class="selector-option active" data-size="normal" data-price="0.89">
-                                Polaroid Normal<br><span style="font-size: 9px; font-weight: normal;">R$ 0,89/un</span>
-                            </div>
-                            <div class="selector-option" data-size="instax" data-price="0.99">
-                                Instax Mini<br><span style="font-size: 9px; font-weight: normal;">R$ 0,99/un</span>
-                            </div>
-                            <div class="selector-option" data-size="instax-square" data-price="1.09">
-                                Instax Quadrada<br><span style="font-size: 9px; font-weight: normal;">R$ 1,09/un</span>
-                            </div>
-                            <div class="selector-option" data-size="horizontal" data-price="1.19">
-                                Polaroid Horiz.<br><span style="font-size: 9px; font-weight: normal;">R$ 1,19/un</span>
-                            </div>
-                            <div class="selector-option" data-size="mini" data-price="0.79">
-                                Mini Polaroid<br><span style="font-size: 9px; font-weight: normal;">R$ 0,79/un</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="control-group">
-                        <span class="control-label">3. Estilo da Moldura</span>
-                        <div class="selector-grid" id="polaroid-frame-selector">
-                            <div class="selector-option active" data-frame="classic">Branco Clássico</div>
-                            <div class="selector-option" data-frame="vintage">Papel Vintage</div>
-                            <div class="selector-option" data-frame="pink">Rosa Degradê</div>
-                            <div class="selector-option" data-frame="dark">Preto Minimalista</div>
-                            <div class="selector-option" data-frame="floral">Floral Fofo</div>
-                        </div>
-                    </div>
-
-                    <div class="control-group">
-                        <span class="control-label">4. Legenda (Texto)</span>
-                        <input type="text" placeholder="Escreva algo especial..." class="text-input" id="polaroid-caption-input" maxlength="30" aria-label="Legenda da polaroid">
-                    </div>
-
-                    <div class="control-group">
-                        <span class="control-label">5. Quantidade</span>
-                        <div class="quantity-customizer">
-                            <div class="quantity-input-wrapper">
-                                <button id="btn-polaroid-qty-minus">-</button>
-                                <span id="polaroid-customizer-qty">1</span>
-                                <button id="btn-polaroid-qty-plus">+</button>
-                            </div>
-                            <div style="font-size: 13px; font-weight: 600;">
-                                Preço unitário: <span id="polaroid-unit-price">R$ 0,89</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <button class="btn-primary" id="btn-add-polaroid-to-cart" style="margin-top: 6px; justify-content: center; border-radius: 50px;">
-                        Adicionar ao Carrinho <i class="fa-solid fa-cart-plus"></i>
-                    </button>
                 </div>
 
-                <!-- Live Preview (Right) -->
-                <div class="customizer-preview" id="polaroid-preview-area">
-                    <div class="preview-card-container" id="polaroid-3d-wrapper">
-                        <!-- Preview Polaroid generated strictly in HTML/CSS -->
-                        <div class="polaroid-card polaroid-normal live-polaroid-preview frame-classic" id="polaroid-live-card">
-                            <div class="photo-container">
-                                <img src="assets/couple.jpg" alt="Foto para prévia" id="polaroid-preview-img">
-                                <div class="placeholder-msg" id="polaroid-upload-tip">Arraste uma foto ou use padrão</div>
+                <div class="criar-studio-columns">
+                    <!-- Controls (Left) -->
+                    <div class="customizer-controls">
+
+                        <!-- Passo 1: Fotos -->
+                        <div class="step-panel active" data-step-panel="1">
+                            <div class="control-group">
+                                <span class="control-label">1. Envie suas fotos</span>
+                                <p class="step-panel-hint">Escolha a foto que vai virar sua Polaroid.</p>
+                                <div class="upload-btn-wrapper">
+                                    <button class="btn-upload">
+                                        <i class="fa-solid fa-cloud-arrow-up" style="font-size: 20px;"></i>
+                                        <span>Carregar imagem</span>
+                                        <span style="font-size: 10px; font-weight: normal; color: var(--text-muted);">PNG ou JPG</span>
+                                    </button>
+                                    <input type="file" id="polaroid-file-input" accept="image/*" aria-label="Carregar foto para polaroid">
+                                </div>
                             </div>
-                            <div class="caption" id="polaroid-preview-caption">Sua legenda aqui</div>
+                            <div class="step-panel-nav">
+                                <span></span>
+                                <button type="button" class="btn-primary btn-step-next" data-goto="2">Avançar <i class="fa-solid fa-arrow-right"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- Passo 2: Tamanho -->
+                        <div class="step-panel" data-step-panel="2">
+                            <div class="control-group">
+                                <span class="control-label">2. Escolha o tamanho</span>
+                                <p class="step-panel-hint">Troque de tamanho a qualquer momento.</p>
+                                <div class="selector-grid" id="polaroid-size-selector">
+                                    <div class="selector-option active" data-size="normal" data-price="0.89">
+                                        Polaroid Normal<br><span style="font-size: 9px; font-weight: normal;">R$ 0,89/un</span>
+                                    </div>
+                                    <div class="selector-option" data-size="instax" data-price="0.99">
+                                        Instax Mini<br><span style="font-size: 9px; font-weight: normal;">R$ 0,99/un</span>
+                                    </div>
+                                    <div class="selector-option" data-size="instax-square" data-price="1.09">
+                                        Instax Quadrada<br><span style="font-size: 9px; font-weight: normal;">R$ 1,09/un</span>
+                                    </div>
+                                    <div class="selector-option" data-size="horizontal" data-price="1.19">
+                                        Polaroid Horiz.<br><span style="font-size: 9px; font-weight: normal;">R$ 1,19/un</span>
+                                    </div>
+                                    <div class="selector-option" data-size="mini" data-price="0.79">
+                                        Mini Polaroid<br><span style="font-size: 9px; font-weight: normal;">R$ 0,79/un</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="step-panel-nav">
+                                <button type="button" class="btn-step-back" data-goto="1"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
+                                <button type="button" class="btn-primary btn-step-next" data-goto="3">Avançar <i class="fa-solid fa-arrow-right"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- Passo 3: Legenda + fonte -->
+                        <div class="step-panel" data-step-panel="3">
+                            <div class="control-group">
+                                <span class="control-label">3. Escreva a legenda</span>
+                                <input type="text" placeholder="Escreva algo especial..." class="text-input" id="polaroid-caption-input" maxlength="30" aria-label="Legenda da polaroid">
+                            </div>
+                            <div class="control-group">
+                                <span class="control-label">Estilo da fonte</span>
+                                <p class="step-panel-hint">Mais opções de fonte em breve — por enquanto, escolha uma destas.</p>
+                                <div class="font-selector-grid" id="polaroid-font-selector">
+                                    <div class="font-option active" data-font="handwritten">Aa</div>
+                                    <div class="font-option" data-font="elegant">Aa</div>
+                                    <div class="font-option" data-font="bold">Aa</div>
+                                    <div class="font-option" data-font="typewriter">Aa</div>
+                                    <div class="font-option" data-font="clean">Aa</div>
+                                </div>
+                            </div>
+                            <div class="step-panel-nav">
+                                <button type="button" class="btn-step-back" data-goto="2"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
+                                <button type="button" class="btn-primary btn-step-next" data-goto="4">Avançar <i class="fa-solid fa-arrow-right"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- Passo 4: Fundo da polaroid -->
+                        <div class="step-panel" data-step-panel="4">
+                            <div class="control-group">
+                                <span class="control-label">4. Escolha o fundo</span>
+                                <div class="selector-grid" id="polaroid-frame-selector">
+                                    <div class="selector-option active" data-frame="classic">Branco Clássico</div>
+                                    <div class="selector-option" data-frame="vintage">Papel Vintage</div>
+                                    <div class="selector-option" data-frame="pink">Rosa Degradê</div>
+                                    <div class="selector-option" data-frame="dark">Preto Minimalista</div>
+                                    <div class="selector-option" data-frame="floral">Floral Fofo</div>
+                                </div>
+                            </div>
+                            <div class="step-panel-nav">
+                                <button type="button" class="btn-step-back" data-goto="3"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
+                                <button class="btn-primary" id="btn-add-polaroid-to-cart">Adicionar ao Carrinho <i class="fa-solid fa-cart-plus"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Preview (Right) -->
+                    <div class="customizer-preview" id="polaroid-preview-area">
+                        <div class="preview-card-container" id="polaroid-3d-wrapper">
+                            <!-- Preview Polaroid generated strictly in HTML/CSS -->
+                            <div class="polaroid-card polaroid-normal live-polaroid-preview frame-classic" id="polaroid-live-card">
+                                <div class="photo-container">
+                                    <img src="assets/couple.jpg" alt="Foto para prévia" id="polaroid-preview-img">
+                                    <div class="placeholder-msg" id="polaroid-upload-tip">Arraste uma foto ou use padrão</div>
+                                </div>
+                                <div class="caption" id="polaroid-preview-caption">Sua legenda aqui</div>
+                            </div>
                         </div>
                     </div>
                 </div>

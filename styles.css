@@ -2,7 +2,7 @@
    MEMORIARTE - ESTILOS GERAIS & DESIGN SYSTEM (Brand Guide Identity)
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=Outfit:wght@300;400;500;600;700;800&family=Caveat:wght@600;700&family=Noto+Emoji&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=Outfit:wght@300;400;500;600;700;800&family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@600;700&family=Courier+Prime:wght@400;700&family=Noto+Emoji&display=swap');
 
 :root {
     /* Color Palette (Brand Manual Tokens) */
@@ -4335,11 +4335,14 @@ footer {
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-lg);
-    display: grid;
-    grid-template-columns: 1.1fr 1fr;
     overflow: hidden;
     max-width: 1080px;
     margin: 0 auto;
+}
+
+.criar-studio-columns {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
 }
 
 .criar-studio-box .customizer-controls {
@@ -4351,8 +4354,194 @@ footer {
     padding: 40px;
 }
 
+/* ==========================================================================
+   STEPPER — "Crie sua Polaroid em 4 passos" (criar.html)
+   ========================================================================== */
+.studio-stepper {
+    padding: 28px 40px 26px;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-card);
+}
+
+.studio-stepper-title {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    color: var(--text-main);
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.stepper-steps {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    max-width: 560px;
+    margin: 0 auto;
+}
+
+.stepper-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+    width: 96px;
+    flex-shrink: 0;
+}
+
+.stepper-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: #ffffff;
+    border: 2px solid var(--border-color);
+    transition: all 0.25s ease;
+}
+
+.stepper-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    line-height: 1.3;
+    transition: color 0.25s ease;
+}
+
+.stepper-connector {
+    flex: 1;
+    height: 2px;
+    background: var(--border-color);
+    margin-top: 17px;
+    transition: background 0.25s ease;
+}
+
+.stepper-step.active .stepper-circle {
+    background: var(--accent-caramel);
+    border-color: var(--accent-caramel);
+    color: #ffffff;
+}
+
+.stepper-step.active .stepper-label {
+    color: var(--text-main);
+    font-weight: 700;
+}
+
+.stepper-step.completed .stepper-circle {
+    background: var(--accent-caramel);
+    border-color: var(--accent-caramel);
+    color: #ffffff;
+}
+
+.stepper-step.completed .stepper-circle i {
+    font-size: 12px;
+}
+
+.stepper-step.completed .stepper-label {
+    color: var(--text-main);
+}
+
+.stepper-connector.completed {
+    background: var(--accent-caramel);
+}
+
+/* ==========================================================================
+   STEP PANELS — só um visível por vez dentro de .customizer-controls
+   ========================================================================== */
+.step-panel {
+    display: none;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.step-panel.active {
+    display: flex;
+}
+
+.step-panel-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: -4px;
+}
+
+.step-panel-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.step-panel-nav .btn-step-next,
+.step-panel-nav #btn-add-polaroid-to-cart {
+    margin-left: auto;
+    justify-content: center;
+    border-radius: 50px;
+    padding: 12px 24px;
+    font-size: 13px;
+}
+
+.step-panel-nav .btn-step-back {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    padding: 12px 20px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.step-panel-nav .btn-step-back:hover {
+    border-color: var(--text-main);
+    color: var(--text-main);
+}
+
+/* ==========================================================================
+   SELETOR DE FONTE DA LEGENDA (placeholder — mais fontes chegam depois)
+   ========================================================================== */
+.font-selector-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+}
+
+.font-option {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 10px 4px;
+    text-align: center;
+    font-size: 19px;
+    cursor: pointer;
+    color: var(--text-main);
+    background: #ffffff;
+}
+
+.font-option:hover {
+    border-color: var(--text-main);
+}
+
+.font-option.active {
+    border-color: var(--accent-caramel);
+    background: rgba(201, 124, 84, 0.08);
+    color: var(--accent-caramel);
+}
+
+.font-option[data-font="handwritten"] { font-family: 'Caveat', cursive; font-weight: 700; }
+.font-option[data-font="elegant"] { font-family: 'Playfair Display', serif; font-weight: 600; }
+.font-option[data-font="bold"] { font-family: 'Poppins', sans-serif; font-weight: 700; }
+.font-option[data-font="typewriter"] { font-family: 'Courier Prime', monospace; font-weight: 700; }
+.font-option[data-font="clean"] { font-family: 'Outfit', sans-serif; font-weight: 600; }
+
 @media (max-width: 900px) {
-    .criar-studio-box {
+    .criar-studio-columns {
         grid-template-columns: 1fr;
     }
     .criar-studio-box .customizer-preview {
@@ -4365,5 +4554,14 @@ footer {
     }
     .criar-hero-trust-row {
         justify-content: center;
+    }
+    .studio-stepper {
+        padding: 22px 20px 20px;
+    }
+    .stepper-step {
+        width: 70px;
+    }
+    .stepper-label {
+        font-size: 9.5px;
     }
 }
