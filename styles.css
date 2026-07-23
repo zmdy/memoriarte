@@ -2784,6 +2784,12 @@ footer {
     background-color: rgba(10, 143, 168, 0.06);
 }
 
+.upload-btn-wrapper {
+    position: relative;
+    overflow: hidden;
+    display: block;
+}
+
 .upload-btn-wrapper input[type=file] {
     font-size: 100px;
     position: absolute;
