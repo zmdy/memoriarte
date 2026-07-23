@@ -4306,18 +4306,42 @@ footer {
    ========================================================================== */
 .criar-hero-section {
     position: relative;
-    padding: 40px 0 70px;
+    padding: 40px 0 60px;
     overflow: hidden;
     background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-light) 100%);
     border-bottom: 1px solid var(--border-color);
 }
 
+.criar-hero-section .container {
+    position: relative;
+    z-index: 10;
+}
+
+.criar-hero-intro {
+    text-align: center;
+    max-width: 620px;
+    margin: 0 auto 28px;
+}
+
+.criar-hero-intro .hero-tag {
+    margin: 0 auto 16px;
+}
+
+.criar-hero-intro .hero-title {
+    font-size: 36px;
+    margin-bottom: 12px;
+}
+
+.criar-hero-intro .hero-desc {
+    margin: 0 auto 16px;
+    max-width: 520px;
+}
+
 .criar-hero-trust-row {
     display: flex;
-    justify-content: flex-start;
+    justify-content: center;
     gap: 26px;
     flex-wrap: wrap;
-    margin-top: 8px;
     font-size: 12.5px;
     color: var(--text-muted);
 }
@@ -4330,10 +4354,6 @@ footer {
 
 .criar-hero-trust-row i {
     color: var(--accent-teal);
-}
-
-.criar-studio-section {
-    padding: 70px 0;
 }
 
 .criar-studio-box {
@@ -4556,10 +4576,7 @@ footer {
         border-top: 1px solid var(--border-color);
     }
     .criar-hero-section .hero-title {
-        font-size: 32px;
-    }
-    .criar-hero-trust-row {
-        justify-content: center;
+        font-size: 30px;
     }
     .studio-stepper {
         padding: 22px 20px 20px;
