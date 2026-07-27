@@ -89,7 +89,7 @@ class MorphCard {
     // também funcionam (vira um carrossel de 1 item, sem dots).
     renderAsInstagram(data) {
         this.mode = 'instagram';
-        this.root.classList.remove('card-polaroid');
+        this.root.classList.remove('card-polaroid', 'card-profile', 'card-camera');
         this.root.classList.add('card-instagram');
         this.root.style.borderRadius = '';
         this.root.style.padding = '';
@@ -151,7 +151,7 @@ class MorphCard {
     // sem precisar de nenhuma lógica extra lá.
     renderAsCameraScreen(data) {
         this.mode = 'camera';
-        this.root.classList.remove('card-instagram', 'card-polaroid');
+        this.root.classList.remove('card-instagram', 'card-polaroid', 'card-profile');
         this.root.classList.add('card-camera');
         this.root.style.borderRadius = '';
         this.root.style.padding = '';
@@ -728,7 +728,7 @@ class MorphCard {
 
         // Agora sim é seguro trocar de modo (cor de fundo etc. mudam na hora, sem afetar layout)
         this.mode = 'polaroid';
-        this.root.classList.remove('card-instagram', 'card-camera');
+        this.root.classList.remove('card-instagram', 'card-camera', 'card-profile');
         this.root.classList.add('card-polaroid');
 
         // 1) Header colapsa (altura + padding + opacidade) em vez de simplesmente sumir
