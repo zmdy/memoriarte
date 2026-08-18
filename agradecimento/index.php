@@ -86,6 +86,74 @@ if (isset($_GET['pedido']) && $_GET['pedido'] !== '') {
 // Qualquer valor fora da lista conhecida (ou ausente) cai em "fotoima".
 $tipoProduto = isset($_GET['tipo']) ? trim((string) $_GET['tipo']) : '';
 
+// ==========================================================================
+// LOG DE ACESSOS — grava CADA visita (com pedido válido ou não) num arquivo
+// .txt em /agradecimento/logs, um arquivo novo por semana (ex.:
+// "acessos_2026-W34.txt", semana ISO de segunda a domingo). Cada linha traz
+// id do pedido, data E hora, IP e navegador (user agent) de quem acessou.
+//
+// É best-effort: se a pasta não existir e não puder ser criada, ou não tiver
+// permissão de escrita, a página continua funcionando normalmente sem
+// quebrar (nunca deixamos um problema de log derrubar a página do cliente).
+// ==========================================================================
+function registrarAcessoNoLog($idPedidoAcesso) {
+    $pastaLogs = __DIR__ . '/logs';
+
+    if (!is_dir($pastaLogs)) {
+        @mkdir($pastaLogs, 0755, true);
+    }
+    if (!is_dir($pastaLogs) || !is_writable($pastaLogs)) {
+        return;
+    }
+
+    // Protege a pasta de logs de acesso direto pelo navegador (os arquivos
+    // .txt guardam IP e outras informações de quem acessou a página).
+    $htaccess = $pastaLogs . '/.htaccess';
+    if (!file_exists($htaccess)) {
+        @file_put_contents(
+            $htaccess,
+            "<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n" .
+            "<IfModule !mod_authz_core.c>\n    Order deny,allow\n    Deny from all\n</IfModule>\n"
+        );
+    }
+
+    $agora = new DateTime('now');
+    // Nome do arquivo por semana ISO (segunda a domingo) — ex.: acessos_2026-W34.txt
+    $nomeArquivo = 'acessos_' . $agora->format('o-\WW') . '.txt';
+    $caminhoArquivo = $pastaLogs . '/' . $nomeArquivo;
+
+    // X-Forwarded-For pode vir com uma cadeia de IPs (proxy/CDN na frente do
+    // servidor) — o primeiro da lista é o do visitante original.
+    $ipBruto = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? '';
+    $ip = trim(explode(',', $ipBruto)[0]);
+    if ($ip === '') {
+        $ip = 'desconhecido';
+    }
+
+    $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'desconhecido';
+    $idCliente = $idPedidoAcesso !== '' ? $idPedidoAcesso : 'sem-id';
+
+    // Data E hora completas (Y-m-d H:i:s) em cada linha do log.
+    $linha = sprintf(
+        "[%s] id_cliente=%s ip=%s browser=%s\n",
+        $agora->format('Y-m-d H:i:s'),
+        $idCliente,
+        $ip,
+        $userAgent
+    );
+
+    $arquivo = @fopen($caminhoArquivo, 'a');
+    if ($arquivo !== false) {
+        if (flock($arquivo, LOCK_EX)) {
+            fwrite($arquivo, $linha);
+            flock($arquivo, LOCK_UN);
+        }
+        fclose($arquivo);
+    }
+}
+
+registrarAcessoNoLog($idPedido);
+
 /** Escapa valores pra exibição segura em HTML. */
 function h($valor) {
     return htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
@@ -366,6 +434,13 @@ $primeiroNomeCliente = primeiroNome($nomeCliente);
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-PXGBK63Q');</script>
+    <!-- End Google Tag Manager -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Obrigado pela sua compra — Ateliê Memoriarte</title>
@@ -717,6 +792,10 @@ $primeiroNomeCliente = primeiroNome($nomeCliente);
     </style>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PXGBK63Q"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 
     <div class="thanks-envelope-accent"></div>
 
