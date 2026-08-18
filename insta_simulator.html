@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Instagram — Memoriarte</title>
+    <meta name="description" content="Gere mockups realistas de Instagram com suas fotos. Simule posts em carrossel ou perfil completo com o visual da Memoriarte.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Shared design tokens from Memoriarte -->
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* ====================================================================
+           INSTA SIMULATOR — PAGE STYLES
+           ==================================================================== */
+
+        /* ---- Reset / Base ---- */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            height: 100%;
+            overflow: hidden; /* preview takes full viewport */
+        }
+
+        /* ---- Stage: full-viewport animated hero background ---- */
+        #sim-stage {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image:
+                radial-gradient(circle at 60% 40%, rgba(254,253,250,.40) 0%, rgba(250,246,238,.35) 35%, rgba(240,230,222,.3) 70%, rgba(229,212,226,.3) 100%),
+                url('assets/bg_flowerish.png');
+            background-size: cover, cover;
+            background-position: center, center;
+            background-repeat: no-repeat, no-repeat;
+            transition: background-image 0.6s ease;
+            overflow: hidden;
+        }
+
+        /* Background image override when user picks a custom one */
+        #sim-stage.custom-bg {
+            background-image:
+                radial-gradient(circle at 60% 40%, rgba(0,0,0,.18) 0%, rgba(0,0,0,.08) 100%),
+                var(--custom-bg-url);
+        }
+
+        /* Bokeh orbs (same as home3.html) */
+        #sim-bokeh-wrapper {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+        #sim-bokeh-wrapper .bokeh-orb { pointer-events: none; }
+
+        /* Particles canvas overlay */
+        #sim-particles {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* ---- Mockup viewport (centered on stage) ---- */
+        #sim-preview-wrap {
+            position: fixed;
+            inset: 0;
+            left: 360px; /* panel width */
+            z-index: 3;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 40px 24px 80px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(201,124,84,.25) transparent;
+        }
+        #sim-preview-wrap::-webkit-scrollbar { width: 5px; }
+        #sim-preview-wrap::-webkit-scrollbar-thumb { background: rgba(201,124,84,.3); border-radius: 4px; }
+        @media (max-width: 700px) {
+            #sim-preview-wrap { left: 0; padding-bottom: calc(55% + 60px); }
+        }
+
+        /* Inner wrapper to keep the card centered when content < viewport */
+        #sim-preview-inner {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100%;
+            width: 100%;
+            padding: 40px 0 20px;
+        }
+
+        /* Subtle glow behind the card */
+        .sim-card-glow {
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(201,124,84,.32) 0%, rgba(10,143,168,.16) 55%, transparent 75%);
+            filter: blur(60px);
+            pointer-events: none;
+            z-index: 0;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: glowPulse 6s ease-in-out infinite alternate;
+        }
+        @keyframes glowPulse {
+            0%   { opacity: .6; transform: scale(1); }
+            100% { opacity: 1;  transform: scale(1.12); }
+        }
+
+        /* The morph card in simulator starts visible */
+        #sim-morph-card {
+            opacity: 1;
+            position: relative;
+            z-index: 2;
+            /* Constrain so header+photo+footer are always fully visible */
+            max-width: 340px;
+            width: 100%;
+            animation: simCardFloat 5s ease-in-out infinite;
+        }
+        @keyframes simCardFloat {
+            0%, 100% { transform: translateY(0px) rotate(-1deg); }
+            33%       { transform: translateY(-6px) rotate(.3deg); }
+            66%       { transform: translateY(3px) rotate(-.5deg); }
+        }
+
+        /* ---- Control Panel (left slide-out) ---- */
+        #sim-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 360px;
+            background: rgba(253,252,251,.88);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-right: 1px solid rgba(38,40,42,.08);
+            box-shadow: 4px 0 40px rgba(38,40,42,.10);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            transform: translateX(0);
+            transition: transform .45s cubic-bezier(.22,1,.36,1);
+            overflow: hidden;
+        }
+        #sim-panel.collapsed {
+            transform: translateX(-360px);
+        }
+
+        /* Panel toggle button (always visible) */
+        #sim-panel-toggle {
+            position: fixed;
+            top: 50%;
+            left: 360px;
+            transform: translateY(-50%);
+            z-index: 200;
+            width: 36px;
+            height: 72px;
+            background: rgba(253,252,251,.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(38,40,42,.1);
+            border-left: none;
+            border-radius: 0 18px 18px 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: left .45s cubic-bezier(.22,1,.36,1), background .2s;
+            color: var(--accent-caramel);
+            font-size: 14px;
+            box-shadow: 4px 0 16px rgba(38,40,42,.08);
+        }
+        #sim-panel-toggle:hover {
+            background: rgba(201,124,84,.08);
+        }
+        #sim-panel.collapsed ~ #sim-panel-toggle {
+            left: 0;
+        }
+        .panel-toggle-icon { transition: transform .4s ease; }
+        #sim-panel.collapsed ~ #sim-panel-toggle .panel-toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Panel Header */
+        #sim-panel-header {
+            padding: 28px 24px 16px;
+            border-bottom: 1px solid rgba(38,40,42,.07);
+            flex-shrink: 0;
+        }
+        .sim-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .sim-logo img { height: 24px; width: auto; }
+        .sim-logo-badge {
+            font-size: 10px;
+            font-family: var(--font-body);
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #fff;
+            background: var(--accent-caramel);
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+        #sim-panel-header h2 {
+            font-family: var(--font-heading);
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.2;
+            margin-bottom: 2px;
+        }
+        #sim-panel-header p {
+            font-family: var(--font-body);
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        /* Mode switcher */
+        .sim-mode-switcher {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding: 16px 24px;
+            border-bottom: 1px solid rgba(38,40,42,.07);
+            flex-shrink: 0;
+        }
+        .sim-mode-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 12px 8px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid rgba(38,40,42,.12);
+            background: transparent;
+            cursor: pointer;
+            font-family: var(--font-body);
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: var(--transition-fast);
+        }
+        .sim-mode-btn i { font-size: 22px; }
+        .sim-mode-btn:hover {
+            border-color: var(--accent-caramel);
+            color: var(--accent-caramel);
+            background: rgba(201,124,84,.04);
+        }
+        .sim-mode-btn.active {
+            border-color: var(--accent-caramel);
+            background: rgba(201,124,84,.08);
+            color: var(--accent-caramel);
+        }
+
+        /* Panel scrollable body */
+        #sim-panel-body {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 0 24px 24px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(201,124,84,.25) transparent;
+        }
+        #sim-panel-body::-webkit-scrollbar { width: 4px; }
+        #sim-panel-body::-webkit-scrollbar-thumb { background: rgba(201,124,84,.3); border-radius: 4px; }
+
+        /* Section groups */
+        .sim-section {
+            padding-top: 20px;
+        }
+        .sim-section + .sim-section {
+            border-top: 1px solid rgba(38,40,42,.06);
+        }
+        .sim-section-title {
+            font-family: var(--font-body);
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: .10em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .sim-section-title i { color: var(--accent-caramel); font-size: 12px; }
+
+        /* Inputs */
+        .sim-label {
+            font-family: var(--font-body);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-main);
+            display: block;
+            margin-bottom: 6px;
+        }
+        .sim-input {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(38,40,42,.14);
+            background: rgba(253,252,251,.9);
+            font-family: var(--font-body);
+            font-size: 13px;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+            margin-bottom: 10px;
+        }
+        .sim-input:focus {
+            border-color: var(--accent-caramel);
+            box-shadow: 0 0 0 3px rgba(201,124,84,.10);
+        }
+
+        /* Photo upload list */
+        .sim-photos-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .sim-photo-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            background: rgba(245,239,230,.6);
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(38,40,42,.07);
+        }
+        .sim-photo-thumb {
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: rgba(38,40,42,.05);
+        }
+        .sim-photo-caption-input {
+            flex: 1;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(38,40,42,.12);
+            font-family: var(--font-body);
+            font-size: 12px;
+            color: var(--text-main);
+            background: #fff;
+            outline: none;
+            transition: border-color .2s;
+        }
+        .sim-photo-caption-input:focus { border-color: var(--accent-caramel); }
+        .sim-photo-remove {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 14px;
+            padding: 4px;
+            border-radius: 4px;
+            transition: color .2s, background .2s;
+            flex-shrink: 0;
+        }
+        .sim-photo-remove:hover { color: #e53935; background: rgba(229,57,53,.08); }
+
+        /* Upload drop zone */
+        .sim-upload-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 20px;
+            border: 2px dashed rgba(201,124,84,.35);
+            border-radius: var(--radius-md);
+            background: rgba(201,124,84,.03);
+            cursor: pointer;
+            transition: background .2s, border-color .2s;
+            text-align: center;
+            position: relative;
+        }
+        .sim-upload-zone:hover, .sim-upload-zone.dragover {
+            background: rgba(201,124,84,.07);
+            border-color: var(--accent-caramel);
+        }
+        .sim-upload-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+        .sim-upload-icon {
+            font-size: 26px;
+            color: var(--accent-caramel);
+            opacity: .7;
+        }
+        .sim-upload-label {
+            font-family: var(--font-body);
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        .sim-upload-hint {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Background picker */
+        .sim-bg-picker {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sim-bg-preview {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid rgba(38,40,42,.12);
+            object-fit: cover;
+            background: url('assets/bg_flowerish.png') center/cover;
+            flex-shrink: 0;
+        }
+        .sim-bg-picker-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(38,40,42,.14);
+            background: transparent;
+            cursor: pointer;
+            font-family: var(--font-body);
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-main);
+            transition: var(--transition-fast);
+            position: relative;
+        }
+        .sim-bg-picker-btn:hover {
+            border-color: var(--accent-caramel);
+            color: var(--accent-caramel);
+            background: rgba(201,124,84,.04);
+        }
+        .sim-bg-picker-btn input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+        .sim-bg-reset {
+            background: none;
+            border: 1px solid rgba(38,40,42,.14);
+            border-radius: var(--radius-sm);
+            padding: 9px 10px;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 13px;
+            transition: var(--transition-fast);
+        }
+        .sim-bg-reset:hover { color: var(--accent-caramel); border-color: var(--accent-caramel); }
+
+        /* Stats row for profile mode */
+        .sim-stats-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+        .sim-stats-row .sim-input {
+            text-align: center;
+            margin-bottom: 0;
+            padding: 8px 6px;
+            font-size: 12px;
+        }
+        .sim-stats-labels {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-top: 4px;
+            margin-bottom: 10px;
+        }
+        .sim-stats-labels span {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-align: center;
+            font-family: var(--font-body);
+        }
+
+        /* Panel footer with actions */
+        #sim-panel-footer {
+            padding: 16px 24px;
+            border-top: 1px solid rgba(38,40,42,.07);
+            flex-shrink: 0;
+            background: rgba(253,252,251,.95);
+        }
+        .sim-apply-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 13px 20px;
+            background: var(--accent-caramel);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            font-family: var(--font-body);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .2s, transform .15s, box-shadow .2s;
+            letter-spacing: .02em;
+            box-shadow: 0 4px 16px rgba(201,124,84,.30);
+        }
+        .sim-apply-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px rgba(201,124,84,.38);
+        }
+        .sim-apply-btn:active { transform: translateY(0); }
+
+        /* Toast notification */
+        #sim-toast {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--text-main);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-family: var(--font-body);
+            font-size: 13.5px;
+            font-weight: 500;
+            box-shadow: 0 8px 32px rgba(0,0,0,.22);
+            z-index: 9999;
+            opacity: 0;
+            transition: transform .35s cubic-bezier(.22,1,.36,1), opacity .35s;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        #sim-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Profile-only fields */
+        .profile-only { display: none; }
+        .feed-only { display: flex; }
+        body[data-mode="profile"] .profile-only { display: block; }
+        body[data-mode="profile"] .feed-only-section { display: none; }
+        body[data-mode="feed"]    .profile-only { display: none; }
+
+        /* Loading spinner inside the preview */
+        .sim-loading {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(253,252,251,.5);
+            backdrop-filter: blur(4px);
+            border-radius: 18px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .3s;
+        }
+        .sim-loading.active { opacity: 1; pointer-events: all; }
+        .sim-spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid rgba(201,124,84,.2);
+            border-top-color: var(--accent-caramel);
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Responsive: panel becomes bottom drawer on mobile */
+        @media (max-width: 700px) {
+            #sim-panel {
+                width: 100%;
+                height: 55%;
+                top: auto;
+                bottom: 0;
+                left: 0;
+                transform: translateY(0);
+                border-right: none;
+                border-top: 1px solid rgba(38,40,42,.1);
+                border-radius: 24px 24px 0 0;
+                transition: transform .45s cubic-bezier(.22,1,.36,1);
+            }
+            #sim-panel.collapsed { transform: translateY(100%); }
+            #sim-panel-toggle {
+                top: auto;
+                bottom: 55%;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 72px;
+                height: 36px;
+                border-radius: 18px 18px 0 0;
+                border-left: 1px solid rgba(38,40,42,.1);
+                border-bottom: none;
+                transition: bottom .45s cubic-bezier(.22,1,.36,1);
+            }
+            #sim-panel.collapsed ~ #sim-panel-toggle {
+                left: 50%;
+                bottom: 0;
+            }
+        }
+
+        /* ---- Watermark / Floating tip ---- */
+        .sim-watermark {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            background: rgba(253,252,251,.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(38,40,42,.08);
+            border-radius: 50px;
+            font-family: var(--font-body);
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+        .sim-watermark img { height: 16px; }
+
+        /* Highlights row */
+        .sim-highlights-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .sim-highlight-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sim-highlight-row .sim-input {
+            flex: 1;
+            margin: 0;
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+        .sim-highlight-remove {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 13px;
+            padding: 4px;
+            transition: color .2s;
+        }
+        .sim-highlight-remove:hover { color: #e53935; }
+        .sim-add-highlight-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: 50px;
+            border: 1px dashed rgba(201,124,84,.5);
+            background: transparent;
+            cursor: pointer;
+            font-family: var(--font-body);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent-caramel);
+            transition: background .2s;
+        }
+        .sim-add-highlight-btn:hover { background: rgba(201,124,84,.06); }
+
+        /* Avatar upload preview */
+        .sim-avatar-preview {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        .sim-avatar-img {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(201,124,84,.4);
+            background: url('assets/couple.jpg') center/cover;
+            flex-shrink: 0;
+        }
+        .sim-avatar-upload {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .sim-avatar-upload-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(38,40,42,.14);
+            background: transparent;
+            cursor: pointer;
+            font-family: var(--font-body);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-main);
+            transition: var(--transition-fast);
+            position: relative;
+            overflow: hidden;
+        }
+        .sim-avatar-upload-btn:hover { border-color: var(--accent-caramel); color: var(--accent-caramel); }
+        .sim-avatar-upload-btn input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+        .sim-avatar-upload-hint {
+            font-size: 10.5px;
+            color: var(--text-muted);
+            font-family: var(--font-body);
+        }
+    </style>
+</head>
+<body data-mode="profile">
+
+    <!-- ================================================================
+         ANIMATED STAGE BACKGROUND (hero from home3.html — no text/menu)
+         ================================================================ -->
+    <div id="sim-stage">
+        <!-- Bokeh orbs -->
+        <div id="sim-bokeh-wrapper">
+            <div class="bokeh-orb orb-1"></div>
+            <div class="bokeh-orb orb-2"></div>
+            <div class="bokeh-orb orb-3"></div>
+            <div class="bokeh-orb orb-4"></div>
+        </div>
+        <!-- Particles -->
+        <div id="sim-particles"></div>
+
+        <!-- Mockup Preview -->
+        <div id="sim-preview-wrap">
+            <div id="sim-preview-inner">
+                <div class="sim-card-glow"></div>
+                <!-- MorphCard (same structure as home.html / home3.html) -->
+                <div class="morph-card" id="sim-morph-card">
+                    <div class="morph-header"></div>
+                    <div class="morph-image"></div>
+                    <div class="morph-footer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         CONTROL PANEL
+         ================================================================ -->
+    <aside id="sim-panel">
+        <!-- Header -->
+        <div id="sim-panel-header">
+            <div class="sim-logo">
+                <img src="logo-horizontal.svg" alt="Memoriarte" onerror="this.style.display='none'">
+                <span class="sim-logo-badge">Simulador</span>
+            </div>
+            <h2>Gerador de Mockup</h2>
+            <p>Crie préviews realistas do Instagram</p>
+        </div>
+
+        <!-- Mode switcher -->
+        <div class="sim-mode-switcher">
+            <button class="sim-mode-btn active" id="btn-mode-profile" data-mode="profile">
+                <i class="fa-regular fa-id-card"></i>
+                Perfil
+            </button>
+            <button class="sim-mode-btn" id="btn-mode-feed" data-mode="feed">
+                <i class="fa-solid fa-table-cells"></i>
+                Post / Feed
+            </button>
+        </div>
+
+        <!-- Scrollable body -->
+        <div id="sim-panel-body">
+
+            <!-- ---- Background section ---- -->
+            <div class="sim-section">
+                <div class="sim-section-title"><i class="fa-solid fa-image"></i> Fundo da Cena</div>
+                <div class="sim-bg-picker">
+                    <div class="sim-bg-preview" id="sim-bg-preview-thumb"></div>
+                    <button class="sim-bg-picker-btn">
+                        <i class="fa-solid fa-upload"></i> Escolher imagem
+                        <input type="file" id="input-bg-image" accept="image/*">
+                    </button>
+                    <button class="sim-bg-reset" id="btn-bg-reset" title="Restaurar fundo padrão">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ---- Avatar section ---- -->
+            <div class="sim-section">
+                <div class="sim-section-title"><i class="fa-regular fa-circle-user"></i> Foto de Perfil</div>
+                <div class="sim-avatar-preview">
+                    <img class="sim-avatar-img" id="sim-avatar-preview" src="assets/couple.jpg" alt="Avatar">
+                    <div class="sim-avatar-upload">
+                        <button class="sim-avatar-upload-btn">
+                            <i class="fa-solid fa-camera"></i> Alterar avatar
+                            <input type="file" id="input-avatar" accept="image/*">
+                        </button>
+                        <span class="sim-avatar-upload-hint">Quadrada ou circular, mín. 200×200px</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ---- Profile info section ---- -->
+            <div class="sim-section">
+                <div class="sim-section-title"><i class="fa-brands fa-instagram"></i> Dados do Perfil</div>
+                <label class="sim-label" for="input-username">Nome de usuário</label>
+                <input class="sim-input" id="input-username" type="text" placeholder="@memoriarte.fotos" value="memoriarte.fotos">
+                <label class="sim-label profile-only" for="input-fullname">Nome completo</label>
+                <input class="sim-input profile-only" id="input-fullname" type="text" placeholder="Ateliê Memoriarte" value="Ateliê Memoriarte">
+                <label class="sim-label profile-only" for="input-bio">Biografia</label>
+                <input class="sim-input profile-only" id="input-bio" type="text" placeholder="Lembranças reais em polaroid ✦" value="Lembranças reais em polaroid ✦">
+                <label class="sim-label profile-only" for="input-biolink">Link da bio</label>
+                <input class="sim-input profile-only" id="input-biolink" type="text" placeholder="memoriarte.fotos" value="memoriarte.fotos">
+            </div>
+
+            <!-- ---- Stats (profile only) ---- -->
+            <div class="sim-section profile-only">
+                <div class="sim-section-title"><i class="fa-solid fa-chart-simple"></i> Estatísticas</div>
+                <div class="sim-stats-row">
+                    <input class="sim-input" id="input-stat-posts" type="text" value="334">
+                    <input class="sim-input" id="input-stat-followers" type="text" value="21.1K">
+                    <input class="sim-input" id="input-stat-following" type="text" value="134">
+                </div>
+                <div class="sim-stats-labels">
+                    <span>Posts</span><span>Seguidores</span><span>Seguindo</span>
+                </div>
+            </div>
+
+            <!-- ---- Highlights (profile only) ---- -->
+            <div class="sim-section profile-only">
+                <div class="sim-section-title"><i class="fa-regular fa-circle-dot"></i> Destaques</div>
+                <div class="sim-highlights-list" id="sim-highlights-list">
+                    <div class="sim-highlight-row">
+                        <input class="sim-input" type="text" placeholder="Rótulo (ex: Polaroids)" value="Polaroids">
+                        <button class="sim-highlight-remove"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="sim-highlight-row">
+                        <input class="sim-input" type="text" placeholder="Rótulo (ex: Ímãs)" value="Ímãs">
+                        <button class="sim-highlight-remove"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="sim-highlight-row">
+                        <input class="sim-input" type="text" placeholder="Rótulo (ex: Kits)" value="Kits">
+                        <button class="sim-highlight-remove"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="sim-highlight-row">
+                        <input class="sim-input" type="text" placeholder="Rótulo (ex: Clientes)" value="Clientes">
+                        <button class="sim-highlight-remove"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+                <button class="sim-add-highlight-btn" id="btn-add-highlight">
+                    <i class="fa-solid fa-plus"></i> Adicionar destaque
+                </button>
+            </div>
+
+            <!-- ---- Photos section ---- -->
+            <div class="sim-section">
+                <div class="sim-section-title"><i class="fa-regular fa-images"></i>
+                    <span id="photos-section-label">Fotos do Feed</span>
+                </div>
+
+                <!-- Upload zone -->
+                <div class="sim-upload-zone" id="sim-upload-zone">
+                    <input type="file" id="input-photos" accept="image/*" multiple>
+                    <div class="sim-upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                    <div class="sim-upload-label">Arraste ou clique para enviar</div>
+                    <div class="sim-upload-hint">PNG, JPG, WEBP · máx 10 MB por foto</div>
+                </div>
+
+                <div class="sim-photos-list" id="sim-photos-list"></div>
+            </div>
+
+            <!-- ---- Feed-only: likes & extra options ---- -->
+            <div class="sim-section feed-only-section" id="section-feed-extras">
+                <div class="sim-section-title"><i class="fa-regular fa-heart"></i> Post / Carrossel</div>
+                <label class="sim-label" for="input-likes">Curtidas iniciais</label>
+                <input class="sim-input" id="input-likes" type="number" min="0" value="128">
+                <label class="sim-label" for="input-subtext">Subtexto do perfil</label>
+                <input class="sim-input" id="input-subtext" type="text" placeholder="ex: Momentos reais ✦" value="Momentos reais ✦">
+            </div>
+
+        </div><!-- end #sim-panel-body -->
+
+        <!-- Footer -->
+        <div id="sim-panel-footer">
+            <button class="sim-apply-btn" id="btn-apply">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                Gerar Mockup
+            </button>
+        </div>
+    </aside>
+
+    <!-- Panel toggle button -->
+    <button id="sim-panel-toggle" aria-label="Mostrar/Ocultar painel">
+        <i class="fa-solid fa-chevron-left panel-toggle-icon"></i>
+    </button>
+
+    <!-- Toast -->
+    <div id="sim-toast"></div>
+
+    <!-- Watermark -->
+    <div class="sim-watermark">
+        <img src="logo-horizontal.svg" alt="Memoriarte" onerror="this.style.display='none'">
+        Simulador de Mockup
+    </div>
+
+
+    <!-- ================================================================
+         SCRIPTS
+         ================================================================ -->
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/motion@11/dist/motion.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="morph-card.js"></script>
+
+    <script>
+    // ================================================================
+    // INSTA SIMULATOR — Main JS
+    // Reuses MorphCard component (morph-card.js) and the same
+    // particles/bokeh setup as home3.html hero.
+    // ================================================================
+
+    // ---------- Particles (same config as home3.html) ----------
+    (function initParticles() {
+        if (typeof particlesJS === 'undefined') return;
+        particlesJS('sim-particles', {
+            particles: {
+                number: { value: 35, density: { enable: true, value_area: 800 } },
+                color: { value: '#c97c54' },
+                shape: { type: 'circle' },
+                opacity: { value: 0.22, random: true, anim: { enable: true, speed: 0.5, opacity_min: 0.04, sync: false } },
+                size: { value: 6, random: true, anim: { enable: true, speed: 2, size_min: 2, sync: false } },
+                line_linked: { enable: false },
+                move: { enable: true, speed: 1.1, direction: 'top', random: true, straight: false, out_mode: 'out', bounce: false }
+            },
+            interactivity: {
+                detect_on: 'canvas',
+                events: { onhover: { enable: true, mode: 'bubble' }, onclick: { enable: false }, resize: true },
+                modes: { bubble: { distance: 120, size: 8, duration: 2, opacity: 0.4, speed: 3 } }
+            },
+            retina_detect: true
+        });
+    })();
+
+    // ---------- State ----------
+    const state = {
+        mode: 'profile',          // 'profile' | 'feed'
+        avatarSrc: 'assets/couple.jpg',
+        photos: [                  // { src, caption, isLocal }
+            { src: 'assets/couple.jpg',  caption: 'Com você, tudo faz sentido ♡' },
+            { src: 'assets/sunset.jpg',  caption: 'Pôr do sol ☀️' },
+            { src: 'assets/pet.jpg',     caption: 'Meu melhor amigo ♡' },
+            { src: 'assets/travel.jpg',  caption: 'Viajar faz bem! ♡' },
+            { src: 'assets/friends.jpg', caption: 'Melhores risadas! ♡' },
+        ],
+        customBgUrl: null,
+    };
+
+    // ---------- MorphCard instance ----------
+    const cardEl   = document.getElementById('sim-morph-card');
+    const morphCard = new MorphCard(cardEl);
+
+    // ---------- Panel toggle ----------
+    const panel       = document.getElementById('sim-panel');
+    const panelToggle = document.getElementById('sim-panel-toggle');
+    const previewWrap = document.getElementById('sim-preview-wrap');
+    panelToggle.addEventListener('click', () => {
+        panel.classList.toggle('collapsed');
+        const isCollapsed = panel.classList.contains('collapsed');
+        previewWrap.style.left = isCollapsed ? '0' : '360px';
+        previewWrap.style.transition = 'left .45s cubic-bezier(.22,1,.36,1)';
+    });
+
+    // ---------- Mode switching ----------
+    const modeBtns = document.querySelectorAll('.sim-mode-btn');
+    modeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            modeBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.mode = btn.dataset.mode;
+            document.body.dataset.mode = state.mode;
+            // Update photos label
+            document.getElementById('photos-section-label').textContent =
+                state.mode === 'profile' ? 'Fotos do Feed (Grid)' : 'Fotos do Post';
+            applyMockup();
+        });
+    });
+
+    // ---------- Background image ----------
+    const bgInput      = document.getElementById('input-bg-image');
+    const bgPreview    = document.getElementById('sim-bg-preview-thumb');
+    const bgReset      = document.getElementById('btn-bg-reset');
+    const stage        = document.getElementById('sim-stage');
+
+    bgInput.addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        state.customBgUrl = url;
+        stage.style.setProperty('--custom-bg-url', `url('${url}')`);
+        stage.classList.add('custom-bg');
+        bgPreview.style.backgroundImage = `url('${url}')`;
+        showToast('🌄 Fundo alterado!');
+    });
+    bgReset.addEventListener('click', () => {
+        state.customBgUrl = null;
+        stage.classList.remove('custom-bg');
+        bgPreview.style.backgroundImage = '';
+        bgInput.value = '';
+        showToast('↩ Fundo padrão restaurado.');
+    });
+
+    // Drag over highlight
+    const uploadZone = document.getElementById('sim-upload-zone');
+    ['dragenter','dragover'].forEach(ev => uploadZone.addEventListener(ev, () => uploadZone.classList.add('dragover')));
+    ['dragleave','drop'].forEach(ev => uploadZone.addEventListener(ev, () => uploadZone.classList.remove('dragover')));
+
+    // ---------- Avatar upload ----------
+    const avatarInput   = document.getElementById('input-avatar');
+    const avatarPreview = document.getElementById('sim-avatar-preview');
+    avatarInput.addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        state.avatarSrc = url;
+        avatarPreview.src = url;
+        showToast('📸 Avatar atualizado!');
+    });
+
+    // ---------- Photo upload ----------
+    const photosInput = document.getElementById('input-photos');
+    photosInput.addEventListener('change', e => {
+        const files = Array.from(e.target.files);
+        files.forEach(file => {
+            const url = URL.createObjectURL(file);
+            state.photos.push({ src: url, caption: '', isLocal: true });
+        });
+        renderPhotosPanel();
+        photosInput.value = '';
+        showToast(`✅ ${files.length} foto(s) adicionada(s)`);
+    });
+
+    // Drag-and-drop upload
+    uploadZone.addEventListener('drop', e => {
+        e.preventDefault();
+        const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+        if (!files.length) return;
+        files.forEach(file => {
+            const url = URL.createObjectURL(file);
+            state.photos.push({ src: url, caption: '', isLocal: true });
+        });
+        renderPhotosPanel();
+        showToast(`✅ ${files.length} foto(s) adicionada(s)`);
+    });
+
+    // ---------- Render photos list panel ----------
+    function renderPhotosPanel() {
+        const list = document.getElementById('sim-photos-list');
+        list.innerHTML = '';
+        state.photos.forEach((photo, i) => {
+            const item = document.createElement('div');
+            item.className = 'sim-photo-item';
+            item.innerHTML = `
+                <img class="sim-photo-thumb" src="${photo.src}" alt="">
+                <input class="sim-photo-caption-input" type="text" placeholder="Legenda…" value="${photo.caption || ''}">
+                <button class="sim-photo-remove" data-index="${i}" title="Remover">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            `;
+            // Caption changes
+            item.querySelector('.sim-photo-caption-input').addEventListener('input', ev => {
+                state.photos[i].caption = ev.target.value;
+            });
+            // Remove
+            item.querySelector('.sim-photo-remove').addEventListener('click', () => {
+                state.photos.splice(i, 1);
+                renderPhotosPanel();
+            });
+            list.appendChild(item);
+        });
+    }
+
+    // ---------- Highlights (profile only) ----------
+    function setupHighlightRemoves() {
+        document.querySelectorAll('.sim-highlight-remove').forEach(btn => {
+            btn.addEventListener('click', () => {
+                btn.closest('.sim-highlight-row').remove();
+            });
+        });
+    }
+    setupHighlightRemoves();
+
+    document.getElementById('btn-add-highlight').addEventListener('click', () => {
+        const list = document.getElementById('sim-highlights-list');
+        const row  = document.createElement('div');
+        row.className = 'sim-highlight-row';
+        row.innerHTML = `
+            <input class="sim-input" type="text" placeholder="Rótulo…">
+            <button class="sim-highlight-remove"><i class="fa-solid fa-xmark"></i></button>
+        `;
+        row.querySelector('.sim-highlight-remove').addEventListener('click', () => row.remove());
+        list.appendChild(row);
+        row.querySelector('input').focus();
+    });
+
+    // ---------- Gather form data ----------
+    function getProfileData() {
+        const hlItems = document.querySelectorAll('#sim-highlights-list .sim-highlight-row input');
+        const highlights = Array.from(hlItems)
+            .map(el => el.value.trim())
+            .filter(Boolean)
+            .map(label => ({ label, icon: 'fa-star' }));
+
+        return {
+            avatar:    state.avatarSrc,
+            username:  document.getElementById('input-username').value.trim() || 'memoriarte',
+            name:      document.getElementById('input-fullname').value.trim() || 'Ateliê Memoriarte',
+            bio:       document.getElementById('input-bio').value.trim(),
+            bioLink:   document.getElementById('input-biolink').value.trim(),
+            stats: {
+                posts:     document.getElementById('input-stat-posts').value || '0',
+                followers: document.getElementById('input-stat-followers').value || '0',
+                following: document.getElementById('input-stat-following').value || '0',
+            },
+            highlights,
+            photos: state.photos.length > 0
+                ? [...state.photos, ...(state.photos.length < 6 ? state.photos.slice(0, 6 - state.photos.length) : [])].slice(0, 6)
+                : [{ src: 'assets/couple.jpg', caption: '' }],
+        };
+    }
+
+    function getFeedData() {
+        const photos = state.photos.length > 0 ? state.photos : [{ src: 'assets/couple.jpg', caption: 'Com você, tudo faz sentido ♡' }];
+        return {
+            avatar:   state.avatarSrc,
+            username: document.getElementById('input-username').value.trim() || 'memoriarte',
+            subtexts: [document.getElementById('input-subtext').value.trim() || 'Momentos reais ✦'],
+            photos,
+            likes: parseInt(document.getElementById('input-likes').value) || 128,
+        };
+    }
+
+    // ---------- Apply mockup ----------
+    function applyMockup(animated = true) {
+        // Stop any running carousel first
+        if (morphCard._igCarouselInterval) morphCard.stopInstagramCarousel();
+
+        if (state.mode === 'profile') {
+            const data = getProfileData();
+            morphCard.renderAsProfile(data);
+            cardEl.style.opacity = '1';
+            if (animated && typeof Motion !== 'undefined') {
+                Motion.animate(cardEl, { opacity: [0, 1], scale: [0.93, 1], y: [24, 0] },
+                    { duration: 0.7, easing: [0.22, 1, 0.36, 1] });
+                // Cascade grid items
+                setTimeout(() => {
+                    const gridItems = cardEl.querySelectorAll('.morph-profile-grid-item');
+                    gridItems.forEach((item, i) => {
+                        Motion.animate(item, { opacity: [0, 1], scale: [0.85, 1] },
+                            { duration: 0.45, delay: 0.1 + i * 0.06, easing: [0.22, 1, 0.36, 1] });
+                    });
+                }, 100);
+            }
+        } else {
+            const data = getFeedData();
+            morphCard.renderAsInstagram(data);
+            cardEl.style.opacity = '1';
+            if (animated && typeof Motion !== 'undefined') {
+                Motion.animate(cardEl, { opacity: [0, 1], scale: [0.93, 1], y: [24, 0] },
+                    { duration: 0.7, easing: [0.22, 1, 0.36, 1] });
+            }
+            // Auto-carousel for feed mode
+            setTimeout(() => {
+                morphCard.startInstagramCarousel({ intervalMs: 4000, likeChance: 0.6 });
+                setTimeout(() => morphCard.triggerLike(), 1800);
+            }, 900);
+        }
+    }
+
+    // Apply button
+    document.getElementById('btn-apply').addEventListener('click', () => {
+        applyMockup(true);
+        //showToast('✨ Mockup gerado!');
+    });
+
+    // ---------- Toast ----------
+    function showToast(msg, duration = 2500) {
+        const toast = document.getElementById('sim-toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => toast.classList.remove('show'), duration);
+    }
+
+    // ---------- Initial render ----------
+    renderPhotosPanel();
+    // Slight delay so fonts/CSS load first
+    setTimeout(() => applyMockup(true), 350);
+
+    </script>
+</body>
+</html>

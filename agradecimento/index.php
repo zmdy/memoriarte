@@ -744,7 +744,7 @@ $primeiroNomeCliente = primeiroNome($nomeCliente);
                 <h1 class="page-header-title" id="thanks-heading">Puxa, deu um pequeno desencontro...</h1>
                 <p class="page-header-subtitle" id="thanks-subtitle"><?= h($erro) ?> — Mas não se preocupe! É só mandar uma mensagem para a gente no <a href="<?= h($whatsappUrl) ?>" target="_blank" rel="noopener"><strong>WhatsApp</strong></a> que resolvemos tudo num instante para você com o maior carinho.</p>
             <?php else: ?>
-                <h1 class="page-header-title" id="thanks-heading">Que alegria ter você aqui, <?= h($primeiroNomeCliente) ?>! 🤍</h1>
+                <h1 class="page-header-title" id="thanks-heading">Que alegria ter você aqui, <?= h($primeiroNomeCliente) ?>!</h1>
                 <p class="page-header-subtitle" id="thanks-subtitle">Muito obrigado por deixar a gente fazer parte da sua vida! Preparamos o seu pedido com todo o amor do mundo para que as suas lembranças saiam do celular e encham o seu lar de carinho. Separamos aqui embaixo umas dicas bem simples de cuidado e um presente feito especialmente para você.</p>
                 <div class="thanks-order-chip" id="thanks-chip">
                     <span class="swatch" aria-hidden="true"></span>
