@@ -408,9 +408,15 @@ class MorphCard {
     // (ex: width fixo em px, rotate diferente do padrão, frame de cor) — usado pelo
     // deck de polaroids flutuantes da index.html, que precisa de tamanhos/rotações
     // próprios por card em vez do alvo único usado na transição Instagram/Câmera → Polaroid.
+    // options.paddingLeft/paddingRight sobrescrevem paddingSides de forma independente
+    // (margens assimétricas); options.height fixa a altura total do card — nesse caso a
+    // foto passa a preencher o espaço vertical restante (flex) em vez de travar numa
+    // proporção fixa, que poderia sobrar ou faltar para a altura escolhida.
     renderAsPolaroid(data, size = 'normal', options = {}) {
         const base = MorphCard.POLAROID_SIZES[size] || MorphCard.POLAROID_SIZES.normal;
         const cfg = Object.assign({}, base, options);
+        const padLeft = cfg.paddingLeft ?? cfg.paddingSides;
+        const padRight = cfg.paddingRight ?? cfg.paddingSides;
 
         this.mode = 'polaroid';
         this.root.classList.remove('card-instagram', 'card-camera', 'card-profile');
@@ -420,9 +426,9 @@ class MorphCard {
         this.root.style.width = cfg.width ? `${cfg.width}px` : '';
         this.root.style.left = '';
         this.root.style.top = '';
-        this.root.style.height = '';
+        this.root.style.height = cfg.height ? `${cfg.height}px` : '';
         this.root.style.borderRadius = `${cfg.radius}px`;
-        this.root.style.padding = `${cfg.paddingTop}px ${cfg.paddingSides}px ${cfg.paddingBottom}px`;
+        this.root.style.padding = `${cfg.paddingTop}px ${padRight}px ${cfg.paddingBottom}px ${padLeft}px`;
         this.root.style.rotate = `${cfg.rotate}deg`;
 
         this.header.className = 'morph-header';
@@ -430,7 +436,13 @@ class MorphCard {
         this.header.innerHTML = '';
 
         this.image.className = 'morph-image';
-        this.image.style.aspectRatio = cfg.photoRatio;
+        if (cfg.height) {
+            this.image.style.aspectRatio = '';
+            this.image.style.flex = '1 1 auto';
+        } else {
+            this.image.style.aspectRatio = cfg.photoRatio;
+            this.image.style.flex = '';
+        }
         this.image.style.borderRadius = '0px';
         this.image.innerHTML = `<img class="morph-image-photo" src="${data.photo}" alt="${data.caption || ''}">`;
 
@@ -643,7 +655,11 @@ class MorphCard {
     // não existe numa polaroid e anima moldura + imagem + legenda até as
     // proporções parametrizadas em POLAROID_SIZES. Retorna uma Promise resolvida
     // quando a transição termina por completo (inclusive o typewriter da legenda).
-    morphToPolaroid(data, size = 'normal', timing = {}) {
+    // options (opcional) sobrescreve qualquer campo de POLAROID_SIZES[size], igual a
+    // renderAsPolaroid — usado pelo Card Morph do simulador pra deixar o usuário
+    // escolher largura, altura e as 4 margens (paddingTop/Right/Bottom/Left) do card final.
+    // Sem options, o comportamento é idêntico ao de antes (responsivo, sem width/height fixos).
+    morphToPolaroid(data, size = 'normal', timing = {}, options = {}) {
         // Para o carrossel de fotos (se houver) — a foto/legenda atuais viram a polaroid
         this.stopInstagramCarousel();
         const isCameraMode = this.mode === 'camera';
@@ -654,7 +670,10 @@ class MorphCard {
         }, data || {});
 
         const t = Object.assign({}, MorphCard.DEFAULT_MORPH_TIMING, timing);
-        const cfg = MorphCard.POLAROID_SIZES[size] || MorphCard.POLAROID_SIZES.normal;
+        const base = MorphCard.POLAROID_SIZES[size] || MorphCard.POLAROID_SIZES.normal;
+        const cfg = Object.assign({}, base, options);
+        const padLeft = cfg.paddingLeft ?? cfg.paddingSides;
+        const padRight = cfg.paddingRight ?? cfg.paddingSides;
 
         if (typeof Motion === 'undefined') {
             this.renderAsPolaroid(data, size);
@@ -771,8 +790,8 @@ class MorphCard {
         const frameAnimProps = {
             borderRadius: [fromRadius, `${cfg.radius}px`],
             paddingTop: [fromPadTop, `${cfg.paddingTop}px`],
-            paddingLeft: [fromPadLeft, `${cfg.paddingSides}px`],
-            paddingRight: [fromPadRight, `${cfg.paddingSides}px`],
+            paddingLeft: [fromPadLeft, `${padLeft}px`],
+            paddingRight: [fromPadRight, `${padRight}px`],
             paddingBottom: [fromPadBottom, `${cfg.paddingBottom}px`],
             rotate: [fromRotate, `${cfg.rotate}deg`]
         };
@@ -780,18 +799,32 @@ class MorphCard {
             Object.assign(frameAnimProps, {
                 left: [fromLeft, `${targetLeft}px`],
                 top: [fromTop, `${targetTop}px`],
-                width: [fromWidth, `${targetWidth}px`],
-                height: [fromHeight, `${targetHeight}px`]
+                width: [fromWidth, `${cfg.width || targetWidth}px`],
+                height: [fromHeight, `${cfg.height || targetHeight}px`]
             });
+        } else {
+            // Fora do modo câmera, largura/altura só entram na animação quando o
+            // chamador pede um tamanho explícito (options.width/height) — do contrário
+            // mantém o comportamento responsivo padrão (100% do container, altura automática).
+            if (cfg.width) frameAnimProps.width = [rootCs.width, `${cfg.width}px`];
+            if (cfg.height) frameAnimProps.height = [rootCs.height, `${cfg.height}px`];
         }
         animate(this.root, frameAnimProps, { duration: t.frameDuration, delay: t.frameDelay, easing: [0.22, 1, 0.36, 1] });
 
         // 4) Imagem: idem para o border-radius; a proporção troca junto (ambos já
-        //    "pinados" antes da troca de classe, então não há salto visual)
+        //    "pinados" antes da troca de classe, então não há salto visual). Com altura
+        //    fixa (cfg.height), a foto vira flex e preenche o espaço vertical que sobrar
+        //    do card em vez de travar numa proporção que poderia não caber.
         animate(this.image, {
             borderRadius: [fromImageRadius, '0px']
         }, { duration: t.frameDuration, delay: t.frameDelay, easing: [0.22, 1, 0.36, 1] });
-        this.image.style.aspectRatio = cfg.photoRatio;
+        if (cfg.height) {
+            this.image.style.aspectRatio = '';
+            this.image.style.flex = '1 1 auto';
+        } else {
+            this.image.style.aspectRatio = cfg.photoRatio;
+            this.image.style.flex = '';
+        }
 
         // Shimmer na foto enquanto ela muda de forma/proporção
         this._playShimmerOnImage(t.frameDelay + t.frameDuration + 0.3);

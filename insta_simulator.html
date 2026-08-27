@@ -623,6 +623,23 @@
         .sim-timing-row .sim-input { margin-bottom: 4px; }
         .sim-timing-hint { font-size: 10.5px; color: var(--text-muted); margin-bottom: 10px; }
 
+        /* Card shape controls (width/height + 4 independent margins) */
+        .sim-margin-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 10px;
+            margin-bottom: 4px;
+        }
+        .sim-margin-field { display: flex; flex-direction: column; gap: 4px; }
+        .sim-margin-label {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+        .sim-margin-field .sim-input { margin-bottom: 0; }
+
         /* Loading spinner inside the preview */
         .sim-loading {
             position: absolute;
@@ -1003,6 +1020,43 @@
                 <p class="sim-toggle-hint">Ligado: post → polaroid → post de novo, sem parar (a polaroid fica visível pelo mesmo tempo do post). Desligado: transforma uma vez e para na polaroid.</p>
             </div>
 
+            <!-- ---- Card Morph-only: shape of the resulting polaroid ---- -->
+            <div class="sim-section morph-only" id="section-morph-shape">
+                <div class="sim-section-title"><i class="fa-solid fa-crop-simple"></i> Formato da Polaroid</div>
+
+                <div class="sim-timing-row">
+                    <div>
+                        <label class="sim-label" for="input-morph-width">Largura (px)</label>
+                        <input class="sim-input" id="input-morph-width" type="number" min="80" step="5" placeholder="auto">
+                    </div>
+                    <div>
+                        <label class="sim-label" for="input-morph-height">Altura (px)</label>
+                        <input class="sim-input" id="input-morph-height" type="number" min="80" step="5" placeholder="auto">
+                    </div>
+                </div>
+                <p class="sim-timing-hint">Em branco = tamanho responsivo padrão (largura 100% do painel, altura pela proporção da foto).</p>
+
+                <label class="sim-label">Margens do card (px)</label>
+                <div class="sim-margin-grid">
+                    <div class="sim-margin-field">
+                        <span class="sim-margin-label">Superior</span>
+                        <input class="sim-input" id="input-morph-pad-top" type="number" min="0" step="1" value="16">
+                    </div>
+                    <div class="sim-margin-field">
+                        <span class="sim-margin-label">Direita</span>
+                        <input class="sim-input" id="input-morph-pad-right" type="number" min="0" step="1" value="16">
+                    </div>
+                    <div class="sim-margin-field">
+                        <span class="sim-margin-label">Inferior</span>
+                        <input class="sim-input" id="input-morph-pad-bottom" type="number" min="0" step="1" value="56">
+                    </div>
+                    <div class="sim-margin-field">
+                        <span class="sim-margin-label">Esquerda</span>
+                        <input class="sim-input" id="input-morph-pad-left" type="number" min="0" step="1" value="16">
+                    </div>
+                </div>
+            </div>
+
         </div><!-- end #sim-panel-body -->
 
         <!-- Footer -->
@@ -1286,6 +1340,27 @@
         return { postDuration, transitionDuration, loop, captionOverride };
     }
 
+    // Formato do card final (largura, altura e as 4 margens) — vira o objeto "options"
+    // de morphToPolaroid()/renderAsPolaroid(). Largura/altura em branco = comportamento
+    // responsivo padrão (não força width/height no card).
+    function getMorphShapeOptions() {
+        const margin = (id, fallback) => {
+            const v = parseFloat(document.getElementById(id).value);
+            return Number.isFinite(v) && v >= 0 ? v : fallback;
+        };
+        const opts = {
+            paddingTop:    margin('input-morph-pad-top', 16),
+            paddingRight:  margin('input-morph-pad-right', 16),
+            paddingBottom: margin('input-morph-pad-bottom', 56),
+            paddingLeft:   margin('input-morph-pad-left', 16),
+        };
+        const widthRaw  = document.getElementById('input-morph-width').value.trim();
+        const heightRaw = document.getElementById('input-morph-height').value.trim();
+        if (widthRaw !== '')  opts.width  = Math.max(80, parseFloat(widthRaw) || 300);
+        if (heightRaw !== '') opts.height = Math.max(80, parseFloat(heightRaw) || 300);
+        return opts;
+    }
+
     // Escala o ritmo padrão de morphToPolaroid (MorphCard.DEFAULT_MORPH_TIMING) pra
     // duração total escolhida pelo usuário, mantendo a proporção entre as etapas
     // (colapso do header/footer, moldura, legenda) em vez de sobrescrever cada uma na mão.
@@ -1321,7 +1396,9 @@
         const playOnce = () => {
             if (!morphLoopActive) return;
 
-            // 1) Card entra como post do Instagram
+            // 1) Card entra como post do Instagram — largura máxima do post volta ao padrão
+            //    do simulador (só a polaroid final pode passar disso, se configurado)
+            cardEl.style.maxWidth = '';
             morphCard.renderAsInstagram(data);
             cardEl.style.opacity = '1';
             if (typeof Motion !== 'undefined') {
@@ -1343,7 +1420,11 @@
                     photo: current ? current.src : data.photos[0].src,
                     caption: settings.captionOverride || (current ? current.caption : data.photos[0].caption)
                 };
-                morphCard.morphToPolaroid(morphData, 'normal', timing).then(() => {
+                const shapeOpts = getMorphShapeOptions();
+                // Largura customizada pode passar do teto de 340px pensado pro post — libera
+                // o max-width só quando o usuário pede um tamanho explícito.
+                if (shapeOpts.width) cardEl.style.maxWidth = 'none';
+                morphCard.morphToPolaroid(morphData, 'normal', timing, shapeOpts).then(() => {
                     if (!morphLoopActive || !settings.loop) return;
                     // 3) Loop: a polaroid fica visível pelo mesmo tempo configurado pro post,
                     //    antes de recomeçar a sequência.
