@@ -7,7 +7,7 @@
     <meta name="description" content="Gere mockups realistas de Instagram com suas fotos. Simule posts em carrossel ou perfil completo com o visual da Memoriarte.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <!-- Fonts & Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
     <!-- Shared design tokens from Memoriarte -->
     <link rel="stylesheet" href="styles.css">
     <style>
@@ -230,8 +230,8 @@
         /* Mode switcher */
         .sim-mode-switcher {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
             padding: 16px 24px;
             border-bottom: 1px solid rgba(38,40,42,.07);
             flex-shrink: 0;
@@ -241,18 +241,18 @@
             flex-direction: column;
             align-items: center;
             gap: 5px;
-            padding: 12px 8px;
+            padding: 12px 6px;
             border-radius: var(--radius-md);
             border: 1.5px solid rgba(38,40,42,.12);
             background: transparent;
             cursor: pointer;
             font-family: var(--font-body);
-            font-size: 11.5px;
+            font-size: 10.5px;
             font-weight: 600;
             color: var(--text-muted);
             transition: var(--transition-fast);
         }
-        .sim-mode-btn i { font-size: 22px; }
+        .sim-mode-btn i { font-size: 20px; }
         .sim-mode-btn:hover {
             border-color: var(--accent-caramel);
             color: var(--accent-caramel);
@@ -567,6 +567,62 @@
         body[data-mode="profile"] .feed-only-section { display: none; }
         body[data-mode="feed"]    .profile-only { display: none; }
 
+        /* Card Morph-only fields (post -> polaroid transition controls) */
+        .morph-only { display: none; }
+        body[data-mode="morph"] .morph-only { display: block; }
+        body[data-mode="morph"] .profile-only { display: none; }
+
+        /* Toggle switch (loop on/off) */
+        .sim-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-top: 2px;
+            margin-bottom: 10px;
+        }
+        .sim-toggle-row .sim-label { margin-bottom: 0; }
+        .sim-toggle-hint { font-size: 11px; color: var(--text-muted); margin-top: -6px; margin-bottom: 12px; }
+        .sim-toggle {
+            position: relative;
+            display: inline-block;
+            width: 42px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+        .sim-toggle input { opacity: 0; width: 0; height: 0; }
+        .sim-toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: rgba(38,40,42,.18);
+            border-radius: 24px;
+            transition: background .2s;
+        }
+        .sim-toggle-slider::before {
+            content: "";
+            position: absolute;
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background: #fff;
+            border-radius: 50%;
+            transition: transform .2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,.25);
+        }
+        .sim-toggle input:checked + .sim-toggle-slider { background: var(--accent-caramel); }
+        .sim-toggle input:checked + .sim-toggle-slider::before { transform: translateX(18px); }
+
+        /* Timing inputs side-by-side */
+        .sim-timing-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .sim-timing-row .sim-input { margin-bottom: 4px; }
+        .sim-timing-hint { font-size: 10.5px; color: var(--text-muted); margin-bottom: 10px; }
+
         /* Loading spinner inside the preview */
         .sim-loading {
             position: absolute;
@@ -801,6 +857,10 @@
                 <i class="fa-solid fa-table-cells"></i>
                 Post / Feed
             </button>
+            <button class="sim-mode-btn" id="btn-mode-morph" data-mode="morph">
+                <i class="fa-solid fa-shuffle"></i>
+                Card Morph
+            </button>
         </div>
 
         <!-- Scrollable body -->
@@ -910,8 +970,37 @@
                 <div class="sim-section-title"><i class="fa-regular fa-heart"></i> Post / Carrossel</div>
                 <label class="sim-label" for="input-likes">Curtidas iniciais</label>
                 <input class="sim-input" id="input-likes" type="number" min="0" value="128">
-                <label class="sim-label" for="input-subtext">Subtexto do perfil</label>
+                <label class="sim-label" for="input-subtext">Descrição do perfil</label>
                 <input class="sim-input" id="input-subtext" type="text" placeholder="ex: Momentos reais ✦" value="Momentos reais ✦">
+            </div>
+
+            <!-- ---- Card Morph-only: transition controls ---- -->
+            <div class="sim-section morph-only" id="section-morph-transition">
+                <div class="sim-section-title"><i class="fa-solid fa-shuffle"></i> Transição Post → Polaroid</div>
+
+                <label class="sim-label" for="input-morph-caption">Legenda da polaroid <span style="font-weight:400;color:var(--text-muted);">(opcional)</span></label>
+                <input class="sim-input" id="input-morph-caption" type="text" placeholder="Deixe em branco para usar a legenda da foto">
+
+                <div class="sim-timing-row">
+                    <div>
+                        <label class="sim-label" for="input-morph-post-duration">Duração do post (s)</label>
+                        <input class="sim-input" id="input-morph-post-duration" type="number" min="0.5" step="0.5" value="3">
+                    </div>
+                    <div>
+                        <label class="sim-label" for="input-morph-transition-duration">Duração da transição (s)</label>
+                        <input class="sim-input" id="input-morph-transition-duration" type="number" min="0.4" step="0.1" value="1.8">
+                    </div>
+                </div>
+                <p class="sim-timing-hint">Tempo em que o card fica como post do Instagram antes de começar a virar polaroid, e quanto dura a própria transformação.</p>
+
+                <div class="sim-toggle-row">
+                    <label class="sim-label" for="input-morph-loop">Repetir em loop</label>
+                    <label class="sim-toggle">
+                        <input type="checkbox" id="input-morph-loop" checked>
+                        <span class="sim-toggle-slider"></span>
+                    </label>
+                </div>
+                <p class="sim-toggle-hint">Ligado: post → polaroid → post de novo, sem parar (a polaroid fica visível pelo mesmo tempo do post). Desligado: transforma uma vez e para na polaroid.</p>
             </div>
 
         </div><!-- end #sim-panel-body -->
@@ -1017,7 +1106,9 @@
             document.body.dataset.mode = state.mode;
             // Update photos label
             document.getElementById('photos-section-label').textContent =
-                state.mode === 'profile' ? 'Fotos do Feed (Grid)' : 'Fotos do Post';
+                state.mode === 'profile' ? 'Fotos do Feed (Grid)' :
+                state.mode === 'morph'   ? 'Fotos do Post (vira Polaroid)' :
+                                            'Fotos do Post';
             applyMockup();
         });
     });
@@ -1176,10 +1267,99 @@
         };
     }
 
+    // ---------- Card Morph: post -> polaroid transition sequence ----------
+    let morphLoopTimer = null;
+    let morphLoopActive = false;
+
+    // Para qualquer timer/loop de morph pendente (chamado sempre que o modo muda
+    // ou o mockup é reaplicado, pra nunca ter duas sequências rodando juntas).
+    function stopMorphSequence() {
+        morphLoopActive = false;
+        if (morphLoopTimer) { clearTimeout(morphLoopTimer); morphLoopTimer = null; }
+    }
+
+    function getMorphSettings() {
+        const postDuration = Math.max(300, (parseFloat(document.getElementById('input-morph-post-duration').value) || 3) * 1000);
+        const transitionDuration = Math.max(0.4, parseFloat(document.getElementById('input-morph-transition-duration').value) || 1.8);
+        const loop = document.getElementById('input-morph-loop').checked;
+        const captionOverride = document.getElementById('input-morph-caption').value.trim();
+        return { postDuration, transitionDuration, loop, captionOverride };
+    }
+
+    // Escala o ritmo padrão de morphToPolaroid (MorphCard.DEFAULT_MORPH_TIMING) pra
+    // duração total escolhida pelo usuário, mantendo a proporção entre as etapas
+    // (colapso do header/footer, moldura, legenda) em vez de sobrescrever cada uma na mão.
+    function buildMorphTiming(transitionDurationSec) {
+        const ref = MorphCard.DEFAULT_MORPH_TIMING;
+        const refTotal = ref.frameDelay + ref.frameDuration; // ~1.75s — referência visual da transição
+        const ratio = transitionDurationSec / refTotal;
+        return {
+            stripDuration: ref.stripDuration * ratio,
+            stripStagger: ref.stripStagger * ratio,
+            frameDuration: ref.frameDuration * ratio,
+            frameDelay: ref.frameDelay * ratio,
+            captionDelay: ref.captionDelay * ratio,
+            captionOutDuration: ref.captionOutDuration * ratio,
+            captionInDuration: ref.captionInDuration * ratio,
+            captionEffect: ref.captionEffect,
+            typewriterMinDelay: ref.typewriterMinDelay * ratio,
+            typewriterMaxDelay: ref.typewriterMaxDelay * ratio,
+            lettersStagger: ref.lettersStagger * ratio,
+            lettersStartDelay: ref.lettersStartDelay,
+            lettersDuration: ref.lettersDuration * ratio
+        };
+    }
+
+    function runMorphSequence() {
+        stopMorphSequence();
+        morphLoopActive = true;
+
+        const data = getFeedData();
+        const settings = getMorphSettings();
+        const timing = buildMorphTiming(settings.transitionDuration);
+
+        const playOnce = () => {
+            if (!morphLoopActive) return;
+
+            // 1) Card entra como post do Instagram
+            morphCard.renderAsInstagram(data);
+            cardEl.style.opacity = '1';
+            if (typeof Motion !== 'undefined') {
+                Motion.animate(cardEl, { opacity: [0, 1], scale: [0.93, 1], y: [24, 0] },
+                    { duration: 0.6, easing: [0.22, 1, 0.36, 1] });
+            }
+            // Carrossel roda só se houver mais de 1 foto, ajustado pra caber no tempo do post
+            if (data.photos.length > 1) {
+                const perPhoto = Math.max(1200, settings.postDuration / data.photos.length);
+                morphCard.startInstagramCarousel({ intervalMs: perPhoto });
+            }
+
+            // 2) Depois do tempo configurado, vira polaroid
+            morphLoopTimer = setTimeout(() => {
+                if (!morphLoopActive) return;
+                morphCard.stopInstagramCarousel();
+                const current = morphCard.getCurrentInstagramPhoto();
+                const morphData = {
+                    photo: current ? current.src : data.photos[0].src,
+                    caption: settings.captionOverride || (current ? current.caption : data.photos[0].caption)
+                };
+                morphCard.morphToPolaroid(morphData, 'normal', timing).then(() => {
+                    if (!morphLoopActive || !settings.loop) return;
+                    // 3) Loop: a polaroid fica visível pelo mesmo tempo configurado pro post,
+                    //    antes de recomeçar a sequência.
+                    morphLoopTimer = setTimeout(playOnce, settings.postDuration);
+                });
+            }, settings.postDuration);
+        };
+
+        playOnce();
+    }
+
     // ---------- Apply mockup ----------
     function applyMockup(animated = true) {
-        // Stop any running carousel first
+        // Stop any running carousel/morph sequence first
         if (morphCard._igCarouselInterval) morphCard.stopInstagramCarousel();
+        stopMorphSequence();
 
         if (state.mode === 'profile') {
             const data = getProfileData();
@@ -1197,6 +1377,8 @@
                     });
                 }, 100);
             }
+        } else if (state.mode === 'morph') {
+            runMorphSequence();
         } else {
             const data = getFeedData();
             morphCard.renderAsInstagram(data);
