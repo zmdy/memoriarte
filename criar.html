@@ -505,8 +505,8 @@
         .sim-size-option.active { border-color: var(--accent-caramel); background: rgba(201,124,84,.08); }
         .sim-size-swatch {
             flex-shrink: 0;
-            width: 60px;
-            height: 42px;
+            width: 42px;
+            height: 60px;
             background: #1c1c1a;
             box-shadow: 0 2px 6px rgba(38,40,42,.18);
             display: flex;
@@ -933,29 +933,32 @@
     })();
 
     // ---------- Print size presets ----------
-    // Referência de escala: 1 cm = 32px (mesma escala do card "normal" padrão
-    // do simulador, que tinha 320px = 10cm de largura). 1mm = 3.2px.
-    const CM = 32;
-    const MM = CM / 10;
+    // Mesmo modelo do craftools (GridSizes.ts: cellWidth/cellHeight/cellPadding
+    // em mm — ex. "Fotos 10x7 Polaroid" = cellWidth 70, cellHeight 100, padding
+    // "3 3 23 3"). O card é sempre 7x10cm (retrato); a borda de cada formato é
+    // convertida de mm para % do próprio card (não px fixo), então ela nunca
+    // ultrapassa o card e escala junto com ele em qualquer tamanho de tela.
+    const CARD_W_MM = 70;  // 7cm
+    const CARD_H_MM = 100; // 10cm
+    const pctX = mm => (mm / CARD_W_MM * 100).toFixed(4) + '%'; // esquerda/direita (relativas à largura)
+    const pctY = mm => (mm / CARD_H_MM * 100).toFixed(4) + '%'; // topo/base (relativas à altura)
+
     const SIZE_PRESETS = {
         polaroid: {
             label: 'Polaroid',
-            width: 10 * CM, height: 7 * CM,
-            paddingTop: 3 * MM, paddingRight: 3 * MM, paddingBottom: 23 * MM, paddingLeft: 3 * MM,
+            borderTopMm: 3, borderRightMm: 3, borderBottomMm: 23, borderLeftMm: 3,
             radius: 3, rotate: 0,
             showCaption: true
         },
         '10x7': {
             label: '10×7',
-            width: 10 * CM, height: 7 * CM,
-            paddingTop: 3 * MM, paddingRight: 3 * MM, paddingBottom: 3 * MM, paddingLeft: 3 * MM,
+            borderTopMm: 3, borderRightMm: 3, borderBottomMm: 3, borderLeftMm: 3,
             radius: 3, rotate: 0,
             showCaption: false
         },
         '10x7-sem-borda': {
             label: '10×7 sem borda',
-            width: 10 * CM, height: 7 * CM,
-            paddingTop: 0, paddingRight: 0, paddingBottom: 0, paddingLeft: 0,
+            borderTopMm: 0, borderRightMm: 0, borderBottomMm: 0, borderLeftMm: 0,
             radius: 2, rotate: 0,
             showCaption: false
         }
@@ -987,41 +990,67 @@
             caption: preset.showCaption ? state.caption : ''
         };
 
-        // Root card: just the outer 10x7cm rectangle — no padding of its own.
-        // The border lives on .morph-image below, not on the card as a whole.
-        cardEl.style.maxWidth = 'none';
-        morphCard.renderAsPolaroid(data, 'normal', {
-            width: preset.width,
-            height: preset.height,
-            paddingTop: 0, paddingRight: 0, paddingBottom: 0, paddingLeft: 0,
-            radius: preset.radius,
-            rotate: preset.rotate
-        });
+        // Populate classes/content via the shared helper, then take over all
+        // geometry ourselves below (width/height/padding options are skipped
+        // on purpose — this card's sizing model is different from the rest
+        // of the site's polaroids).
+        morphCard.renderAsPolaroid(data, 'normal', { radius: preset.radius, rotate: preset.rotate });
 
-        // Border (3mm / 23mm) is padding on .morph-image itself, so the photo
-        // (width/height 100% of .morph-image, via CSS) already sits inset by
-        // the border — never resized or bordered on the <img> element itself.
-        // .morph-image has no background of its own, so the card's own paper
-        // background shows through the padding as the border color.
+        // .morph-card: always exactly 7x10cm in proportion (never any other
+        // ratio), responsive via aspect-ratio instead of a fixed pixel size.
+        cardEl.style.maxWidth = '';
+        cardEl.style.width = '100%';
+        cardEl.style.height = 'auto';
+        cardEl.style.aspectRatio = `${CARD_W_MM} / ${CARD_H_MM}`;
+        cardEl.style.padding = '0';
+
+        // .morph-image: just an inset:0 layer spanning the whole card — it
+        // exists only so MorphCard's header/image/footer structure still
+        // holds, it carries no border/background of its own.
         const imageEl = morphCard.image;
+        imageEl.style.position = 'absolute';
+        imageEl.style.inset = '0';
+        imageEl.style.width = '';
+        imageEl.style.height = '';
+        imageEl.style.flex = '';
+        imageEl.style.aspectRatio = '';
+        imageEl.style.padding = '0';
         imageEl.style.background = 'transparent';
-        imageEl.style.boxSizing = 'border-box';
-        imageEl.style.flex = '1 1 auto';
-        imageEl.style.padding =
-            `${preset.paddingTop}px ${preset.paddingRight}px ${preset.paddingBottom}px ${preset.paddingLeft}px`;
+
+        // .morph-image-photo (the <img> itself): the border (3mm / 23mm) is
+        // this element's own inset, expressed as % of the card so it scales
+        // with it exactly. width/height are computed explicitly via calc()
+        // rather than left as "auto" — <img> is a replaced element, so an
+        // absolutely-positioned img with inset but width/height:auto sizes
+        // itself from the photo's own intrinsic pixel size (then just gets
+        // capped by the global `img { max-width: 100% }` reset), NOT from
+        // the inset gap like a normal element would. Computing the box
+        // explicitly is what actually keeps it inside the card and bordered.
+        const photoImg = imageEl.querySelector('.morph-image-photo');
+        if (photoImg) {
+            const top = pctY(preset.borderTopMm), bottom = pctY(preset.borderBottomMm);
+            const left = pctX(preset.borderLeftMm), right = pctX(preset.borderRightMm);
+            photoImg.style.position = 'absolute';
+            photoImg.style.top = top;
+            photoImg.style.left = left;
+            photoImg.style.right = '';
+            photoImg.style.bottom = '';
+            photoImg.style.width = `calc(100% - ${left} - ${right})`;
+            photoImg.style.height = `calc(100% - ${top} - ${bottom})`;
+        }
 
         // Polaroid's bottom border doubles as the caption strip: overlay the
-        // footer on top of that reserved padding instead of stacking a second
-        // block below the image (which would add extra height on its own).
+        // footer on that same reserved area (mirrors the image's own inset)
+        // instead of adding a second block that would stack extra height.
         const footerEl = morphCard.footer;
         if (preset.showCaption) {
             footerEl.style.position = 'absolute';
-            footerEl.style.left = '0';
-            footerEl.style.right = '0';
+            footerEl.style.left = pctX(preset.borderLeftMm);
+            footerEl.style.right = pctX(preset.borderRightMm);
             footerEl.style.bottom = '0';
-            footerEl.style.height = `${preset.paddingBottom}px`;
+            footerEl.style.height = pctY(preset.borderBottomMm);
             footerEl.style.margin = '0';
-            footerEl.style.padding = `0 ${preset.paddingRight}px 0 ${preset.paddingLeft}px`;
+            footerEl.style.padding = '0';
             footerEl.style.display = 'flex';
             footerEl.style.alignItems = 'center';
             footerEl.style.justifyContent = 'center';
