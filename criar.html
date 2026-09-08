@@ -3,652 +3,1199 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crie sua Polaroid Personalizada | Ateliê Memoriarte</title>
-    <meta name="description" content="Escolha o tamanho, a moldura e a legenda perfeita e crie sua Polaroid personalizada em minutos. Qualidade profissional, envio rápido e mais de 500 avaliações reais.">
+    <title>Criar Polaroid — Memoriarte</title>
+    <meta name="description" content="Envie sua foto, escreva uma legenda e gere o mockup da sua polaroid Memoriarte em segundos.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <!-- CSS Stylesheet -->
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+    <!-- Shared design tokens from Memoriarte -->
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="css/customizer.css">
-    <!-- Google Fonts & Icon CDN (FontAwesome) -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Material Icons (fallback/complemento de icones) -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <style>
+        /* ====================================================================
+           CRIAR (WIZARD: upload -> legenda -> editor) — PAGE STYLES
+           Baseado no insta_simulator.html — mesmo "chrome" visual (stage,
+           painel, watermark), fluxo e conteúdo do painel são diferentes.
+           ==================================================================== */
+
+        /* ---- Reset / Base ---- */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* ---- Stage: full-viewport animated hero background ---- */
+        #sim-stage {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image:
+                radial-gradient(circle at 60% 40%, rgba(254,253,250,.40) 0%, rgba(250,246,238,.35) 35%, rgba(240,230,222,.3) 70%, rgba(229,212,226,.3) 100%),
+                url('assets/bg_flowerish.png');
+            background-size: cover, cover;
+            background-position: center, center;
+            background-repeat: no-repeat, no-repeat;
+            transition: background-image 0.6s ease;
+            overflow: hidden;
+        }
+        #sim-stage.custom-bg {
+            background-image:
+                radial-gradient(circle at 60% 40%, rgba(0,0,0,.18) 0%, rgba(0,0,0,.08) 100%),
+                var(--custom-bg-url);
+        }
+
+        #sim-bokeh-wrapper {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+        #sim-bokeh-wrapper .bokeh-orb { pointer-events: none; }
+
+        #sim-particles {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* ---- Mockup viewport (centered on stage) ---- */
+        #sim-preview-wrap {
+            position: fixed;
+            inset: 0;
+            left: 360px;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 40px 24px 80px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(201,124,84,.25) transparent;
+        }
+        #sim-preview-wrap::-webkit-scrollbar { width: 5px; }
+        #sim-preview-wrap::-webkit-scrollbar-thumb { background: rgba(201,124,84,.3); border-radius: 4px; }
+        @media (max-width: 700px) {
+            #sim-preview-wrap { left: 0; padding-bottom: calc(55% + 60px); }
+        }
+
+        #sim-preview-inner {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100%;
+            width: 100%;
+            padding: 40px 0 20px;
+        }
+
+        .sim-card-glow {
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(201,124,84,.32) 0%, rgba(10,143,168,.16) 55%, transparent 75%);
+            filter: blur(60px);
+            pointer-events: none;
+            z-index: 0;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: glowPulse 6s ease-in-out infinite alternate;
+        }
+        @keyframes glowPulse {
+            0%   { opacity: .6; transform: scale(1); }
+            100% { opacity: 1;  transform: scale(1.12); }
+        }
+
+        #sim-morph-card {
+            opacity: 0;
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            animation: simCardFloat 5s ease-in-out infinite;
+        }
+        #sim-morph-card.is-visible { opacity: 1; }
+        @keyframes simCardFloat {
+            0%, 100% { transform: translateY(0px) rotate(-1deg); }
+            33%       { transform: translateY(-6px) rotate(.3deg); }
+            66%       { transform: translateY(3px) rotate(-.5deg); }
+        }
+
+        /* ---- Empty state (before a photo is uploaded) ---- */
+        #sim-empty-state {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            max-width: 300px;
+            text-align: center;
+            padding: 48px 32px;
+            border: 2px dashed rgba(201,124,84,.35);
+            border-radius: var(--radius-lg, 20px);
+            background: rgba(253,252,251,.55);
+            backdrop-filter: blur(8px);
+        }
+        #sim-empty-state.is-hidden { display: none; }
+        #sim-empty-state i {
+            font-size: 40px;
+            color: var(--accent-caramel);
+            opacity: .75;
+        }
+        #sim-empty-state h3 {
+            font-family: var(--font-heading);
+            font-size: 19px;
+            color: var(--text-main);
+        }
+        #sim-empty-state p {
+            font-family: var(--font-body);
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* ---- Control Panel (left slide-out) ---- */
+        #sim-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 360px;
+            background: rgba(253,252,251,.88);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-right: 1px solid rgba(38,40,42,.08);
+            box-shadow: 4px 0 40px rgba(38,40,42,.10);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            transform: translateX(0);
+            transition: transform .45s cubic-bezier(.22,1,.36,1);
+            overflow: hidden;
+        }
+        #sim-panel.collapsed { transform: translateX(-360px); }
+
+        #sim-panel-toggle {
+            position: fixed;
+            top: 50%;
+            left: 360px;
+            transform: translateY(-50%);
+            z-index: 200;
+            width: 36px;
+            height: 72px;
+            background: rgba(253,252,251,.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(38,40,42,.1);
+            border-left: none;
+            border-radius: 0 18px 18px 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: left .45s cubic-bezier(.22,1,.36,1), background .2s;
+            color: var(--accent-caramel);
+            font-size: 14px;
+            box-shadow: 4px 0 16px rgba(38,40,42,.08);
+        }
+        #sim-panel-toggle:hover { background: rgba(201,124,84,.08); }
+        #sim-panel.collapsed ~ #sim-panel-toggle { left: 0; }
+        .panel-toggle-icon { transition: transform .4s ease; }
+        #sim-panel.collapsed ~ #sim-panel-toggle .panel-toggle-icon { transform: rotate(180deg); }
+
+        #sim-panel-header {
+            padding: 28px 24px 16px;
+            border-bottom: 1px solid rgba(38,40,42,.07);
+            flex-shrink: 0;
+        }
+        .sim-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .sim-logo img { height: 24px; width: auto; }
+        .sim-logo-badge {
+            font-size: 10px;
+            font-family: var(--font-body);
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #fff;
+            background: var(--accent-caramel);
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+        #sim-panel-header h2 {
+            font-family: var(--font-heading);
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.2;
+            margin-bottom: 2px;
+        }
+        #sim-panel-header p {
+            font-family: var(--font-body);
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        /* Step progress dots */
+        .sim-step-dots {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 14px;
+        }
+        .sim-step-dot {
+            height: 6px;
+            flex: 1;
+            border-radius: 4px;
+            background: rgba(38,40,42,.12);
+            transition: background .3s;
+        }
+        .sim-step-dot.done { background: var(--accent-caramel); }
+        .sim-step-dot.current { background: var(--accent-caramel); opacity: .55; }
+
+        /* Tab switcher (editor step): Tamanhos / Legenda / Fundo */
+        .sim-mode-switcher {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
+            padding: 16px 24px;
+            border-bottom: 1px solid rgba(38,40,42,.07);
+            flex-shrink: 0;
+        }
+        .sim-mode-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 12px 6px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid rgba(38,40,42,.12);
+            background: transparent;
+            cursor: pointer;
+            font-family: var(--font-body);
+            font-size: 10.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: var(--transition-fast);
+        }
+        .sim-mode-btn i { font-size: 20px; }
+        .sim-mode-btn:hover {
+            border-color: var(--accent-caramel);
+            color: var(--accent-caramel);
+            background: rgba(201,124,84,.04);
+        }
+        .sim-mode-btn.active {
+            border-color: var(--accent-caramel);
+            background: rgba(201,124,84,.08);
+            color: var(--accent-caramel);
+        }
+
+        #sim-panel-body {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 20px 24px 24px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(201,124,84,.25) transparent;
+        }
+        #sim-panel-body::-webkit-scrollbar { width: 4px; }
+        #sim-panel-body::-webkit-scrollbar-thumb { background: rgba(201,124,84,.3); border-radius: 4px; }
+
+        .sim-section { padding-top: 20px; }
+        .sim-section:first-child { padding-top: 0; }
+        .sim-section + .sim-section { border-top: 1px solid rgba(38,40,42,.06); }
+        .sim-section-title {
+            font-family: var(--font-body);
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: .10em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .sim-section-title i { color: var(--accent-caramel); font-size: 12px; }
+
+        .sim-label {
+            font-family: var(--font-body);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-main);
+            display: block;
+            margin-bottom: 6px;
+        }
+        .sim-input, .sim-textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(38,40,42,.14);
+            background: rgba(253,252,251,.9);
+            font-family: var(--font-body);
+            font-size: 13px;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+            margin-bottom: 10px;
+        }
+        .sim-textarea { resize: vertical; min-height: 84px; line-height: 1.5; }
+        .sim-input:focus, .sim-textarea:focus {
+            border-color: var(--accent-caramel);
+            box-shadow: 0 0 0 3px rgba(201,124,84,.10);
+        }
+        .sim-hint {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: -4px;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        /* Upload drop zone */
+        .sim-upload-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 32px 20px;
+            border: 2px dashed rgba(201,124,84,.35);
+            border-radius: var(--radius-md);
+            background: rgba(201,124,84,.03);
+            cursor: pointer;
+            transition: background .2s, border-color .2s;
+            text-align: center;
+            position: relative;
+        }
+        .sim-upload-zone:hover, .sim-upload-zone.dragover {
+            background: rgba(201,124,84,.07);
+            border-color: var(--accent-caramel);
+        }
+        .sim-upload-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+        .sim-upload-icon { font-size: 30px; color: var(--accent-caramel); opacity: .7; }
+        .sim-upload-label { font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--text-main); }
+        .sim-upload-hint { font-size: 11px; color: var(--text-muted); }
+
+        .sim-photo-preview-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 4px;
+        }
+        .sim-photo-preview-thumb {
+            width: 56px;
+            height: 56px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1.5px solid rgba(38,40,42,.12);
+            flex-shrink: 0;
+        }
+        .sim-photo-preview-info { flex: 1; min-width: 0; }
+        .sim-photo-preview-name {
+            font-family: var(--font-body);
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sim-photo-preview-change {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--accent-caramel);
+            font-family: var(--font-body);
+            font-size: 11.5px;
+            font-weight: 700;
+            text-decoration: underline;
+            padding: 2px 0;
+        }
+
+        /* Background picker */
+        .sim-bg-picker { display: flex; align-items: center; gap: 10px; }
+        .sim-bg-preview {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid rgba(38,40,42,.12);
+            object-fit: cover;
+            background: url('assets/bg_flowerish.png') center/cover;
+            flex-shrink: 0;
+        }
+        .sim-bg-picker-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(38,40,42,.14);
+            background: transparent;
+            cursor: pointer;
+            font-family: var(--font-body);
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-main);
+            transition: var(--transition-fast);
+            position: relative;
+        }
+        .sim-bg-picker-btn:hover {
+            border-color: var(--accent-caramel);
+            color: var(--accent-caramel);
+            background: rgba(201,124,84,.04);
+        }
+        .sim-bg-picker-btn input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+        .sim-bg-reset {
+            background: none;
+            border: 1px solid rgba(38,40,42,.14);
+            border-radius: var(--radius-sm);
+            padding: 9px 10px;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 13px;
+            transition: var(--transition-fast);
+        }
+        .sim-bg-reset:hover { color: var(--accent-caramel); border-color: var(--accent-caramel); }
+
+        /* Size option cards ("tamanhos" tab) */
+        .sim-size-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .sim-size-option {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid rgba(38,40,42,.12);
+            background: transparent;
+            cursor: pointer;
+            text-align: left;
+            transition: var(--transition-fast);
+        }
+        .sim-size-option:hover { border-color: var(--accent-caramel); background: rgba(201,124,84,.04); }
+        .sim-size-option.active { border-color: var(--accent-caramel); background: rgba(201,124,84,.08); }
+        .sim-size-swatch {
+            flex-shrink: 0;
+            width: 60px;
+            height: 42px;
+            background: #1c1c1a;
+            box-shadow: 0 2px 6px rgba(38,40,42,.18);
+            display: flex;
+        }
+        .sim-size-swatch-photo { flex: 1; background: linear-gradient(135deg, #d9c3a8, #a9765a); }
+        .sim-size-swatch.swatch-polaroid { background: #faf9f6; padding: 2px 2px 14px; }
+        .sim-size-swatch.swatch-10x7 { background: #faf9f6; padding: 2px; }
+        .sim-size-swatch.swatch-noborder { background: #1c1c1a; padding: 0; }
+        .sim-size-text { flex: 1; min-width: 0; }
+        .sim-size-name {
+            font-family: var(--font-body);
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 2px;
+        }
+        .sim-size-desc {
+            font-family: var(--font-body);
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+        .sim-size-check {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(38,40,42,.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: transparent;
+            transition: var(--transition-fast);
+        }
+        .sim-size-option.active .sim-size-check {
+            border-color: var(--accent-caramel);
+            background: var(--accent-caramel);
+            color: #fff;
+        }
+
+        /* Panel footer with actions */
+        #sim-panel-footer {
+            padding: 16px 24px;
+            border-top: 1px solid rgba(38,40,42,.07);
+            flex-shrink: 0;
+            background: rgba(253,252,251,.95);
+        }
+        .sim-footer-row { display: flex; gap: 10px; }
+        .sim-apply-btn, .sim-btn-secondary {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 13px 20px;
+            border: none;
+            border-radius: 50px;
+            font-family: var(--font-body);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .2s, transform .15s, box-shadow .2s, color .2s, border-color .2s;
+            letter-spacing: .02em;
+        }
+        .sim-apply-btn {
+            flex: 1;
+            background: var(--accent-caramel);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(201,124,84,.30);
+        }
+        .sim-apply-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px rgba(201,124,84,.38);
+        }
+        .sim-apply-btn:active { transform: translateY(0); }
+        .sim-apply-btn:disabled {
+            background: rgba(38,40,42,.15);
+            color: rgba(38,40,42,.4);
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .sim-btn-secondary {
+            background: transparent;
+            color: var(--text-main);
+            border: 1.5px solid rgba(38,40,42,.16);
+        }
+        .sim-btn-secondary:hover { border-color: var(--accent-caramel); color: var(--accent-caramel); }
+
+        /* Toast */
+        #sim-toast {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--text-main);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-family: var(--font-body);
+            font-size: 13.5px;
+            font-weight: 500;
+            box-shadow: 0 8px 32px rgba(0,0,0,.22);
+            z-index: 9999;
+            opacity: 0;
+            transition: transform .35s cubic-bezier(.22,1,.36,1), opacity .35s;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        #sim-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* Step visibility: body[data-step] controls which panel block/footer shows */
+        .step-block { display: none; }
+        body[data-step="upload"]  #panel-step-upload  { display: block; }
+        body[data-step="caption"] #panel-step-caption { display: block; }
+        body[data-step="editor"]  #panel-step-editor  { display: flex; flex-direction: column; height: 100%; }
+
+        .footer-row-block { display: none; }
+        body[data-step="upload"]  #footer-upload  { display: flex; }
+        body[data-step="caption"] #footer-caption { display: flex; }
+        body[data-step="editor"]  #footer-editor  { display: flex; }
+
+        body[data-step="editor"] #sim-mode-switcher { display: grid; }
+        body:not([data-step="editor"]) #sim-mode-switcher { display: none; }
+
+        .sim-tab-panel { display: none; }
+        .sim-tab-panel.active { display: block; }
+
+        /* Responsive: panel becomes bottom drawer on mobile */
+        @media (max-width: 700px) {
+            #sim-panel {
+                width: 100%;
+                height: 62%;
+                top: auto;
+                bottom: 0;
+                left: 0;
+                transform: translateY(0);
+                border-right: none;
+                border-top: 1px solid rgba(38,40,42,.1);
+                border-radius: 24px 24px 0 0;
+                transition: transform .45s cubic-bezier(.22,1,.36,1);
+            }
+            #sim-panel.collapsed { transform: translateY(100%); }
+            #sim-panel-toggle {
+                top: auto;
+                bottom: 62%;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 72px;
+                height: 36px;
+                border-radius: 18px 18px 0 0;
+                border-left: 1px solid rgba(38,40,42,.1);
+                border-bottom: none;
+                transition: bottom .45s cubic-bezier(.22,1,.36,1);
+            }
+            #sim-panel.collapsed ~ #sim-panel-toggle { left: 50%; bottom: 0; }
+        }
+
+        /* ---- Watermark ---- */
+        .sim-watermark {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            background: rgba(253,252,251,.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(38,40,42,.08);
+            border-radius: 50px;
+            font-family: var(--font-body);
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+        .sim-watermark img { height: 16px; }
+    </style>
 </head>
-<body>
+<body data-step="upload">
 
-    <!-- ==========================================================================
-       HEADER & NAVIGATION
-       ========================================================================== -->
-    <header id="main-header">
-        <div class="container nav-container">
-            <a href="index.html" class="logo" id="header-logo">
-                <img src="logo-horizontal.svg" alt="Memoriarte Logo" style="height: 28px; width: auto;">
-            </a>
-
-            <nav>
-                <ul>
-                    <li>
-                        <a href="index.html#produtos" id="nav-produtos">Produtos <i class="fa-solid fa-chevron-down" style="font-size: 10px;"></i></a>
-                        <div class="dropdown-menu">
-                            <a href="#criar-studio-anchor" class="btn-open-polaroid-customizer" id="dropdown-polaroids">Polaroids</a>
-                            <a href="#" class="btn-open-magnet-customizer" id="dropdown-imas">Ímãs de Geladeira</a>
-                            <a href="#" id="dropdown-kits">Kits Promocionais</a>
-                        </div>
-                    </li>
-                    <li><a href="index.html#como-funciona" id="nav-como-funciona">Como funciona</a></li>
-                    <li><a href="index.html#inspiracao" id="nav-inspiracoes">Inspirações</a></li>
-                    <li><a href="criar.html" id="nav-criar" style="color: var(--accent-teal);">Criar Polaroids</a></li>
-                    <li><a href="index.html#ajuda" id="nav-ajuda">FAQ</a></li>
-                </ul>
-            </nav>
-
-            <div class="header-actions">
-                <button class="icon-btn" id="btn-search" aria-label="Buscar"><i class="fa-solid fa-magnifying-glass"></i></button>
-                <button class="icon-btn" id="btn-profile" aria-label="Minha Conta"><i class="fa-regular fa-user"></i></button>
-                <button class="icon-btn" id="btn-cart" aria-label="Carrinho">
-                    <i class="fa-solid fa-cart-shopping"></i>
-                    <span class="cart-badge" id="cart-counter">0</span>
-                </button>
-                <button class="btn-primary btn-open-polaroid-customizer" id="btn-create-now" style="padding: 10px 22px; font-size: 13px;">Criar agora</button>
-                <button class="menu-trigger icon-btn" id="btn-mobile-menu" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
-            </div>
-        </div>
-    </header>
-
-    <!-- ==========================================================================
-       BREADCRUMB
-       ========================================================================== -->
-    <nav class="breadcrumb-bar" aria-label="breadcrumb">
-        <div class="container">
-            <ol class="breadcrumb">
-                <li><a href="index.html">Início</a></li>
-                <li><span class="breadcrumb-current">Criar suas Polaroids</span></li>
-            </ol>
-        </div>
-    </nav>
-
-    <!-- ==========================================================================
-       HERO = ESTÚDIO DE CRIAÇÃO (o assistente de 4 passos acontece direto na
-       hero, sem precisar rolar a página — antes era um popup, depois virou uma
-       sessão separada; agora é a própria hero)
-       ========================================================================== -->
-    <section class="criar-hero-section" id="criar-studio-anchor">
-        <!-- Bokeh background elements (mesmo efeito da hero da index.html) -->
-        <div class="hero-bokeh-wrapper">
+    <!-- ================================================================
+         ANIMATED STAGE BACKGROUND (same hero as insta_simulator.html)
+         ================================================================ -->
+    <div id="sim-stage">
+        <div id="sim-bokeh-wrapper">
             <div class="bokeh-orb orb-1"></div>
             <div class="bokeh-orb orb-2"></div>
             <div class="bokeh-orb orb-3"></div>
             <div class="bokeh-orb orb-4"></div>
         </div>
+        <div id="sim-particles"></div>
 
-        <div class="container">
-            <div class="criar-hero-intro">
-                <div class="hero-tag"><span>📸</span> Personalize em minutos</div>
-                <h1 class="hero-title">Crie sua Polaroid <span class="accent-text">personalizada</span></h1>
-                <p class="hero-desc">Escolha o tamanho, a moldura e escreva a legenda perfeita. Sua memória, do seu jeito, impressa com qualidade profissional e entregue na sua porta.</p>
-                <div class="criar-hero-trust-row">
-                    <span><i class="fa-solid fa-star"></i> 4.9/5 · +500 avaliações reais</span>
-                    <span><i class="fa-solid fa-truck"></i> Envio em 1–3 dias úteis</span>
-                    <span><i class="fa-solid fa-lock"></i> Compra 100% segura</span>
-                </div>
-            </div>
+        <!-- Mockup Preview -->
+        <div id="sim-preview-wrap">
+            <div id="sim-preview-inner">
+                <div class="sim-card-glow"></div>
 
-            <div class="criar-studio-box">
-                <!-- Stepper: mostra em qual dos 4 passos o usuário está -->
-                <div class="studio-stepper">
-                    <h2 class="studio-stepper-title">Crie sua Polaroid em 4 passos</h2>
-                    <div class="stepper-steps" id="studio-stepper-steps">
-                        <div class="stepper-step active" data-step="1">
-                            <div class="stepper-circle">1</div>
-                            <span class="stepper-label">Envie suas fotos</span>
-                        </div>
-                        <div class="stepper-connector"></div>
-                        <div class="stepper-step" data-step="2">
-                            <div class="stepper-circle">2</div>
-                            <span class="stepper-label">Escolha o tamanho</span>
-                        </div>
-                        <div class="stepper-connector"></div>
-                        <div class="stepper-step" data-step="3">
-                            <div class="stepper-circle">3</div>
-                            <span class="stepper-label">Escreva a legenda</span>
-                        </div>
-                        <div class="stepper-connector"></div>
-                        <div class="stepper-step" data-step="4">
-                            <div class="stepper-circle">4</div>
-                            <span class="stepper-label">Escolha o fundo</span>
-                        </div>
-                    </div>
+                <!-- Empty state: shown until a photo is uploaded -->
+                <div id="sim-empty-state">
+                    <i class="fa-regular fa-image"></i>
+                    <h3>Sua polaroid aparece aqui</h3>
+                    <p>Envie uma foto no painel ao lado para começar a criar o seu mockup.</p>
                 </div>
 
-                <div class="criar-studio-columns">
-                    <!-- Controls (Left) -->
-                    <div class="customizer-controls">
-
-                        <!-- Passo 1: Fotos -->
-                        <div class="step-panel active" data-step-panel="1">
-                            <div class="control-group">
-                                <span class="control-label">1. Envie suas fotos</span>
-                                <p class="step-panel-hint">Escolha a foto que vai virar sua Polaroid.</p>
-                                <div class="upload-btn-wrapper">
-                                    <button class="btn-upload">
-                                        <i class="fa-solid fa-cloud-arrow-up" style="font-size: 20px;"></i>
-                                        <span>Carregar imagem</span>
-                                        <span style="font-size: 10px; font-weight: normal; color: var(--text-muted);">PNG ou JPG</span>
-                                    </button>
-                                    <input type="file" id="polaroid-file-input" accept="image/*" aria-label="Carregar foto para polaroid">
-                                </div>
-                            </div>
-                            <div class="step-panel-nav">
-                                <span></span>
-                                <button type="button" class="btn-primary btn-step-next" data-goto="2">Avançar <i class="fa-solid fa-arrow-right"></i></button>
-                            </div>
-                        </div>
-
-                        <!-- Passo 2: Tamanho -->
-                        <div class="step-panel" data-step-panel="2">
-                            <div class="control-group">
-                                <span class="control-label">2. Escolha o tamanho</span>
-                                <p class="step-panel-hint">Troque de tamanho a qualquer momento.</p>
-                                <div class="selector-grid" id="polaroid-size-selector">
-                                    <div class="selector-option active" data-size="normal" data-price="0.89">
-                                        Polaroid Normal<br><span style="font-size: 9px; font-weight: normal;">R$ 0,89/un</span>
-                                    </div>
-                                    <div class="selector-option" data-size="instax" data-price="0.99">
-                                        Instax Mini<br><span style="font-size: 9px; font-weight: normal;">R$ 0,99/un</span>
-                                    </div>
-                                    <div class="selector-option" data-size="instax-square" data-price="1.09">
-                                        Instax Quadrada<br><span style="font-size: 9px; font-weight: normal;">R$ 1,09/un</span>
-                                    </div>
-                                    <div class="selector-option" data-size="horizontal" data-price="1.19">
-                                        Polaroid Horiz.<br><span style="font-size: 9px; font-weight: normal;">R$ 1,19/un</span>
-                                    </div>
-                                    <div class="selector-option" data-size="mini" data-price="0.79">
-                                        Mini Polaroid<br><span style="font-size: 9px; font-weight: normal;">R$ 0,79/un</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="step-panel-nav">
-                                <button type="button" class="btn-step-back" data-goto="1"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
-                                <button type="button" class="btn-primary btn-step-next" data-goto="3">Avançar <i class="fa-solid fa-arrow-right"></i></button>
-                            </div>
-                        </div>
-
-                        <!-- Passo 3: Legenda + fonte -->
-                        <div class="step-panel" data-step-panel="3">
-                            <div class="control-group">
-                                <span class="control-label">3. Escreva a legenda</span>
-                                <input type="text" placeholder="Escreva algo especial..." class="text-input" id="polaroid-caption-input" maxlength="30" aria-label="Legenda da polaroid">
-                            </div>
-                            <div class="control-group">
-                                <span class="control-label">Estilo da fonte</span>
-                                <p class="step-panel-hint">Mais opções de fonte em breve — por enquanto, escolha uma destas.</p>
-                                <div class="font-selector-grid" id="polaroid-font-selector">
-                                    <div class="font-option active" data-font="handwritten">Aa</div>
-                                    <div class="font-option" data-font="elegant">Aa</div>
-                                    <div class="font-option" data-font="bold">Aa</div>
-                                    <div class="font-option" data-font="typewriter">Aa</div>
-                                    <div class="font-option" data-font="clean">Aa</div>
-                                </div>
-                            </div>
-                            <div class="step-panel-nav">
-                                <button type="button" class="btn-step-back" data-goto="2"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
-                                <button type="button" class="btn-primary btn-step-next" data-goto="4">Avançar <i class="fa-solid fa-arrow-right"></i></button>
-                            </div>
-                        </div>
-
-                        <!-- Passo 4: Fundo da polaroid -->
-                        <div class="step-panel" data-step-panel="4">
-                            <div class="control-group">
-                                <span class="control-label">4. Escolha o fundo</span>
-                                <div class="selector-grid" id="polaroid-frame-selector">
-                                    <div class="selector-option active" data-frame="classic">Branco Clássico</div>
-                                    <div class="selector-option" data-frame="vintage">Papel Vintage</div>
-                                    <div class="selector-option" data-frame="pink">Rosa Degradê</div>
-                                    <div class="selector-option" data-frame="dark">Preto Minimalista</div>
-                                    <div class="selector-option" data-frame="floral">Floral Fofo</div>
-                                </div>
-                            </div>
-                            <div class="step-panel-nav">
-                                <button type="button" class="btn-step-back" data-goto="3"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
-                                <button class="btn-primary" id="btn-add-polaroid-to-cart">Adicionar ao Carrinho <i class="fa-solid fa-cart-plus"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Live Preview (Right) -->
-                    <div class="customizer-preview" id="polaroid-preview-area">
-                        <div class="preview-card-container" id="polaroid-3d-wrapper">
-                            <!-- Preview Polaroid generated strictly in HTML/CSS -->
-                            <div class="polaroid-card polaroid-normal live-polaroid-preview frame-classic" id="polaroid-live-card">
-                                <div class="photo-container">
-                                    <img src="assets/couple.jpg" alt="Foto para prévia" id="polaroid-preview-img">
-                                    <div class="placeholder-msg" id="polaroid-upload-tip">Arraste uma foto ou use padrão</div>
-                                </div>
-                                <div class="caption" id="polaroid-preview-caption">Sua legenda aqui</div>
-                            </div>
-                        </div>
-                    </div>
+                <!-- MorphCard (same structure as insta_simulator.html), rendered as polaroid -->
+                <div class="morph-card" id="sim-morph-card">
+                    <div class="morph-header"></div>
+                    <div class="morph-image"></div>
+                    <div class="morph-footer"></div>
                 </div>
             </div>
         </div>
-    </section>
+    </div>
 
-    <!-- ==========================================================================
-       SIZES COMPARISON SECTION (cópia idêntica da home)
-       ========================================================================== -->
-    <section class="sizes-section" id="tamanhos">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title" id="sizes-heading">Escolha o tamanho <span class="accent-text">perfeito</span> <i class="fa-regular fa-heart"></i></h2>
-                <p class="section-subtitle" id="sizes-subtitle">Todos os formatos lado a lado — veja as diferenças de tamanho, clique em um formato para comparar ou clique em "Restaurar" para voltar.</p>
+    <!-- ================================================================
+         CONTROL PANEL
+         ================================================================ -->
+    <aside id="sim-panel">
+        <!-- Header -->
+        <div id="sim-panel-header">
+            <div class="sim-logo">
+                <img src="logo-horizontal.svg" alt="Memoriarte" onerror="this.style.display='none'">
+                <span class="sim-logo-badge">Simulador</span>
             </div>
-
-            <!-- Single-row display, polaroids bottom-aligned with slight initial rotation -->
-            <div class="sizes-lineup" id="sizes-lineup">
-
-                <!-- Mini -->
-                <div class="lineup-item" id="lineup-mini" data-size="mini">
-                    <div class="lineup-card-wrap">
-                        <div class="polaroid-card polaroid-mini frame-dark lineup-demo-card" id="lineup-card-mini">
-                            <div class="photo-container">
-                                <img src="assets/pet.jpg" alt="Mini Polaroid">
-                            </div>
-                            <div class="caption">Mini ♥</div>
-                        </div>
-                    </div>
-                    <div class="lineup-info">
-                        <span class="lineup-name">Mini Polaroid</span>
-                        <span class="lineup-dims">4,6 × 4,6 cm</span>
-                        <span class="lineup-img-dims">Foto: 3,4 × 3,4 cm</span>
-                    </div>
-                </div>
-
-                <!-- Instax Mini -->
-                <div class="lineup-item" id="lineup-instax" data-size="instax">
-                    <div class="lineup-card-wrap">
-                        <div class="polaroid-card polaroid-instax frame-vintage lineup-demo-card" id="lineup-card-instax">
-                            <div class="photo-container">
-                                <img src="assets/travel.jpg" alt="Instax Mini">
-                            </div>
-                            <div class="caption">Instax Mini</div>
-                        </div>
-                    </div>
-                    <div class="lineup-info">
-                        <span class="lineup-name">Instax Mini</span>
-                        <span class="lineup-dims">5,4 × 8,6 cm</span>
-                        <span class="lineup-img-dims">Foto: 4,6 × 6,2 cm</span>
-                    </div>
-                </div>
-
-                <!-- Instax Square -->
-                <div class="lineup-item" id="lineup-square" data-size="instax-square">
-                    <div class="lineup-card-wrap">
-                        <div class="polaroid-card polaroid-instax-square frame-pink lineup-demo-card" id="lineup-card-square">
-                            <div class="photo-container">
-                                <img src="assets/friends.jpg" alt="Instax Square">
-                            </div>
-                            <div class="caption">Square</div>
-                        </div>
-                    </div>
-                    <div class="lineup-info">
-                        <span class="lineup-name">Instax Square</span>
-                        <span class="lineup-dims">6,2 × 6,2 cm</span>
-                        <span class="lineup-img-dims">Foto: 6,2 × 6,2 cm</span>
-                    </div>
-                </div>
-
-                <!-- Horizontal -->
-                <div class="lineup-item" id="lineup-horizontal" data-size="horizontal">
-                    <div class="lineup-card-wrap">
-                        <div class="polaroid-card polaroid-horizontal frame-floral lineup-demo-card" id="lineup-card-horizontal">
-                            <div class="photo-container">
-                                <img src="assets/sunset.jpg" alt="Horizontal">
-                            </div>
-                            <div class="caption">Wide</div>
-                        </div>
-                    </div>
-                    <div class="lineup-info">
-                        <span class="lineup-name">Wide Landscape</span>
-                        <span class="lineup-dims">10,2 × 7,6 cm</span>
-                        <span class="lineup-img-dims">Foto: 9,0 × 6,2 cm</span>
-                    </div>
-                </div>
-
-                <!-- Normal -->
-                <div class="lineup-item" id="lineup-normal" data-size="normal">
-                    <div class="lineup-card-wrap">
-                        <div class="polaroid-card polaroid-normal frame-classic lineup-demo-card" id="lineup-card-normal">
-                            <div class="photo-container">
-                                <img src="assets/couple.jpg" alt="Polaroid Normal">
-                            </div>
-                            <div class="caption">Polaroid ♡</div>
-                        </div>
-                    </div>
-                    <div class="lineup-info">
-                        <span class="lineup-name">Polaroid Normal</span>
-                        <span class="lineup-dims">7,9 × 7,9 cm</span>
-                        <span class="lineup-img-dims">Foto: 7,9 × 7,9 cm</span>
-                    </div>
-                </div>
-
-            </div><!-- /sizes-lineup -->
-
-            <!-- Size Details Box with Slider functionality -->
-            <div class="size-details-slider-wrap">
-                <button class="slider-arrow arrow-prev" id="details-prev" aria-label="Anterior">
-                    <i class="fa-solid fa-chevron-left"></i>
-                </button>
-
-                <div class="size-details-box" id="size-details-box">
-                    <!-- Coluna 1: card (MorphCard) simulando o tamanho físico do formato
-                         selecionado acima — foto/legenda fixas, só o tamanho muda (JS) -->
-                    <div class="details-photo-col">
-                        <div class="morph-card" id="details-size-morph-card">
-                            <div class="morph-header"></div>
-                            <div class="morph-image"></div>
-                            <div class="morph-footer"></div>
-                        </div>
-                    </div>
-                    <!-- Coluna 2: informações do formato selecionado (mesmo conteúdo de sempre) -->
-                    <div class="details-info-col">
-                        <div class="details-box-header">
-                            <span class="details-badge" id="details-badge">CLÁSSICA</span>
-                            <h3 id="details-title">Polaroid Normal</h3>
-                            <p class="details-dims" id="details-dims">7,9 × 7,9 cm</p>
-                        </div>
-                        <div class="details-box-body">
-                            <p id="details-desc">O formato mais amado, com aquela borda branca generosa que virou símbolo de nostalgia. Ideal para decoração e murais.</p>
-                            <div class="details-price-action">
-                                <div class="details-price">A partir de <strong id="details-price-value">R$ 0,89</strong>/un.</div>
-                                <button class="btn-primary btn-open-polaroid-customizer" id="details-btn-cta">
-                                    Personalizar este tamanho <i class="fa-solid fa-arrow-right"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <button class="slider-arrow arrow-next" id="details-next" aria-label="Próximo">
-                    <i class="fa-solid fa-chevron-right"></i>
-                </button>
-            </div>
-
-            <!-- Slider Dots -->
-            <div class="slider-dots" id="slider-dots">
-                <span class="dot active" data-index="0"></span>
-                <span class="dot" data-index="1"></span>
-                <span class="dot" data-index="2"></span>
-                <span class="dot" data-index="3"></span>
-                <span class="dot" data-index="4"></span>
-            </div>
-
-        </div>
-    </section>
-
-    <!-- ==========================================================================
-       TRUST BADGES
-       ========================================================================== -->
-    <section class="trust-badges">
-        <div class="container">
-            <div class="badges-bar">
-                <div class="badge-item" id="badge-clients">
-                    <h3>+ 100 mil</h3>
-                    <p>clientes felizes</p>
-                </div>
-                <div class="badge-item" id="badge-rating">
-                    <h3>4,9/5</h3>
-                    <p>avaliação média</p>
-                </div>
-                <div class="badge-item" id="badge-delivery">
-                    <h3>1–3 dias úteis</h3>
-                    <p>envio expresso</p>
-                </div>
-                <div class="badge-item" id="badge-satisfaction">
-                    <h3>100%</h3>
-                    <p>satisfação garantida</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ==========================================================================
-       CTA DE FECHAMENTO — CROSS-SELL PARA O CATÁLOGO COMPLETO
-       ========================================================================== -->
-    <section class="internal-content-section">
-        <div class="container">
-            <div class="cta-block">
-                <h2>Quer ver outras formas de eternizar suas fotos?</h2>
-                <p>Além das Polaroids, temos ímãs de geladeira, quadros, papelaria personalizada e muito mais no nosso catálogo completo.</p>
-                <a href="index.html#catalogo-completo" class="btn-primary" style="justify-content: center;">
-                    Ver catálogo completo <i class="fa-solid fa-arrow-right"></i>
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <footer>
-        <div class="container footer-grid">
-            <div class="footer-brand">
-                <a href="index.html" class="logo">
-                    <!-- Real SVG logo inline (white/areia version for dark bg) -->
-                    <svg width="180" height="22" viewBox="0 0 186.6637 22.088251" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <linearGradient id="lgInvA"><stop offset="0" stop-color="#fdfcfb"/><stop offset="1" stop-color="#0ad9ff"/></linearGradient>
-                            <linearGradient id="lgInvB"><stop offset="0" stop-color="#fdfcfb"/><stop offset="1" stop-color="#0ad9ff"/></linearGradient>
-                            <linearGradient xlink:href="#lgInvA" id="lgIA" gradientUnits="userSpaceOnUse" x1="457.46286" y1="74.638428" x2="471.5224" y2="88.69809"/>
-                            <linearGradient xlink:href="#lgInvB" id="lgIB" gradientUnits="userSpaceOnUse" x1="459.59079" y1="74.355789" x2="452.56143" y2="67.326561"/>
-                        </defs>
-                        <g transform="translate(-450.4334,-241.70182)">
-                            <g transform="translate(0, -229.83424)">
-                                <path style="fill:#fdfcfb" d="m 273.9315,253.81217 v 0.42209 h 1.26531 c 0.56237,0 0.99344,0.084 1.29337,0.25267 0.31865,0.14997 0.49688,0.45045 0.5344,0.90034 v 12.68112 c 0,1.3497 -0.27151,2.28745 -0.81513,2.81233 -0.54364,0.50614 -1.50005,0.75898 -2.8685,0.75898 v 0.45018 h 8.042 v -0.45018 h -0.1965 c -1.36845,0 -2.31553,-0.25284 -2.84043,-0.75898 -0.50611,-0.50614 -0.75898,-1.44388 -0.75898,-2.81233 v -12.51267 h 0.19751 l 5.44522,11.55216 c -0.0842,0.1459 -0.19343,0.32385 -0.35592,0.56748 -0.0749,0.11253 -0.15987,0.27105 -0.25366,0.47725 l -0.14047,0.25366 c -0.0563,0.11253 -0.0935,0.19638 -0.11234,0.25265 -0.0194,0.0563 -0.0561,0.15987 -0.11234,0.30981 -0.0563,0.13115 -0.0842,0.33743 -0.0842,0.61863 0,0.7873 0.24351,1.36761 0.73091,1.74253 0.50613,0.37492 1.1061,0.56248 1.79969,0.56248 0.71234,0 1.30198,-0.19689 1.77063,-0.59055 0.48738,-0.39367 0.73192,-0.93665 0.73192,-1.63026 0,-0.71232 -0.43107,-1.93093 -1.29339,-3.65554 l -0.63065,-1.37458 5.35399,-9.08572 h 0.1965 v 16.08398 h -2.05219 v 0.45018 h 7.31108 v -0.45018 h -2.3341 v -17.37737 h 2.3341 v -0.45016 h -5.11735 l -5.96257,10.23773 -4.69426,-10.23773 z"/>
-                                <path style="fill:#fdfcfb" d="m 305.03068,258.59265 c -2.0058,0 -3.55185,0.6466 -4.63909,1.94006 -1.08728,1.2747 -1.63127,2.97101 -1.63127,5.08928 0,2.11827 0.5067,3.8249 1.51897,5.11836 1.01229,1.27472 2.49304,1.91199 4.44259,1.91199 1.38718,0 2.53016,-0.4124 3.42996,-1.23722 0.91856,-0.84355 1.52785,-1.95021 1.82777,-3.31866 l -0.50533,-0.0561 c -0.28117,1.12474 -0.7692,2.04385 -1.4628,2.75618 -0.67485,0.71234 -1.62094,1.0678 -2.83942,1.0678 -1.19973,0 -2.11885,-0.46838 -2.7562,-1.40568 -0.61861,-0.95602 -0.92741,-2.19326 -0.92741,-3.71169 v -0.81512 h 1.32144 c 1.5934,0 2.92392,-0.10361 3.99243,-0.30981 2.11828,-0.43115 3.17729,-1.57411 3.17729,-3.42996 0,-1.19973 -0.47772,-2.10017 -1.43374,-2.70003 -0.93728,-0.59987 -2.10925,-0.89936 -3.51519,-0.89936 z m -0.22457,0.47823 c 0.82481,0 1.4341,0.29016 1.82777,0.87128 0.4124,0.56238 0.6186,1.2463 0.6186,2.05237 0,0.80606 -0.11291,1.434 -0.33788,1.88391 -0.22494,0.43115 -0.64668,0.79693 -1.26529,1.09687 -0.59987,0.29993 -1.65888,0.45018 -3.1773,0.45018 h -0.98356 v -0.78706 c 0,-0.95604 0.084,-1.8285 0.25265,-2.61583 0.18742,-0.78731 0.5346,-1.47124 1.04072,-2.05236 0.52489,-0.59987 1.19946,-0.89936 2.02429,-0.89936 z"/>
-                                <path style="fill:#fdfcfb" d="m 320.83394,258.59265 c -0.93728,0 -1.77144,0.28082 -2.50252,0.8432 -0.73108,0.54362 -1.25643,1.26585 -1.57512,2.16565 h -0.16841 v -2.81235 c -1.16223,0.2437 -2.48344,0.36596 -3.96434,0.36596 h -0.59053 v 0.42109 h 1.99619 v 12.09158 h -1.85584 v 0.4221 h 6.21423 v -0.4221 h -1.85584 v -5.08928 c 0,-4.79893 1.2559,-7.1988 3.76784,-7.1988 0.46865,0 0.85306,0.11292 1.15301,0.33788 0.61861,0.52488 0.92741,1.8554 0.92741,3.99242 v 7.95778 h -1.85585 v 0.4221 h 6.07386 v -0.4221 h -1.85584 v -5.08928 c 0,-4.79893 1.25592,-7.1988 3.76784,-7.1988 0.46865,0 0.85307,0.11292 1.15301,0.33788 0.61861,0.52488 0.92841,1.8554 0.92841,3.99242 v 7.95778 h -1.85584 v 0.4221 h 6.21423 v -0.4221 H 333.094 v -7.31108 c 0,-1.96832 -0.2725,-3.42111 -0.81614,-4.35839 -0.54362,-0.93728 -1.62129,-1.40566 -3.23343,-1.40566 -0.9373,0 -1.77145,0.28082 -2.50255,0.8432 -0.73108,0.54362 -1.25541,1.26585 -1.57411,2.16565 h -0.16937 c -0.41241,-2.0058 -1.7336,-3.00885 -3.96434,-3.00885 z"/>
-                                <path style="fill:#fdfcfb" d="m 342.9136,258.59265 c -0.12883,0 -0.25607,0.002 -0.38201,0.008 -1.96139,0.0718 -3.5165,0.68733 -4.66719,1.8448 -1.23409,1.22681 -1.85383,2.91279 -1.85383,5.06122 0,2.14856 0.61956,3.83436 1.85383,5.06122 1.15071,1.15764 2.70565,1.77396 4.66719,1.84581 0.12592,0.004 0.25271,0.008 0.38201,0.008 0.13271,0 0.26382,-0.004 0.39302,-0.008 1.96228,-0.0716 3.51713,-0.68797 4.66818,-1.84584 1.15982,-1.153 1.77602,-2.71224 1.84583,-4.67922 0.004,-0.12592 0.008,-0.25312 0.008,-0.38198 0,-0.12883 -0.002,-0.25607 -0.008,-0.38201 -0.0697,-1.9673 -0.68599,-3.52607 -1.84583,-4.67921 -1.15101,-1.15771 -2.70603,-1.77329 -4.66817,-1.84481 -0.12922,-0.004 -0.26032,-0.008 -0.39303,-0.008 z m 0,3.09909 c 0.7123,0 1.34031,0.0215 1.88392,0.0642 0.52214,0.0409 1.08002,0.13251 1.67135,0.2717 0.16491,0.6061 0.26891,1.17671 0.31081,1.71047 0.0425,0.5436 0.0642,1.17162 0.0642,1.88392 0,0.7123 -0.0215,1.34031 -0.0642,1.88392 -0.0411,0.5245 -0.14279,1.08407 -0.30278,1.67839 -0.59438,0.16007 -1.15484,0.2626 -1.67938,0.30379 -0.54361,0.0425 -1.17162,0.0632 -1.88392,0.0632 -0.54361,0.0425 -1.17162,0.0632 -1.88392,0.0632 -0.71232,0 -1.34034,-0.0204 -1.88392,-0.0632 -0.53406,-0.0419 -1.10404,-0.14667 -1.71047,-0.31182 -0.13911,-0.59125 -0.23072,-1.14826 -0.27172,-1.67036 -0.0425,-0.54361 -0.0632,-1.17162 -0.0632,-1.88392 0,-0.7123 0.0206,-1.34032 0.0632,-1.88392 0.0417,-0.53167 0.13523,-1.10005 0.27875,-1.70344 0.60372,-0.14358 1.1715,-0.23696 1.70344,-0.27873 0.54358,-0.0425 1.1716,-0.0642 1.88392,-0.0642 z"/>
-                                <path style="fill:#fdfcfb" d="m 365.49956,253.24969 c -0.46865,0 -0.8614,0.15949 -1.18007,0.47826 -0.29994,0.31867 -0.45019,0.71245 -0.45019,1.18108 0,0.46864 0.15017,0.8624 0.45019,1.18107 0.31867,0.29995 0.71142,0.45018 1.18007,0.45018 0.46863,0 0.8624,-0.15017 1.18109,-0.45018 0.31866,-0.31867 0.47824,-0.71243 0.47824,-1.18107 0,-0.46863 -0.15949,-0.86241 -0.47824,-1.18108 -0.31869,-0.3187 -0.71246,-0.47826 -1.18109,-0.47826 z"/>
-                                <path style="fill:#fdfcfb" d="m 400.98622,255.44342 c -0.46866,2.47445 -1.78152,3.71169 -3.9373,3.71169 h -0.1965 v 0.42109 h 1.99622 v 8.94235 c 0,1.42467 0.15948,2.47437 0.47823,3.14923 0.33744,0.65611 1.05865,0.98456 2.16467,0.98456 0.78732,0 1.48156,-0.30048 2.08142,-0.90034 0.59987,-0.61861 1.07758,-1.37815 1.43374,-2.27795 l -0.45016,-0.16841 c -0.28119,0.63735 -0.64598,1.228 -1.09587,1.77164 -0.43115,0.54362 -0.88187,0.81513 -1.35053,0.81513 -0.18742,0 -0.33664,-0.0466 -0.44917,-0.14047 -0.2062,-0.1688 -0.30981,-1.04017 -0.30981,-2.61482 v -9.56097 h 3.40289 v -0.4211 h -3.40289 v -3.71169 z"/>
-                            </g>
-                            <g transform="translate(0, -229.83424)">
-                                <path style="fill:url(#lgInvA)" d="m 464.49217,74.638428 c -0.12883,0 -0.25607,0.002 -0.382,0.008 -1.96139,0.0718 -3.51651,0.68733 -4.66719,1.84483 -1.15786,1.15106 -1.7743,2.70588 -1.84581,4.6682 -0.006,0.1296 -0.008,0.26035 -0.008,0.39302 0,0.13271 0.004,0.26346 0.008,0.39303 0.0336,0.92191 0.18942,1.75309 0.4632,2.49552 l 2.67499,-1.31944 c -0.0285,-0.47102 -0.0461,-0.98447 -0.0461,-1.56911 0,-0.7123 0.0205,-1.34031 0.0631,-1.88391 0.0417,-0.53167 0.13523,-1.10005 0.27873,-1.70345 0.60374,-0.14357 1.17152,-0.23697 1.70346,-0.27872 0.54358,-0.0425 1.1716,-0.0642 1.88392,-0.0642 0.7123,0 1.34032,0.0217 1.88392,0.0642 0.52214,0.0409 1.08002,0.13251 1.67135,0.2717 0.12918,0.47472 0.21986,0.927 0.27372,1.35755 l 2.48549,-1.22721 c -1.15101,-1.15771 -2.70603,-1.77331 -4.66818,-1.84483 z m 6.55811,4.14082 -2.67499,1.32045 c 0.0287,0.47084 0.0471,0.98371 0.0471,1.56809 0,0.7123 -0.0215,1.34032 -0.0642,1.88392 -0.0411,0.52426 -0.1428,1.08439 -0.30279,1.67838 -0.59438,0.16006 -1.15484,0.2626 -1.67938,0.30379 -0.5436,0.0425 -1.17162,0.0642 -1.88392,0.0642 -0.71232,0 -1.34034,-0.0217 -1.88392,-0.0642 -0.53405,-0.0419 -1.10404,-0.14668 -1.71047,-0.31181 l -2.48349,1.22521 c 1.15068,1.1575 2.7058,1.77298 4.66719,1.84483 z"/>
-                            </g>
-                        </g>
-                    </svg>
-                </a>
-                <p>Transformamos suas fotos em lembranças tangíveis que ficam para sempre com você.</p>
-                <div class="social-links">
-                    <a href="#" class="social-icon" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="#" class="social-icon" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
-                    <a href="#" class="social-icon" aria-label="Pinterest"><i class="fa-brands fa-pinterest"></i></a>
-                    <a href="#" class="social-icon" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
-                </div>
-            </div>
-
-            <div class="footer-col">
-                <h4>Produtos</h4>
-                <ul>
-                    <li><a href="criar.html">Polaroids</a></li>
-                    <li><a href="#" class="btn-open-magnet-customizer">Ímãs de geladeira</a></li>
-                    <li><a href="index.html#catalogo-completo">Ver catálogo completo</a></li>
-                    <li><a href="index.html#catalogo-completo">Presentes criativos</a></li>
-                </ul>
-            </div>
-
-            <div class="footer-col">
-                <h4>Institucional</h4>
-                <ul>
-                    <li><a href="index.html#nossa-historia">Sobre nós</a></li>
-                    <li><a href="index.html#como-funciona">Como funciona</a></li>
-                    <li><a href="home4.html">Para o seu negócio</a></li>
-                    <li><a href="#">Trabalhe conosco</a></li>
-                </ul>
-            </div>
-
-            <div class="footer-col">
-                <h4>Ajuda</h4>
-                <ul>
-                    <li><a href="#">Perguntas frequentes</a></li>
-                    <li><a href="#">Prazos e entregas</a></li>
-                    <li><a href="#">Trocas e devoluções</a></li>
-                    <li><a href="#">Fale conosco</a></li>
-                </ul>
-            </div>
-
-            <div class="footer-col">
-                <h4>Newsletter</h4>
-                <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;">Receba novidades e descontos exclusivos!</p>
-                <form class="newsletter-form" id="newsletter-form" onsubmit="event.preventDefault(); alert('Inscrito com sucesso! Aproveite seus 5% off.');">
-                    <input type="email" placeholder="Seu melhor e-mail" aria-label="E-mail para newsletter" required>
-                    <button type="submit" aria-label="Inscrever"><i class="fa-solid fa-paper-plane"></i></button>
-                </form>
+            <h2 id="panel-title">Criar Polaroid</h2>
+            <p id="panel-subtitle">Passo 1 de 2 — Envie sua foto</p>
+            <div class="sim-step-dots" id="step-dots">
+                <div class="sim-step-dot current" data-step="upload"></div>
+                <div class="sim-step-dot" data-step="caption"></div>
+                <div class="sim-step-dot" data-step="editor"></div>
             </div>
         </div>
 
-        <div class="container footer-bottom">
-            <p>&copy; 2026 Ateliê Memoriarte. Todos os direitos reservados.</p>
-            <div class="footer-security">
-                <span><i class="fa-solid fa-lock"></i> Site 100% seguro</span>
-                <span><i class="fa-solid fa-shield-halved"></i> Ambiente SSL</span>
-            </div>
-        </div>
-    </footer>
-
-    <!-- ==========================================================================
-       CART SLIDE-OVER DRAWER
-       ========================================================================== -->
-    <div class="cart-overlay" id="cart-drawer-overlay"></div>
-    <div class="cart-drawer" id="cart-drawer">
-        <div class="cart-header">
-            <h3>Seu Carrinho</h3>
-            <button class="close-cart-btn" id="btn-close-cart" aria-label="Fechar Carrinho"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-
-        <div class="cart-items" id="cart-drawer-items-list">
-            <div class="cart-empty-message" id="cart-empty-msg">
-                <i class="fa-regular fa-folder-open"></i>
-                <p>Seu carrinho está vazio.</p>
-                <p style="font-size: 11px; margin-top: 6px;">Adicione polaroids ou ímãs personalizados para começar!</p>
-            </div>
-        </div>
-
-        <div class="cart-footer">
-            <div class="cart-coupon-apply">
-                <input type="text" placeholder="Cupom de desconto" id="cart-coupon-input" aria-label="Código do cupom">
-                <button class="btn-apply-coupon" id="btn-apply-cart-coupon">Aplicar</button>
-            </div>
-            <div class="cart-summary-row">
-                <span>Subtotal</span>
-                <span id="cart-subtotal">R$ 0,00</span>
-            </div>
-            <div class="cart-summary-row" id="cart-discount-row" style="display: none; color: var(--accent-caramel);">
-                <span>Desconto (5%)</span>
-                <span id="cart-discount">- R$ 0,00</span>
-            </div>
-            <div class="cart-summary-row total">
-                <span>Total</span>
-                <span id="cart-total">R$ 0,00</span>
-            </div>
-            <button class="btn-primary" id="btn-checkout" style="width: 100%; justify-content: center; border-radius: 50px;">
-                Finalizar Pedido <i class="fa-solid fa-lock"></i>
+        <!-- Tab switcher (only visible in the editor step) -->
+        <div class="sim-mode-switcher" id="sim-mode-switcher">
+            <button class="sim-mode-btn active" id="btn-tab-tamanhos" data-tab="tamanhos">
+                <i class="fa-solid fa-crop-simple"></i>
+                Tamanhos
+            </button>
+            <button class="sim-mode-btn" id="btn-tab-legenda" data-tab="legenda">
+                <i class="fa-regular fa-pen-to-square"></i>
+                Legenda
+            </button>
+            <button class="sim-mode-btn" id="btn-tab-fundo" data-tab="fundo">
+                <i class="fa-solid fa-image"></i>
+                Fundo
             </button>
         </div>
-    </div>
 
-    <!-- ==========================================================================
-       FRIDGE MAGNET CUSTOMIZER MODAL
-       ========================================================================== -->
-    <div class="modal-overlay" id="magnet-customizer-modal">
-        <div class="modal-content">
-            <button class="close-modal-btn" id="btn-close-magnet-modal" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+        <!-- Scrollable body -->
+        <div id="sim-panel-body">
 
-            <!-- Controls (Left) -->
-            <div class="customizer-controls">
-                <h3>Criar seus Ímãs</h3>
+            <!-- ============== STEP 1: Upload ============== -->
+            <div class="step-block" id="panel-step-upload">
+                <div class="sim-section">
+                    <div class="sim-section-title"><i class="fa-regular fa-images"></i> Sua foto</div>
+                    <div class="sim-upload-zone" id="sim-upload-zone">
+                        <input type="file" id="input-photo" accept="image/*">
+                        <div class="sim-upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                        <div class="sim-upload-label">Arraste ou clique para enviar</div>
+                        <div class="sim-upload-hint">PNG, JPG, WEBP · máx 10 MB</div>
+                    </div>
+                </div>
+            </div>
 
-                <div class="control-group">
-                    <span class="control-label">1. Escolha sua foto</span>
-                    <div class="upload-btn-wrapper">
-                        <button class="btn-upload">
-                            <i class="fa-solid fa-cloud-arrow-up" style="font-size: 20px;"></i>
-                            <span>Carregar imagem</span>
-                            <span style="font-size: 10px; font-weight: normal; color: var(--text-muted);">PNG ou JPG</span>
-                        </button>
-                        <input type="file" id="magnet-file-input" accept="image/*" aria-label="Carregar foto para ímã">
+            <!-- ============== STEP 2: Legenda inicial ============== -->
+            <div class="step-block" id="panel-step-caption">
+                <div class="sim-section">
+                    <div class="sim-section-title"><i class="fa-regular fa-pen-to-square"></i> Legenda</div>
+                    <div class="sim-photo-preview-row">
+                        <img class="sim-photo-preview-thumb" id="step2-photo-thumb" src="" alt="Foto enviada">
+                        <div class="sim-photo-preview-info">
+                            <div class="sim-photo-preview-name" id="step2-photo-name">foto.jpg</div>
+                            <button class="sim-photo-preview-change" id="btn-step2-change-photo">Trocar foto</button>
+                        </div>
+                    </div>
+                    <label class="sim-label" for="input-caption-step2">Escreva uma legenda (opcional)</label>
+                    <textarea class="sim-textarea" id="input-caption-step2" placeholder="Ex: Com você, tudo faz sentido ♡" maxlength="140"></textarea>
+                    <p class="sim-hint">Você pode pular esta etapa e adicionar (ou trocar) a legenda depois, na aba "Legenda".</p>
+                </div>
+            </div>
+
+            <!-- ============== STEP 3: Editor ============== -->
+            <div class="step-block" id="panel-step-editor">
+
+                <!-- Tab: Tamanhos -->
+                <div class="sim-tab-panel active" id="tab-tamanhos">
+                    <div class="sim-section">
+                        <div class="sim-section-title"><i class="fa-solid fa-ruler-combined"></i> Formato de impressão</div>
+                        <div class="sim-size-options">
+                            <button class="sim-size-option active" data-size="polaroid">
+                                <span class="sim-size-swatch swatch-polaroid"><span class="sim-size-swatch-photo"></span></span>
+                                <span class="sim-size-text">
+                                    <span class="sim-size-name">Polaroid</span>
+                                    <span class="sim-size-desc">10×7 cm · borda 3 mm · borda inferior 23 mm para a legenda</span>
+                                </span>
+                                <span class="sim-size-check"><i class="fa-solid fa-check"></i></span>
+                            </button>
+                            <button class="sim-size-option" data-size="10x7">
+                                <span class="sim-size-swatch swatch-10x7"><span class="sim-size-swatch-photo"></span></span>
+                                <span class="sim-size-text">
+                                    <span class="sim-size-name">10×7</span>
+                                    <span class="sim-size-desc">10×7 cm · borda de 3 mm igual nos quatro lados</span>
+                                </span>
+                                <span class="sim-size-check"><i class="fa-solid fa-check"></i></span>
+                            </button>
+                            <button class="sim-size-option" data-size="10x7-sem-borda">
+                                <span class="sim-size-swatch swatch-noborder"><span class="sim-size-swatch-photo"></span></span>
+                                <span class="sim-size-text">
+                                    <span class="sim-size-name">10×7 sem borda</span>
+                                    <span class="sim-size-desc">10×7 cm · foto até a borda, sem margem branca</span>
+                                </span>
+                                <span class="sim-size-check"><i class="fa-solid fa-check"></i></span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                <div class="control-group">
-                    <span class="control-label">2. Formato do Ímã</span>
-                    <div class="selector-grid" id="magnet-shape-selector">
-                        <div class="selector-option active" data-shape="square" data-price="1.29">
-                            Quadrado<br><span style="font-size: 10px; font-weight: normal;">R$ 1,29/un</span>
-                        </div>
-                        <div class="selector-option" data-shape="round" data-price="1.49">
-                            Redondo<br><span style="font-size: 10px; font-weight: normal;">R$ 1,49/un</span>
+                <!-- Tab: Legenda -->
+                <div class="sim-tab-panel" id="tab-legenda">
+                    <div class="sim-section">
+                        <div class="sim-section-title"><i class="fa-regular fa-pen-to-square"></i> Legenda da foto</div>
+                        <label class="sim-label" for="input-caption-editor">Texto</label>
+                        <textarea class="sim-textarea" id="input-caption-editor" placeholder="Ex: Com você, tudo faz sentido ♡" maxlength="140"></textarea>
+                        <p class="sim-hint" id="caption-visibility-hint">A legenda aparece escrita à mão na borda inferior do formato Polaroid.</p>
+                    </div>
+                </div>
+
+                <!-- Tab: Fundo -->
+                <div class="sim-tab-panel" id="tab-fundo">
+                    <div class="sim-section">
+                        <div class="sim-section-title"><i class="fa-solid fa-image"></i> Fundo da cena</div>
+                        <div class="sim-bg-picker">
+                            <div class="sim-bg-preview" id="sim-bg-preview-thumb"></div>
+                            <button class="sim-bg-picker-btn">
+                                <i class="fa-solid fa-upload"></i> Escolher imagem
+                                <input type="file" id="input-bg-image" accept="image/*">
+                            </button>
+                            <button class="sim-bg-reset" id="btn-bg-reset" title="Restaurar fundo padrão">
+                                <i class="fa-solid fa-rotate-left"></i>
+                            </button>
                         </div>
                     </div>
                 </div>
 
-                <div class="control-group">
-                    <span class="control-label">3. Quantidade</span>
-                    <div class="quantity-customizer">
-                        <div class="quantity-input-wrapper">
-                            <button id="btn-magnet-qty-minus">-</button>
-                            <span id="magnet-customizer-qty">1</span>
-                            <button id="btn-magnet-qty-plus">+</button>
-                        </div>
-                        <div style="font-size: 13px; font-weight: 600;">
-                            Preço unitário: <span id="magnet-unit-price">R$ 1,29</span>
-                        </div>
-                    </div>
-                </div>
+            </div><!-- end #panel-step-editor -->
 
-                <button class="btn-primary" id="btn-add-magnet-to-cart" style="margin-top: 18px; justify-content: center; border-radius: 50px;">
-                    Adicionar ao Carrinho <i class="fa-solid fa-cart-plus"></i>
+        </div><!-- end #sim-panel-body -->
+
+        <!-- Footer -->
+        <div id="sim-panel-footer">
+            <div class="footer-row-block" id="footer-upload">
+                <button class="sim-apply-btn" id="btn-step1-next" disabled>
+                    Continuar
+                    <i class="fa-solid fa-arrow-right"></i>
                 </button>
             </div>
-
-            <!-- Fridge Board Simulator Preview (Right) -->
-            <div class="customizer-preview">
-                <div class="magnet-fridge-board">
-                    <!-- Live magnet photo preview -->
-                    <div class="magnet-card magnet-square" id="magnet-live-card" style="width: 140px; height: 140px; pointer-events: none;">
-                        <img src="assets/sunset.jpg" alt="Preview Pôr do sol" id="magnet-preview-img" style="width: 100%; height: 100%; object-fit: cover;">
-                    </div>
-                </div>
+            <div class="footer-row-block sim-footer-row" id="footer-caption">
+                <button class="sim-btn-secondary" id="btn-step2-skip">Pular</button>
+                <button class="sim-apply-btn" id="btn-step2-next">
+                    Continuar
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
             </div>
-        </div>
-    </div>
-
-    <!-- ==========================================================================
-       CHECKOUT SUCCESS MODAL
-       ========================================================================== -->
-    <div class="modal-overlay" id="checkout-success-modal">
-        <div class="modal-content" style="width: 420px; height: auto; max-height: 80vh; grid-template-columns: 1fr;">
-            <button class="close-modal-btn" id="btn-close-success-modal" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
-            <div class="checkout-success-view">
-                <div class="success-icon"><i class="fa-solid fa-circle-check"></i></div>
-                <h3 style="font-size: 24px; color: var(--text-main); font-family: var(--font-heading);">Pedido Realizado!</h3>
-                <p style="font-size: 13px; color: var(--text-muted);">
-                    Seu pedido de revelação de fotos foi recebido com muito amor. Estamos preparando tudo com carinho para enviar o mais rápido possível!
-                </p>
-                <div style="background: var(--bg-card); border: 1px dashed var(--border-color); border-radius: var(--radius-md); padding: 16px; width: 100%; font-size: 12px; text-align: left; margin: 10px 0;">
-                    <strong>Número do Pedido:</strong> #FA-2026-98174<br>
-                    <strong>Acompanhamento:</strong> Enviado para o seu e-mail.
-                </div>
-                <button class="btn-primary" id="btn-success-close" style="width: 100%; justify-content: center; border-radius: 50px;">
-                    Continuar Navegando
+            <div class="footer-row-block" id="footer-editor">
+                <button class="sim-btn-secondary" id="btn-editor-change-photo" style="width:100%;">
+                    <i class="fa-solid fa-rotate"></i>
+                    Trocar foto
                 </button>
             </div>
         </div>
+    </aside>
+
+    <!-- Panel toggle button -->
+    <button id="sim-panel-toggle" aria-label="Mostrar/Ocultar painel">
+        <i class="fa-solid fa-chevron-left panel-toggle-icon"></i>
+    </button>
+
+    <!-- Toast -->
+    <div id="sim-toast"></div>
+
+    <!-- Watermark -->
+    <div class="sim-watermark">
+        <img src="logo-horizontal.svg" alt="Memoriarte" onerror="this.style.display='none'">
+        Simulador de Mockup
     </div>
 
-    <!-- ==========================================================================
-       GSAP ANIMATIONS & CORE JAVASCRIPT CDN
-       ========================================================================== -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/Draggable.min.js"></script>
+    <!-- ================================================================
+         SCRIPTS
+         ================================================================ -->
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/motion@11/dist/motion.js"></script>
     <script src="morph-card.js"></script>
-    <script src="js/common.js"></script>
-    <script src="js/customizer.js"></script>
+
+    <script>
+    // ================================================================
+    // CRIAR (WIZARD) — Main JS
+    // Reuses MorphCard component (morph-card.js) in "polaroid" mode only —
+    // no Instagram/profile rendering, no morph animation.
+    // ================================================================
+
+    // ---------- Particles (same config as insta_simulator.html) ----------
+    (function initParticles() {
+        if (typeof particlesJS === 'undefined') return;
+        particlesJS('sim-particles', {
+            particles: {
+                number: { value: 35, density: { enable: true, value_area: 800 } },
+                color: { value: '#c97c54' },
+                shape: { type: 'circle' },
+                opacity: { value: 0.22, random: true, anim: { enable: true, speed: 0.5, opacity_min: 0.04, sync: false } },
+                size: { value: 6, random: true, anim: { enable: true, speed: 2, size_min: 2, sync: false } },
+                line_linked: { enable: false },
+                move: { enable: true, speed: 1.1, direction: 'top', random: true, straight: false, out_mode: 'out', bounce: false }
+            },
+            interactivity: {
+                detect_on: 'canvas',
+                events: { onhover: { enable: true, mode: 'bubble' }, onclick: { enable: false }, resize: true },
+                modes: { bubble: { distance: 120, size: 8, duration: 2, opacity: 0.4, speed: 3 } }
+            },
+            retina_detect: true
+        });
+    })();
+
+    // ---------- Print size presets ----------
+    // Referência de escala: 1 cm = 32px (mesma escala do card "normal" padrão
+    // do simulador, que tinha 320px = 10cm de largura). 1mm = 3.2px.
+    const CM = 32;
+    const MM = CM / 10;
+    const SIZE_PRESETS = {
+        polaroid: {
+            label: 'Polaroid',
+            width: 10 * CM, height: 7 * CM,
+            paddingTop: 3 * MM, paddingRight: 3 * MM, paddingBottom: 23 * MM, paddingLeft: 3 * MM,
+            radius: 3, rotate: 0,
+            showCaption: true
+        },
+        '10x7': {
+            label: '10×7',
+            width: 10 * CM, height: 7 * CM,
+            paddingTop: 3 * MM, paddingRight: 3 * MM, paddingBottom: 3 * MM, paddingLeft: 3 * MM,
+            radius: 3, rotate: 0,
+            showCaption: false
+        },
+        '10x7-sem-borda': {
+            label: '10×7 sem borda',
+            width: 10 * CM, height: 7 * CM,
+            paddingTop: 0, paddingRight: 0, paddingBottom: 0, paddingLeft: 0,
+            radius: 2, rotate: 0,
+            showCaption: false
+        }
+    };
+
+    // ---------- State ----------
+    const state = {
+        step: 'upload',          // 'upload' | 'caption' | 'editor'
+        tab: 'tamanhos',         // 'tamanhos' | 'legenda' | 'fundo'
+        photoSrc: null,
+        photoName: '',
+        caption: '',
+        sizeKey: 'polaroid',
+        customBgUrl: null,
+    };
+
+    // ---------- MorphCard instance ----------
+    const cardEl    = document.getElementById('sim-morph-card');
+    const emptyState = document.getElementById('sim-empty-state');
+    const morphCard  = new MorphCard(cardEl);
+
+    // ---------- Render the polaroid card from current state ----------
+    function renderCard(animated = false) {
+        if (!state.photoSrc) return;
+
+        const preset = SIZE_PRESETS[state.sizeKey];
+        const data = {
+            photo: state.photoSrc,
+            caption: preset.showCaption ? state.caption : ''
+        };
+        const options = {
+            width: preset.width,
+            height: preset.height,
+            paddingTop: preset.paddingTop,
+            paddingRight: preset.paddingRight,
+            paddingBottom: preset.paddingBottom,
+            paddingLeft: preset.paddingLeft,
+            radius: preset.radius,
+            rotate: preset.rotate
+        };
+
+        cardEl.style.maxWidth = 'none';
+        morphCard.renderAsPolaroid(data, 'normal', options);
+
+        // renderAsPolaroid always writes a (possibly empty) caption <p> into the
+        // footer — when this size has no room for a caption, drop it entirely so
+        // it doesn't add its own margin/height at the bottom of the card.
+        if (!preset.showCaption) morphCard.footer.innerHTML = '';
+
+        emptyState.classList.add('is-hidden');
+        cardEl.classList.add('is-visible');
+
+        if (animated && typeof Motion !== 'undefined') {
+            Motion.animate(cardEl, { opacity: [0, 1], scale: [0.93, 1], y: [16, 0] },
+                { duration: 0.6, easing: [0.22, 1, 0.36, 1] });
+        }
+    }
+
+    // ---------- Step navigation ----------
+    const stepDots = document.querySelectorAll('.sim-step-dot');
+    const panelTitle = document.getElementById('panel-title');
+    const panelSubtitle = document.getElementById('panel-subtitle');
+
+    function goToStep(step) {
+        state.step = step;
+        document.body.dataset.step = step;
+
+        stepDots.forEach(dot => {
+            dot.classList.remove('current', 'done');
+            const order = ['upload', 'caption', 'editor'];
+            if (order.indexOf(dot.dataset.step) < order.indexOf(step)) dot.classList.add('done');
+            else if (dot.dataset.step === step) dot.classList.add('current');
+        });
+
+        if (step === 'upload') {
+            panelTitle.textContent = 'Criar Polaroid';
+            panelSubtitle.textContent = 'Passo 1 de 2 — Envie sua foto';
+        } else if (step === 'caption') {
+            panelTitle.textContent = 'Criar Polaroid';
+            panelSubtitle.textContent = 'Passo 2 de 2 — Escreva uma legenda';
+        } else {
+            panelTitle.textContent = 'Editar Mockup';
+            panelSubtitle.textContent = 'Ajuste tamanho, legenda e fundo';
+        }
+    }
+
+    // ---------- Panel toggle ----------
+    const panel       = document.getElementById('sim-panel');
+    const panelToggle = document.getElementById('sim-panel-toggle');
+    const previewWrap = document.getElementById('sim-preview-wrap');
+    panelToggle.addEventListener('click', () => {
+        panel.classList.toggle('collapsed');
+        const isCollapsed = panel.classList.contains('collapsed');
+        previewWrap.style.left = isCollapsed ? '0' : '360px';
+        previewWrap.style.transition = 'left .45s cubic-bezier(.22,1,.36,1)';
+    });
+
+    // ---------- Toast ----------
+    function showToast(msg, duration = 2200) {
+        const toast = document.getElementById('sim-toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => toast.classList.remove('show'), duration);
+    }
+
+    // ================================================================
+    // STEP 1 — Upload
+    // ================================================================
+    const uploadZone   = document.getElementById('sim-upload-zone');
+    const photoInput   = document.getElementById('input-photo');
+    const btnStep1Next = document.getElementById('btn-step1-next');
+
+    ['dragenter', 'dragover'].forEach(ev => uploadZone.addEventListener(ev, e => {
+        e.preventDefault();
+        uploadZone.classList.add('dragover');
+    }));
+    ['dragleave', 'drop'].forEach(ev => uploadZone.addEventListener(ev, () => uploadZone.classList.remove('dragover')));
+
+    function setPhotoFile(file) {
+        if (!file || !file.type.startsWith('image/')) return;
+        const url = URL.createObjectURL(file);
+        state.photoSrc = url;
+        state.photoName = file.name || 'foto.jpg';
+        btnStep1Next.disabled = false;
+
+        // Live preview thumbnail on step 2
+        document.getElementById('step2-photo-thumb').src = url;
+        document.getElementById('step2-photo-name').textContent = state.photoName;
+
+        renderCard(true);
+        showToast('📸 Foto carregada!');
+    }
+
+    photoInput.addEventListener('change', e => setPhotoFile(e.target.files[0]));
+    uploadZone.addEventListener('drop', e => {
+        e.preventDefault();
+        setPhotoFile(e.dataTransfer.files[0]);
+    });
+
+    btnStep1Next.addEventListener('click', () => {
+        if (!state.photoSrc) return;
+        goToStep('caption');
+    });
+
+    // ================================================================
+    // STEP 2 — Legenda inicial
+    // ================================================================
+    const captionStep2 = document.getElementById('input-caption-step2');
+    captionStep2.addEventListener('input', () => {
+        state.caption = captionStep2.value;
+        syncCaptionInputs();
+        renderCard(false);
+    });
+
+    document.getElementById('btn-step2-change-photo').addEventListener('click', () => goToStep('upload'));
+
+    document.getElementById('btn-step2-skip').addEventListener('click', () => {
+        state.caption = '';
+        syncCaptionInputs();
+        renderCard(false);
+        goToStep('editor');
+        setTab('tamanhos');
+    });
+    document.getElementById('btn-step2-next').addEventListener('click', () => {
+        goToStep('editor');
+        setTab('tamanhos');
+    });
+
+    // ================================================================
+    // STEP 3 — Editor (Tamanhos / Legenda / Fundo)
+    // ================================================================
+
+    // ---- Tab switching ----
+    const tabBtns = document.querySelectorAll('.sim-mode-btn[data-tab]');
+    const tabPanels = document.querySelectorAll('.sim-tab-panel');
+    function setTab(tab) {
+        state.tab = tab;
+        tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        tabPanels.forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
+    }
+    tabBtns.forEach(btn => btn.addEventListener('click', () => setTab(btn.dataset.tab)));
+
+    document.getElementById('btn-editor-change-photo').addEventListener('click', () => goToStep('upload'));
+
+    // ---- Tamanhos ----
+    const sizeOptionBtns = document.querySelectorAll('.sim-size-option');
+    const captionVisibilityHint = document.getElementById('caption-visibility-hint');
+    sizeOptionBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            sizeOptionBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.sizeKey = btn.dataset.size;
+            const preset = SIZE_PRESETS[state.sizeKey];
+            captionVisibilityHint.textContent = preset.showCaption
+                ? 'A legenda aparece escrita à mão na borda inferior do formato Polaroid.'
+                : 'Este formato não tem borda para legenda — o texto fica salvo, mas não aparece impresso na foto.';
+            renderCard(true);
+        });
+    });
+
+    // ---- Legenda (editor tab) ----
+    const captionEditor = document.getElementById('input-caption-editor');
+    captionEditor.addEventListener('input', () => {
+        state.caption = captionEditor.value;
+        syncCaptionInputs();
+        renderCard(false);
+    });
+
+    function syncCaptionInputs() {
+        if (captionStep2.value !== state.caption) captionStep2.value = state.caption;
+        if (captionEditor.value !== state.caption) captionEditor.value = state.caption;
+    }
+
+    // ---- Fundo ----
+    const bgInput   = document.getElementById('input-bg-image');
+    const bgPreview = document.getElementById('sim-bg-preview-thumb');
+    const bgReset   = document.getElementById('btn-bg-reset');
+    const stage     = document.getElementById('sim-stage');
+
+    bgInput.addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        state.customBgUrl = url;
+        stage.style.setProperty('--custom-bg-url', `url('${url}')`);
+        stage.classList.add('custom-bg');
+        bgPreview.style.backgroundImage = `url('${url}')`;
+        showToast('🌄 Fundo alterado!');
+    });
+    bgReset.addEventListener('click', () => {
+        state.customBgUrl = null;
+        stage.classList.remove('custom-bg');
+        bgPreview.style.backgroundImage = '';
+        bgInput.value = '';
+        showToast('↩ Fundo padrão restaurado.');
+    });
+
+    // ---------- Initial render ----------
+    goToStep('upload');
+    </script>
 </body>
 </html>
