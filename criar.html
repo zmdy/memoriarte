@@ -515,6 +515,11 @@
         .sim-size-swatch.swatch-polaroid { background: #faf9f6; padding: 2px 2px 14px; }
         .sim-size-swatch.swatch-10x7 { background: #faf9f6; padding: 2px; }
         .sim-size-swatch.swatch-noborder { background: #1c1c1a; padding: 0; }
+        /* Landscape variants: swapped card proportions (60x42 instead of
+           42x60) — same px-per-mm scale on both axes, so the border widths
+           already set above (in px) stay correct as-is; the 23mm caption
+           strip stays at the bottom, just along a wider edge now. */
+        .sim-size-swatch.swatch-landscape { width: 60px; height: 42px; }
         .sim-size-text { flex: 1; min-width: 0; }
         .sim-size-name {
             font-family: var(--font-body);
@@ -823,6 +828,30 @@
                                 </span>
                                 <span class="sim-size-check"><i class="fa-solid fa-check"></i></span>
                             </button>
+                            <button class="sim-size-option" data-size="polaroid-horizontal">
+                                <span class="sim-size-swatch swatch-polaroid swatch-landscape"><span class="sim-size-swatch-photo"></span></span>
+                                <span class="sim-size-text">
+                                    <span class="sim-size-name">Polaroid Horizontal</span>
+                                    <span class="sim-size-desc">10×7 cm (paisagem) · borda 3 mm · borda inferior 23 mm para a legenda</span>
+                                </span>
+                                <span class="sim-size-check"><i class="fa-solid fa-check"></i></span>
+                            </button>
+                            <button class="sim-size-option" data-size="7x10-com-borda">
+                                <span class="sim-size-swatch swatch-10x7 swatch-landscape"><span class="sim-size-swatch-photo"></span></span>
+                                <span class="sim-size-text">
+                                    <span class="sim-size-name">7×10 com borda</span>
+                                    <span class="sim-size-desc">7×10 cm (paisagem) · borda de 3 mm igual nos quatro lados</span>
+                                </span>
+                                <span class="sim-size-check"><i class="fa-solid fa-check"></i></span>
+                            </button>
+                            <button class="sim-size-option" data-size="7x10-sem-borda">
+                                <span class="sim-size-swatch swatch-noborder swatch-landscape"><span class="sim-size-swatch-photo"></span></span>
+                                <span class="sim-size-text">
+                                    <span class="sim-size-name">7×10 sem borda</span>
+                                    <span class="sim-size-desc">7×10 cm (paisagem) · foto até a borda, sem margem branca</span>
+                                </span>
+                                <span class="sim-size-check"><i class="fa-solid fa-check"></i></span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -935,29 +964,53 @@
     // ---------- Print size presets ----------
     // Mesmo modelo do craftools (GridSizes.ts: cellWidth/cellHeight/cellPadding
     // em mm — ex. "Fotos 10x7 Polaroid" = cellWidth 70, cellHeight 100, padding
-    // "3 3 23 3"). O card é sempre 7x10cm (retrato); a borda de cada formato é
-    // convertida de mm para % do próprio card (não px fixo), então ela nunca
-    // ultrapassa o card e escala junto com ele em qualquer tamanho de tela.
-    const CARD_W_MM = 70;  // 7cm
-    const CARD_H_MM = 100; // 10cm
-    const pctX = mm => (mm / CARD_W_MM * 100).toFixed(4) + '%'; // esquerda/direita (relativas à largura)
-    const pctY = mm => (mm / CARD_H_MM * 100).toFixed(4) + '%'; // topo/base (relativas à altura)
+    // "3 3 23 3"; "Fotos 10x7 Polaroid Horizontal" = cellWidth 100, cellHeight 70).
+    // Cada formato carrega seu próprio cardWidthMm/cardHeightMm (retrato ou
+    // paisagem); a borda é convertida de mm para % do card correspondente
+    // (não px fixo), então ela nunca ultrapassa o card e escala com ele em
+    // qualquer tamanho de tela.
+    const pctX = (mm, cardWidthMm) => (mm / cardWidthMm * 100).toFixed(4) + '%'; // esquerda/direita (relativas à largura)
+    const pctY = (mm, cardHeightMm) => (mm / cardHeightMm * 100).toFixed(4) + '%'; // topo/base (relativas à altura)
 
     const SIZE_PRESETS = {
         polaroid: {
             label: 'Polaroid',
+            cardWidthMm: 70, cardHeightMm: 100, // 7x10cm, retrato
             borderTopMm: 3, borderRightMm: 3, borderBottomMm: 23, borderLeftMm: 3,
             radius: 3, rotate: 0,
             showCaption: true
         },
         '10x7': {
             label: '10×7',
+            cardWidthMm: 70, cardHeightMm: 100, // 7x10cm, retrato
             borderTopMm: 3, borderRightMm: 3, borderBottomMm: 3, borderLeftMm: 3,
             radius: 3, rotate: 0,
             showCaption: false
         },
         '10x7-sem-borda': {
             label: '10×7 sem borda',
+            cardWidthMm: 70, cardHeightMm: 100, // 7x10cm, retrato
+            borderTopMm: 0, borderRightMm: 0, borderBottomMm: 0, borderLeftMm: 0,
+            radius: 2, rotate: 0,
+            showCaption: false
+        },
+        'polaroid-horizontal': {
+            label: 'Polaroid Horizontal',
+            cardWidthMm: 100, cardHeightMm: 70, // 10x7cm, paisagem
+            borderTopMm: 3, borderRightMm: 3, borderBottomMm: 23, borderLeftMm: 3,
+            radius: 3, rotate: 0,
+            showCaption: true
+        },
+        '7x10-com-borda': {
+            label: '7×10 com borda',
+            cardWidthMm: 100, cardHeightMm: 70, // 10x7cm, paisagem
+            borderTopMm: 3, borderRightMm: 3, borderBottomMm: 3, borderLeftMm: 3,
+            radius: 3, rotate: 0,
+            showCaption: false
+        },
+        '7x10-sem-borda': {
+            label: '7×10 sem borda',
+            cardWidthMm: 100, cardHeightMm: 70, // 10x7cm, paisagem
             borderTopMm: 0, borderRightMm: 0, borderBottomMm: 0, borderLeftMm: 0,
             radius: 2, rotate: 0,
             showCaption: false
@@ -996,12 +1049,13 @@
         // of the site's polaroids).
         morphCard.renderAsPolaroid(data, 'normal', { radius: preset.radius, rotate: preset.rotate });
 
-        // .morph-card: always exactly 7x10cm in proportion (never any other
-        // ratio), responsive via aspect-ratio instead of a fixed pixel size.
+        // .morph-card: always exactly this preset's physical proportion
+        // (7x10 portrait or 10x7 landscape), responsive via aspect-ratio
+        // instead of a fixed pixel size.
         cardEl.style.maxWidth = '';
         cardEl.style.width = '100%';
         cardEl.style.height = 'auto';
-        cardEl.style.aspectRatio = `${CARD_W_MM} / ${CARD_H_MM}`;
+        cardEl.style.aspectRatio = `${preset.cardWidthMm} / ${preset.cardHeightMm}`;
         cardEl.style.padding = '0';
 
         // .morph-image: just an inset:0 layer spanning the whole card — it
@@ -1028,8 +1082,8 @@
         // explicitly is what actually keeps it inside the card and bordered.
         const photoImg = imageEl.querySelector('.morph-image-photo');
         if (photoImg) {
-            const top = pctY(preset.borderTopMm), bottom = pctY(preset.borderBottomMm);
-            const left = pctX(preset.borderLeftMm), right = pctX(preset.borderRightMm);
+            const top = pctY(preset.borderTopMm, preset.cardHeightMm), bottom = pctY(preset.borderBottomMm, preset.cardHeightMm);
+            const left = pctX(preset.borderLeftMm, preset.cardWidthMm), right = pctX(preset.borderRightMm, preset.cardWidthMm);
             photoImg.style.position = 'absolute';
             photoImg.style.top = top;
             photoImg.style.left = left;
@@ -1045,10 +1099,10 @@
         const footerEl = morphCard.footer;
         if (preset.showCaption) {
             footerEl.style.position = 'absolute';
-            footerEl.style.left = pctX(preset.borderLeftMm);
-            footerEl.style.right = pctX(preset.borderRightMm);
+            footerEl.style.left = pctX(preset.borderLeftMm, preset.cardWidthMm);
+            footerEl.style.right = pctX(preset.borderRightMm, preset.cardWidthMm);
             footerEl.style.bottom = '0';
-            footerEl.style.height = pctY(preset.borderBottomMm);
+            footerEl.style.height = pctY(preset.borderBottomMm, preset.cardHeightMm);
             footerEl.style.margin = '0';
             footerEl.style.padding = '0';
             footerEl.style.display = 'flex';
