@@ -1382,9 +1382,10 @@
             panelSubtitle.textContent = 'Ajuste tamanho, legenda e fundo';
         }
 
-        // Re-render on every step change — renderCard() fits the photo
-        // differently depending on state.step (see "isPreviewStep" there),
-        // so e.g. going editor -> upload -> editor must redraw each time.
+        // Re-render on every step change — renderCard() dispatches to a
+        // completely different layout (renderPreviewCard vs renderEditorCard)
+        // depending on state.step, so e.g. going editor -> upload -> editor
+        // must redraw each time.
         if (state.photoSrc) renderCard(false);
     }
 
