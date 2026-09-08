@@ -1174,14 +1174,103 @@
     const morphCard  = new MorphCard(cardEl);
 
     // ---------- Render the polaroid card from current state ----------
+    // Upload/caption steps: show the full photo AND the full caption, nothing
+    // cropped — the user hasn't picked a print format yet, so the whole CARD
+    // takes on the photo's own proportions instead of the photo being
+    // squeezed/cropped into a fixed-shape box. Editor step: crop to fill the
+    // chosen print format exactly, as a real print would.
     function renderCard(animated = false) {
         if (!state.photoSrc) return;
 
-        // Upload/caption steps: show the full photo (nothing cropped yet —
-        // the user hasn't picked a print format). Editor step: crop to fill
-        // the chosen format, as a real print would.
-        const isPreviewStep = state.step !== 'editor';
+        if (state.step === 'editor') renderEditorCard();
+        else renderPreviewCard();
 
+        emptyState.classList.add('is-hidden');
+        cardEl.classList.add('is-visible');
+
+        if (animated && typeof Motion !== 'undefined') {
+            Motion.animate(cardEl, { opacity: [0, 1], scale: [0.93, 1], y: [16, 0] },
+                { duration: 0.6, easing: [0.22, 1, 0.36, 1] });
+        }
+    }
+
+    // "Fundo" tab image: a decorative layer ON TOP of the whole card (photo +
+    // border + caption) — a frame or sticker overlay, not a background
+    // behind anything. Shared by both render paths below.
+    function applyOverlay() {
+        const overlayEl = document.getElementById('sim-morph-overlay');
+        if (state.overlayImageUrl) {
+            overlayEl.style.backgroundImage = `url('${state.overlayImageUrl}')`;
+            overlayEl.classList.add('is-active');
+        } else {
+            overlayEl.style.backgroundImage = '';
+            overlayEl.classList.remove('is-active');
+        }
+    }
+
+    // ---------- Preview render (steps 1-2) ----------
+    // No print format has been chosen yet, so there is no "correct" crop —
+    // the card's aspect-ratio simply follows the photo's own (width:100%,
+    // height:auto on both the wrapper and the <img>, no object-fit involved)
+    // so the full photo shows with no letterboxing or cropping, and the
+    // caption below it is a normal-flow block sized to its own text.
+    function renderPreviewCard() {
+        const data = { photo: state.photoSrc, caption: state.caption };
+        morphCard.renderAsPolaroid(data, 'normal', {});
+
+        cardEl.style.maxWidth = '';
+        cardEl.style.width = '100%';
+        cardEl.style.height = '';
+        cardEl.style.aspectRatio = '';
+        cardEl.style.padding = '0';
+        cardEl.style.borderRadius = '3px';
+        cardEl.style.rotate = '0deg';
+
+        const imageEl = morphCard.image;
+        imageEl.style.position = '';
+        imageEl.style.inset = '';
+        imageEl.style.flex = '';
+        imageEl.style.aspectRatio = '';
+        imageEl.style.width = '100%';
+        imageEl.style.height = 'auto';
+        imageEl.style.padding = '14px 14px 6px';
+        imageEl.style.background = 'transparent';
+
+        const photoImg = imageEl.querySelector('.morph-image-photo');
+        if (photoImg) {
+            photoImg.style.position = '';
+            photoImg.style.top = photoImg.style.left = photoImg.style.right = photoImg.style.bottom = '';
+            photoImg.style.width = '100%';
+            photoImg.style.height = 'auto';
+            photoImg.style.objectFit = '';
+            photoImg.style.objectPosition = '';
+        }
+
+        const footerEl = morphCard.footer;
+        footerEl.style.cssText = '';
+        if (state.caption) {
+            footerEl.style.padding = '4px 16px 20px';
+            footerEl.style.textAlign = 'center';
+            const captionP = footerEl.querySelector('.morph-caption');
+            if (captionP) {
+                captionP.style.margin = '0';
+                // .ig-caption-as-polaroid clamps to 2 lines (needed for the
+                // editor's fixed-height caption strip) — the preview footer
+                // is auto-height, so show the caption in full instead.
+                captionP.style.display = 'block';
+                captionP.style.webkitLineClamp = 'unset';
+                captionP.style.overflow = 'visible';
+            }
+        } else {
+            footerEl.innerHTML = '';
+        }
+
+        applyOverlay();
+    }
+
+    // ---------- Editor render (step 3) ----------
+    // Crops the photo to fill the chosen print format exactly.
+    function renderEditorCard() {
         const preset = SIZE_PRESETS[state.sizeKey];
         const data = {
             photo: state.photoSrc,
@@ -1217,17 +1306,7 @@
         imageEl.style.padding = '0';
         imageEl.style.background = 'transparent';
 
-        // "Fundo" tab image: a decorative layer ON TOP of the whole card
-        // (photo + border + caption) — a frame or sticker overlay, not a
-        // background behind anything.
-        const overlayEl = document.getElementById('sim-morph-overlay');
-        if (state.overlayImageUrl) {
-            overlayEl.style.backgroundImage = `url('${state.overlayImageUrl}')`;
-            overlayEl.classList.add('is-active');
-        } else {
-            overlayEl.style.backgroundImage = '';
-            overlayEl.classList.remove('is-active');
-        }
+        applyOverlay();
 
         // .morph-image-photo (the <img> itself): the border (3mm / 23mm) is
         // this element's own inset, expressed as % of the card so it scales
@@ -1250,11 +1329,7 @@
             photoImg.style.width = `calc(100% - ${left} - ${right})`;
             photoImg.style.height = `calc(100% - ${top} - ${bottom})`;
             photoImg.style.objectPosition = state.photoAlign;
-            // Steps 1-2 haven't reached the size picker yet, so cropping to
-            // a print format there would be premature — show the whole
-            // photo (letterboxed) instead of covering/cutting it. Only the
-            // editor step (where the user actually chose a format) crops.
-            photoImg.style.objectFit = isPreviewStep ? 'contain' : 'cover';
+            photoImg.style.objectFit = 'cover';
         }
 
         // Polaroid's bottom border doubles as the caption strip: overlay the
@@ -1277,14 +1352,6 @@
         } else {
             footerEl.style.cssText = '';
             footerEl.innerHTML = '';
-        }
-
-        emptyState.classList.add('is-hidden');
-        cardEl.classList.add('is-visible');
-
-        if (animated && typeof Motion !== 'undefined') {
-            Motion.animate(cardEl, { opacity: [0, 1], scale: [0.93, 1], y: [16, 0] },
-                { duration: 0.6, easing: [0.22, 1, 0.36, 1] });
         }
     }
 
