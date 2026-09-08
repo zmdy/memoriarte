@@ -39,11 +39,6 @@
             transition: background-image 0.6s ease;
             overflow: hidden;
         }
-        #sim-stage.custom-bg {
-            background-image:
-                radial-gradient(circle at 60% 40%, rgba(0,0,0,.18) 0%, rgba(0,0,0,.08) 100%),
-                var(--custom-bg-url);
-        }
 
         #sim-bokeh-wrapper {
             position: absolute;
@@ -393,6 +388,36 @@
         .sim-upload-label { font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--text-main); }
         .sim-upload-hint { font-size: 11px; color: var(--text-muted); }
 
+        /* Photo alignment grid (object-position picker) */
+        .sim-align-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 5px;
+            width: 126px;
+            padding: 6px;
+            border: 1.5px solid rgba(38,40,42,.14);
+            border-radius: var(--radius-md);
+            background: rgba(245,239,230,.5);
+        }
+        .sim-align-btn {
+            width: 36px;
+            height: 36px;
+            border: 1px solid rgba(38,40,42,.12);
+            border-radius: 6px;
+            background: #fff;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-fast);
+        }
+        .sim-align-btn:hover { border-color: var(--accent-caramel); background: rgba(201,124,84,.08); }
+        .sim-align-btn.active { border-color: var(--accent-caramel); background: var(--accent-caramel); }
+        .sim-align-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(38,40,42,.35); transition: background .2s; }
+        .sim-align-btn.active .sim-align-dot { background: #fff; }
+
         .sim-photo-preview-row {
             display: flex;
             align-items: center;
@@ -429,15 +454,53 @@
             padding: 2px 0;
         }
 
-        /* Background picker */
+        /* Color swatches (fundo da foto) */
+        .sim-color-swatches { display: flex; flex-wrap: wrap; gap: 9px; }
+        .sim-color-swatch {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid rgba(38,40,42,.14);
+            cursor: pointer;
+            padding: 0;
+            position: relative;
+            transition: var(--transition-fast);
+        }
+        .sim-color-swatch:hover { transform: scale(1.08); }
+        .sim-color-swatch.active { border-color: var(--accent-caramel); box-shadow: 0 0 0 2px rgba(201,124,84,.28); }
+        .sim-color-swatch-custom {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            color: var(--text-muted);
+            font-size: 11px;
+            overflow: hidden;
+        }
+        .sim-color-swatch-custom input[type="color"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Background picker (imagem de fundo da foto) */
         .sim-bg-picker { display: flex; align-items: center; gap: 10px; }
         .sim-bg-preview {
             width: 48px;
             height: 48px;
             border-radius: var(--radius-sm);
             border: 1.5px solid rgba(38,40,42,.12);
-            object-fit: cover;
-            background: url('assets/bg_flowerish.png') center/cover;
+            background-size: cover;
+            background-position: center;
+            background-color: #fff;
+            background-image:
+                linear-gradient(45deg, rgba(38,40,42,.08) 25%, transparent 25%, transparent 75%, rgba(38,40,42,.08) 75%),
+                linear-gradient(45deg, rgba(38,40,42,.08) 25%, transparent 25%, transparent 75%, rgba(38,40,42,.08) 75%);
+            background-size: 12px 12px, 12px 12px;
+            background-position: 0 0, 6px 6px;
             flex-shrink: 0;
         }
         .sim-bg-picker-btn {
@@ -777,6 +840,22 @@
                         <div class="sim-upload-hint">PNG, JPG, WEBP · máx 10 MB</div>
                     </div>
                 </div>
+
+                <div class="sim-section" id="section-photo-align" hidden>
+                    <div class="sim-section-title"><i class="fa-solid fa-arrows-up-down-left-right"></i> Alinhamento da foto</div>
+                    <p class="sim-hint" style="margin-top:-4px;">Se a foto for cortada ao ajustar o formato, escolha qual parte deve ficar visível.</p>
+                    <div class="sim-align-grid" id="sim-align-grid">
+                        <button type="button" class="sim-align-btn" data-align="left top" aria-label="Alinhar superior esquerda"><span class="sim-align-dot"></span></button>
+                        <button type="button" class="sim-align-btn" data-align="center top" aria-label="Alinhar superior centro"><span class="sim-align-dot"></span></button>
+                        <button type="button" class="sim-align-btn" data-align="right top" aria-label="Alinhar superior direita"><span class="sim-align-dot"></span></button>
+                        <button type="button" class="sim-align-btn" data-align="left center" aria-label="Alinhar centro esquerda"><span class="sim-align-dot"></span></button>
+                        <button type="button" class="sim-align-btn active" data-align="center center" aria-label="Alinhar centro"><span class="sim-align-dot"></span></button>
+                        <button type="button" class="sim-align-btn" data-align="right center" aria-label="Alinhar centro direita"><span class="sim-align-dot"></span></button>
+                        <button type="button" class="sim-align-btn" data-align="left bottom" aria-label="Alinhar inferior esquerda"><span class="sim-align-dot"></span></button>
+                        <button type="button" class="sim-align-btn" data-align="center bottom" aria-label="Alinhar inferior centro"><span class="sim-align-dot"></span></button>
+                        <button type="button" class="sim-align-btn" data-align="right bottom" aria-label="Alinhar inferior direita"><span class="sim-align-dot"></span></button>
+                    </div>
+                </div>
             </div>
 
             <!-- ============== STEP 2: Legenda inicial ============== -->
@@ -866,17 +945,34 @@
                     </div>
                 </div>
 
-                <!-- Tab: Fundo -->
+                <!-- Tab: Fundo (fundo da foto/moldura, .morph-image — não o cenário do app) -->
                 <div class="sim-tab-panel" id="tab-fundo">
                     <div class="sim-section">
-                        <div class="sim-section-title"><i class="fa-solid fa-image"></i> Fundo da cena</div>
+                        <div class="sim-section-title"><i class="fa-solid fa-fill-drip"></i> Cor de fundo</div>
+                        <p class="sim-hint" style="margin-top:-4px;">Aparece na borda ao redor da foto (e atrás dela, se a foto tiver transparência).</p>
+                        <div class="sim-color-swatches" id="sim-color-swatches">
+                            <button type="button" class="sim-color-swatch active" data-color="" style="background:#faf9f6;" title="Padrão (papel)"></button>
+                            <button type="button" class="sim-color-swatch" data-color="#ffffff" style="background:#ffffff;" title="Branco"></button>
+                            <button type="button" class="sim-color-swatch" data-color="#1c1c1a" style="background:#1c1c1a;" title="Preto"></button>
+                            <button type="button" class="sim-color-swatch" data-color="#f2ead2" style="background:#f2ead2;" title="Bege vintage"></button>
+                            <button type="button" class="sim-color-swatch" data-color="#f7d2d6" style="background:#f7d2d6;" title="Rosa"></button>
+                            <button type="button" class="sim-color-swatch" data-color="#c97c54" style="background:#c97c54;" title="Caramelo"></button>
+                            <button type="button" class="sim-color-swatch" data-color="#0a8fa8" style="background:#0a8fa8;" title="Azul"></button>
+                            <label class="sim-color-swatch sim-color-swatch-custom" title="Escolher cor">
+                                <i class="fa-solid fa-plus"></i>
+                                <input type="color" id="input-bg-color-custom" value="#c97c54">
+                            </label>
+                        </div>
+                    </div>
+                    <div class="sim-section">
+                        <div class="sim-section-title"><i class="fa-solid fa-image"></i> Imagem de fundo</div>
                         <div class="sim-bg-picker">
                             <div class="sim-bg-preview" id="sim-bg-preview-thumb"></div>
                             <button class="sim-bg-picker-btn">
                                 <i class="fa-solid fa-upload"></i> Escolher imagem
                                 <input type="file" id="input-bg-image" accept="image/*">
                             </button>
-                            <button class="sim-bg-reset" id="btn-bg-reset" title="Restaurar fundo padrão">
+                            <button class="sim-bg-reset" id="btn-bg-reset" title="Remover cor/imagem de fundo">
                                 <i class="fa-solid fa-rotate-left"></i>
                             </button>
                         </div>
@@ -1023,9 +1119,11 @@
         tab: 'tamanhos',         // 'tamanhos' | 'legenda' | 'fundo'
         photoSrc: null,
         photoName: '',
+        photoAlign: 'center center', // object-position of the photo within its frame
         caption: '',
         sizeKey: 'polaroid',
-        customBgUrl: null,
+        imageBgColor: null,      // background color behind/around the photo (.morph-image)
+        imageBgImageUrl: null,   // background image behind/around the photo (.morph-image)
     };
 
     // ---------- MorphCard instance ----------
@@ -1060,7 +1158,10 @@
 
         // .morph-image: just an inset:0 layer spanning the whole card — it
         // exists only so MorphCard's header/image/footer structure still
-        // holds, it carries no border/background of its own.
+        // holds. Its own background (color or image, from the "Fundo" tab)
+        // is what shows in the border area around the photo (and behind it,
+        // if the photo has transparency) — this is NOT the app's own scene
+        // background, only the frame behind the photo itself.
         const imageEl = morphCard.image;
         imageEl.style.position = 'absolute';
         imageEl.style.inset = '0';
@@ -1069,7 +1170,18 @@
         imageEl.style.flex = '';
         imageEl.style.aspectRatio = '';
         imageEl.style.padding = '0';
-        imageEl.style.background = 'transparent';
+        if (state.imageBgImageUrl) {
+            imageEl.style.background = '';
+            imageEl.style.backgroundImage = `url('${state.imageBgImageUrl}')`;
+            imageEl.style.backgroundSize = 'cover';
+            imageEl.style.backgroundPosition = 'center';
+        } else if (state.imageBgColor) {
+            imageEl.style.backgroundImage = '';
+            imageEl.style.background = state.imageBgColor;
+        } else {
+            imageEl.style.backgroundImage = '';
+            imageEl.style.background = 'transparent';
+        }
 
         // .morph-image-photo (the <img> itself): the border (3mm / 23mm) is
         // this element's own inset, expressed as % of the card so it scales
@@ -1091,6 +1203,7 @@
             photoImg.style.bottom = '';
             photoImg.style.width = `calc(100% - ${left} - ${right})`;
             photoImg.style.height = `calc(100% - ${top} - ${bottom})`;
+            photoImg.style.objectPosition = state.photoAlign;
         }
 
         // Polaroid's bottom border doubles as the caption strip: overlay the
@@ -1191,6 +1304,7 @@
         state.photoSrc = url;
         state.photoName = file.name || 'foto.jpg';
         btnStep1Next.disabled = false;
+        alignSection.hidden = false;
 
         // Live preview thumbnail on step 2
         document.getElementById('step2-photo-thumb').src = url;
@@ -1209,6 +1323,18 @@
     btnStep1Next.addEventListener('click', () => {
         if (!state.photoSrc) return;
         goToStep('caption');
+    });
+
+    // ---- Photo alignment (object-position picker, shown right after upload) ----
+    const alignSection = document.getElementById('section-photo-align');
+    const alignBtns = document.querySelectorAll('.sim-align-btn');
+    alignBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            state.photoAlign = btn.dataset.align;
+            alignBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderCard(false);
+        });
     });
 
     // ================================================================
@@ -1280,27 +1406,61 @@
         if (captionEditor.value !== state.caption) captionEditor.value = state.caption;
     }
 
-    // ---- Fundo ----
-    const bgInput   = document.getElementById('input-bg-image');
-    const bgPreview = document.getElementById('sim-bg-preview-thumb');
-    const bgReset   = document.getElementById('btn-bg-reset');
-    const stage     = document.getElementById('sim-stage');
+    // ---- Fundo (cor/imagem atrás da foto, dentro do .morph-image — não o
+    //      cenário do app) ----
+    const bgInput          = document.getElementById('input-bg-image');
+    const bgPreview        = document.getElementById('sim-bg-preview-thumb');
+    const bgReset          = document.getElementById('btn-bg-reset');
+    const colorSwatchBtns  = document.querySelectorAll('.sim-color-swatch[data-color]');
+    const customColorInput = document.getElementById('input-bg-color-custom');
+
+    function clearImageBgPreview() {
+        bgPreview.style.backgroundImage = '';
+        bgPreview.style.backgroundSize = '';
+        bgPreview.style.backgroundPosition = '';
+    }
+
+    colorSwatchBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            state.imageBgColor = btn.dataset.color || null;
+            state.imageBgImageUrl = null;
+            colorSwatchBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            bgInput.value = '';
+            clearImageBgPreview();
+            renderCard(false);
+        });
+    });
+    customColorInput.addEventListener('input', () => {
+        state.imageBgColor = customColorInput.value;
+        state.imageBgImageUrl = null;
+        colorSwatchBtns.forEach(b => b.classList.remove('active'));
+        bgInput.value = '';
+        clearImageBgPreview();
+        renderCard(false);
+    });
 
     bgInput.addEventListener('change', e => {
         const file = e.target.files[0];
         if (!file) return;
         const url = URL.createObjectURL(file);
-        state.customBgUrl = url;
-        stage.style.setProperty('--custom-bg-url', `url('${url}')`);
-        stage.classList.add('custom-bg');
+        state.imageBgImageUrl = url;
+        state.imageBgColor = null;
+        colorSwatchBtns.forEach(b => b.classList.remove('active'));
         bgPreview.style.backgroundImage = `url('${url}')`;
-        showToast('🌄 Fundo alterado!');
+        bgPreview.style.backgroundSize = 'cover';
+        bgPreview.style.backgroundPosition = 'center';
+        renderCard(false);
+        showToast('🖼️ Fundo da foto alterado!');
     });
     bgReset.addEventListener('click', () => {
-        state.customBgUrl = null;
-        stage.classList.remove('custom-bg');
-        bgPreview.style.backgroundImage = '';
+        state.imageBgImageUrl = null;
+        state.imageBgColor = null;
         bgInput.value = '';
+        clearImageBgPreview();
+        colorSwatchBtns.forEach(b => b.classList.remove('active'));
+        document.querySelector('.sim-color-swatch[data-color=""]').classList.add('active');
+        renderCard(false);
         showToast('↩ Fundo padrão restaurado.');
     });
 
