@@ -986,24 +986,51 @@
             photo: state.photoSrc,
             caption: preset.showCaption ? state.caption : ''
         };
-        const options = {
+
+        // Root card: just the outer 10x7cm rectangle — no padding of its own.
+        // The border lives on .morph-image below, not on the card as a whole.
+        cardEl.style.maxWidth = 'none';
+        morphCard.renderAsPolaroid(data, 'normal', {
             width: preset.width,
             height: preset.height,
-            paddingTop: preset.paddingTop,
-            paddingRight: preset.paddingRight,
-            paddingBottom: preset.paddingBottom,
-            paddingLeft: preset.paddingLeft,
+            paddingTop: 0, paddingRight: 0, paddingBottom: 0, paddingLeft: 0,
             radius: preset.radius,
             rotate: preset.rotate
-        };
+        });
 
-        cardEl.style.maxWidth = 'none';
-        morphCard.renderAsPolaroid(data, 'normal', options);
+        // Border (3mm / 23mm) is padding on .morph-image itself, so the photo
+        // (width/height 100% of .morph-image, via CSS) already sits inset by
+        // the border — never resized or bordered on the <img> element itself.
+        // .morph-image has no background of its own, so the card's own paper
+        // background shows through the padding as the border color.
+        const imageEl = morphCard.image;
+        imageEl.style.background = 'transparent';
+        imageEl.style.boxSizing = 'border-box';
+        imageEl.style.flex = '1 1 auto';
+        imageEl.style.padding =
+            `${preset.paddingTop}px ${preset.paddingRight}px ${preset.paddingBottom}px ${preset.paddingLeft}px`;
 
-        // renderAsPolaroid always writes a (possibly empty) caption <p> into the
-        // footer — when this size has no room for a caption, drop it entirely so
-        // it doesn't add its own margin/height at the bottom of the card.
-        if (!preset.showCaption) morphCard.footer.innerHTML = '';
+        // Polaroid's bottom border doubles as the caption strip: overlay the
+        // footer on top of that reserved padding instead of stacking a second
+        // block below the image (which would add extra height on its own).
+        const footerEl = morphCard.footer;
+        if (preset.showCaption) {
+            footerEl.style.position = 'absolute';
+            footerEl.style.left = '0';
+            footerEl.style.right = '0';
+            footerEl.style.bottom = '0';
+            footerEl.style.height = `${preset.paddingBottom}px`;
+            footerEl.style.margin = '0';
+            footerEl.style.padding = `0 ${preset.paddingRight}px 0 ${preset.paddingLeft}px`;
+            footerEl.style.display = 'flex';
+            footerEl.style.alignItems = 'center';
+            footerEl.style.justifyContent = 'center';
+            const captionP = footerEl.querySelector('.morph-caption');
+            if (captionP) { captionP.style.margin = '0'; captionP.style.maxWidth = '100%'; }
+        } else {
+            footerEl.style.cssText = '';
+            footerEl.innerHTML = '';
+        }
 
         emptyState.classList.add('is-hidden');
         cardEl.classList.add('is-visible');
