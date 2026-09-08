@@ -70,9 +70,11 @@
             padding: 40px 24px 80px;
             scrollbar-width: thin;
             scrollbar-color: rgba(201,124,84,.25) transparent;
+            transition: left .45s cubic-bezier(.22,1,.36,1);
         }
         #sim-preview-wrap::-webkit-scrollbar { width: 5px; }
         #sim-preview-wrap::-webkit-scrollbar-thumb { background: rgba(201,124,84,.3); border-radius: 4px; }
+        body.panel-collapsed #sim-preview-wrap { left: 0; }
         @media (max-width: 700px) {
             #sim-preview-wrap { left: 0; padding-bottom: calc(55% + 60px); }
         }
@@ -115,6 +117,20 @@
             animation: simCardFloat 5s ease-in-out infinite;
         }
         #sim-morph-card.is-visible { opacity: 1; }
+
+        /* "Fundo" tab image: a decorative overlay ON TOP of the whole card
+           (photo + border + caption), not a background behind anything. */
+        #sim-morph-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            pointer-events: none;
+            background-size: cover;
+            background-position: center;
+            display: none;
+        }
+        #sim-morph-overlay.is-active { display: block; }
+
         @keyframes simCardFloat {
             0%, 100% { transform: translateY(0px) rotate(-1deg); }
             33%       { transform: translateY(-6px) rotate(.3deg); }
@@ -201,6 +217,7 @@
         #sim-panel-toggle:hover { background: rgba(201,124,84,.08); }
         #sim-panel.collapsed ~ #sim-panel-toggle { left: 0; }
         .panel-toggle-icon { transition: transform .4s ease; }
+        .panel-toggle-icon.icon-mobile { display: none; }
         #sim-panel.collapsed ~ #sim-panel-toggle .panel-toggle-icon { transform: rotate(180deg); }
 
         #sim-panel-header {
@@ -454,38 +471,6 @@
             padding: 2px 0;
         }
 
-        /* Color swatches (fundo da foto) */
-        .sim-color-swatches { display: flex; flex-wrap: wrap; gap: 9px; }
-        .sim-color-swatch {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            border: 2px solid rgba(38,40,42,.14);
-            cursor: pointer;
-            padding: 0;
-            position: relative;
-            transition: var(--transition-fast);
-        }
-        .sim-color-swatch:hover { transform: scale(1.08); }
-        .sim-color-swatch.active { border-color: var(--accent-caramel); box-shadow: 0 0 0 2px rgba(201,124,84,.28); }
-        .sim-color-swatch-custom {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #fff;
-            color: var(--text-muted);
-            font-size: 11px;
-            overflow: hidden;
-        }
-        .sim-color-swatch-custom input[type="color"] {
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-            cursor: pointer;
-            width: 100%;
-            height: 100%;
-        }
-
         /* Background picker (imagem de fundo da foto) */
         .sim-bg-picker { display: flex; align-items: center; gap: 10px; }
         .sim-bg-preview {
@@ -731,6 +716,8 @@
                 border-bottom: none;
                 transition: bottom .45s cubic-bezier(.22,1,.36,1);
             }
+            .panel-toggle-icon.icon-desktop { display: none; }
+            .panel-toggle-icon.icon-mobile { display: inline-block; }
             #sim-panel.collapsed ~ #sim-panel-toggle { left: 50%; bottom: 0; }
         }
 
@@ -786,6 +773,7 @@
                     <div class="morph-header"></div>
                     <div class="morph-image"></div>
                     <div class="morph-footer"></div>
+                    <div id="sim-morph-overlay"></div>
                 </div>
             </div>
         </div>
@@ -933,6 +921,22 @@
                             </button>
                         </div>
                     </div>
+
+                    <div class="sim-section">
+                        <div class="sim-section-title"><i class="fa-solid fa-arrows-up-down-left-right"></i> Alinhamento da foto</div>
+                        <p class="sim-hint" style="margin-top:-4px;">Se a foto for cortada por este formato, escolha qual parte deve ficar visível.</p>
+                        <div class="sim-align-grid sim-align-grid-editor">
+                            <button type="button" class="sim-align-btn" data-align="left top" aria-label="Alinhar superior esquerda"><span class="sim-align-dot"></span></button>
+                            <button type="button" class="sim-align-btn" data-align="center top" aria-label="Alinhar superior centro"><span class="sim-align-dot"></span></button>
+                            <button type="button" class="sim-align-btn" data-align="right top" aria-label="Alinhar superior direita"><span class="sim-align-dot"></span></button>
+                            <button type="button" class="sim-align-btn" data-align="left center" aria-label="Alinhar centro esquerda"><span class="sim-align-dot"></span></button>
+                            <button type="button" class="sim-align-btn active" data-align="center center" aria-label="Alinhar centro"><span class="sim-align-dot"></span></button>
+                            <button type="button" class="sim-align-btn" data-align="right center" aria-label="Alinhar centro direita"><span class="sim-align-dot"></span></button>
+                            <button type="button" class="sim-align-btn" data-align="left bottom" aria-label="Alinhar inferior esquerda"><span class="sim-align-dot"></span></button>
+                            <button type="button" class="sim-align-btn" data-align="center bottom" aria-label="Alinhar inferior centro"><span class="sim-align-dot"></span></button>
+                            <button type="button" class="sim-align-btn" data-align="right bottom" aria-label="Alinhar inferior direita"><span class="sim-align-dot"></span></button>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Tab: Legenda -->
@@ -945,34 +949,19 @@
                     </div>
                 </div>
 
-                <!-- Tab: Fundo (fundo da foto/moldura, .morph-image — não o cenário do app) -->
+                <!-- Tab: Fundo — imagem decorativa sobreposta a todo o card
+                     (foto + borda + legenda), não o cenário do app -->
                 <div class="sim-tab-panel" id="tab-fundo">
                     <div class="sim-section">
-                        <div class="sim-section-title"><i class="fa-solid fa-fill-drip"></i> Cor de fundo</div>
-                        <p class="sim-hint" style="margin-top:-4px;">Aparece na borda ao redor da foto (e atrás dela, se a foto tiver transparência).</p>
-                        <div class="sim-color-swatches" id="sim-color-swatches">
-                            <button type="button" class="sim-color-swatch active" data-color="" style="background:#faf9f6;" title="Padrão (papel)"></button>
-                            <button type="button" class="sim-color-swatch" data-color="#ffffff" style="background:#ffffff;" title="Branco"></button>
-                            <button type="button" class="sim-color-swatch" data-color="#1c1c1a" style="background:#1c1c1a;" title="Preto"></button>
-                            <button type="button" class="sim-color-swatch" data-color="#f2ead2" style="background:#f2ead2;" title="Bege vintage"></button>
-                            <button type="button" class="sim-color-swatch" data-color="#f7d2d6" style="background:#f7d2d6;" title="Rosa"></button>
-                            <button type="button" class="sim-color-swatch" data-color="#c97c54" style="background:#c97c54;" title="Caramelo"></button>
-                            <button type="button" class="sim-color-swatch" data-color="#0a8fa8" style="background:#0a8fa8;" title="Azul"></button>
-                            <label class="sim-color-swatch sim-color-swatch-custom" title="Escolher cor">
-                                <i class="fa-solid fa-plus"></i>
-                                <input type="color" id="input-bg-color-custom" value="#c97c54">
-                            </label>
-                        </div>
-                    </div>
-                    <div class="sim-section">
-                        <div class="sim-section-title"><i class="fa-solid fa-image"></i> Imagem de fundo</div>
+                        <div class="sim-section-title"><i class="fa-solid fa-image"></i> Imagem sobreposta</div>
+                        <p class="sim-hint" style="margin-top:-4px;">Fica por cima de todo o card (foto, borda e legenda) — ideal para molduras e adesivos decorativos.</p>
                         <div class="sim-bg-picker">
                             <div class="sim-bg-preview" id="sim-bg-preview-thumb"></div>
                             <button class="sim-bg-picker-btn">
                                 <i class="fa-solid fa-upload"></i> Escolher imagem
                                 <input type="file" id="input-bg-image" accept="image/*">
                             </button>
-                            <button class="sim-bg-reset" id="btn-bg-reset" title="Remover cor/imagem de fundo">
+                            <button class="sim-bg-reset" id="btn-bg-reset" title="Remover imagem sobreposta">
                                 <i class="fa-solid fa-rotate-left"></i>
                             </button>
                         </div>
@@ -1007,9 +996,12 @@
         </div>
     </aside>
 
-    <!-- Panel toggle button -->
+    <!-- Panel toggle button: desktop slides the panel left/right, mobile
+         slides it up/down as a bottom drawer — each breakpoint shows its
+         own chevron (only one is visible at a time, via CSS media query) -->
     <button id="sim-panel-toggle" aria-label="Mostrar/Ocultar painel">
-        <i class="fa-solid fa-chevron-left panel-toggle-icon"></i>
+        <i class="fa-solid fa-chevron-left panel-toggle-icon icon-desktop"></i>
+        <i class="fa-solid fa-chevron-down panel-toggle-icon icon-mobile"></i>
     </button>
 
     <!-- Toast -->
@@ -1122,8 +1114,7 @@
         photoAlign: 'center center', // object-position of the photo within its frame
         caption: '',
         sizeKey: 'polaroid',
-        imageBgColor: null,      // background color behind/around the photo (.morph-image)
-        imageBgImageUrl: null,   // background image behind/around the photo (.morph-image)
+        overlayImageUrl: null,   // decorative image on top of the whole card (frame/sticker)
     };
 
     // ---------- MorphCard instance ----------
@@ -1134,6 +1125,11 @@
     // ---------- Render the polaroid card from current state ----------
     function renderCard(animated = false) {
         if (!state.photoSrc) return;
+
+        // Upload/caption steps: show the full photo (nothing cropped yet —
+        // the user hasn't picked a print format). Editor step: crop to fill
+        // the chosen format, as a real print would.
+        const isPreviewStep = state.step !== 'editor';
 
         const preset = SIZE_PRESETS[state.sizeKey];
         const data = {
@@ -1158,10 +1154,8 @@
 
         // .morph-image: just an inset:0 layer spanning the whole card — it
         // exists only so MorphCard's header/image/footer structure still
-        // holds. Its own background (color or image, from the "Fundo" tab)
-        // is what shows in the border area around the photo (and behind it,
-        // if the photo has transparency) — this is NOT the app's own scene
-        // background, only the frame behind the photo itself.
+        // holds, and carries no border/background of its own (the card's
+        // own paper background shows through the photo's inset border).
         const imageEl = morphCard.image;
         imageEl.style.position = 'absolute';
         imageEl.style.inset = '0';
@@ -1170,17 +1164,18 @@
         imageEl.style.flex = '';
         imageEl.style.aspectRatio = '';
         imageEl.style.padding = '0';
-        if (state.imageBgImageUrl) {
-            imageEl.style.background = '';
-            imageEl.style.backgroundImage = `url('${state.imageBgImageUrl}')`;
-            imageEl.style.backgroundSize = 'cover';
-            imageEl.style.backgroundPosition = 'center';
-        } else if (state.imageBgColor) {
-            imageEl.style.backgroundImage = '';
-            imageEl.style.background = state.imageBgColor;
+        imageEl.style.background = 'transparent';
+
+        // "Fundo" tab image: a decorative layer ON TOP of the whole card
+        // (photo + border + caption) — a frame or sticker overlay, not a
+        // background behind anything.
+        const overlayEl = document.getElementById('sim-morph-overlay');
+        if (state.overlayImageUrl) {
+            overlayEl.style.backgroundImage = `url('${state.overlayImageUrl}')`;
+            overlayEl.classList.add('is-active');
         } else {
-            imageEl.style.backgroundImage = '';
-            imageEl.style.background = 'transparent';
+            overlayEl.style.backgroundImage = '';
+            overlayEl.classList.remove('is-active');
         }
 
         // .morph-image-photo (the <img> itself): the border (3mm / 23mm) is
@@ -1204,6 +1199,11 @@
             photoImg.style.width = `calc(100% - ${left} - ${right})`;
             photoImg.style.height = `calc(100% - ${top} - ${bottom})`;
             photoImg.style.objectPosition = state.photoAlign;
+            // Steps 1-2 haven't reached the size picker yet, so cropping to
+            // a print format there would be premature — show the whole
+            // photo (letterboxed) instead of covering/cutting it. Only the
+            // editor step (where the user actually chose a format) crops.
+            photoImg.style.objectFit = isPreviewStep ? 'contain' : 'cover';
         }
 
         // Polaroid's bottom border doubles as the caption strip: overlay the
@@ -1263,17 +1263,24 @@
             panelTitle.textContent = 'Editar Mockup';
             panelSubtitle.textContent = 'Ajuste tamanho, legenda e fundo';
         }
+
+        // Re-render on every step change — renderCard() fits the photo
+        // differently depending on state.step (see "isPreviewStep" there),
+        // so e.g. going editor -> upload -> editor must redraw each time.
+        if (state.photoSrc) renderCard(false);
     }
 
     // ---------- Panel toggle ----------
+    // The preview offset is driven entirely by CSS (body.panel-collapsed),
+    // not inline styles — an inline `left` here would outrank the mobile
+    // media query that pins #sim-preview-wrap to left:0, which is exactly
+    // what made the card appear to "vanish" (pushed 360px off-screen) after
+    // closing and reopening the panel on a narrow viewport.
     const panel       = document.getElementById('sim-panel');
     const panelToggle = document.getElementById('sim-panel-toggle');
-    const previewWrap = document.getElementById('sim-preview-wrap');
     panelToggle.addEventListener('click', () => {
         panel.classList.toggle('collapsed');
-        const isCollapsed = panel.classList.contains('collapsed');
-        previewWrap.style.left = isCollapsed ? '0' : '360px';
-        previewWrap.style.transition = 'left .45s cubic-bezier(.22,1,.36,1)';
+        document.body.classList.toggle('panel-collapsed', panel.classList.contains('collapsed'));
     });
 
     // ---------- Toast ----------
@@ -1325,16 +1332,20 @@
         goToStep('caption');
     });
 
-    // ---- Photo alignment (object-position picker, shown right after upload) ----
+    // ---- Photo alignment (object-position picker) ----
+    // Two grids share this control — one shown right after upload (step 1),
+    // one in the editor's "Tamanhos" tab (so alignment can be revisited once
+    // a print format crops the photo differently) — kept in sync by class.
     const alignSection = document.getElementById('section-photo-align');
-    const alignBtns = document.querySelectorAll('.sim-align-btn');
-    alignBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            state.photoAlign = btn.dataset.align;
-            alignBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            renderCard(false);
+    function setPhotoAlign(align) {
+        state.photoAlign = align;
+        document.querySelectorAll('.sim-align-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.align === align);
         });
+        renderCard(false);
+    }
+    document.querySelectorAll('.sim-align-btn').forEach(btn => {
+        btn.addEventListener('click', () => setPhotoAlign(btn.dataset.align));
     });
 
     // ================================================================
@@ -1406,62 +1417,31 @@
         if (captionEditor.value !== state.caption) captionEditor.value = state.caption;
     }
 
-    // ---- Fundo (cor/imagem atrás da foto, dentro do .morph-image — não o
+    // ---- Fundo (imagem decorativa sobreposta a todo o card — não o
     //      cenário do app) ----
-    const bgInput          = document.getElementById('input-bg-image');
-    const bgPreview        = document.getElementById('sim-bg-preview-thumb');
-    const bgReset          = document.getElementById('btn-bg-reset');
-    const colorSwatchBtns  = document.querySelectorAll('.sim-color-swatch[data-color]');
-    const customColorInput = document.getElementById('input-bg-color-custom');
-
-    function clearImageBgPreview() {
-        bgPreview.style.backgroundImage = '';
-        bgPreview.style.backgroundSize = '';
-        bgPreview.style.backgroundPosition = '';
-    }
-
-    colorSwatchBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            state.imageBgColor = btn.dataset.color || null;
-            state.imageBgImageUrl = null;
-            colorSwatchBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            bgInput.value = '';
-            clearImageBgPreview();
-            renderCard(false);
-        });
-    });
-    customColorInput.addEventListener('input', () => {
-        state.imageBgColor = customColorInput.value;
-        state.imageBgImageUrl = null;
-        colorSwatchBtns.forEach(b => b.classList.remove('active'));
-        bgInput.value = '';
-        clearImageBgPreview();
-        renderCard(false);
-    });
+    const bgInput   = document.getElementById('input-bg-image');
+    const bgPreview = document.getElementById('sim-bg-preview-thumb');
+    const bgReset   = document.getElementById('btn-bg-reset');
 
     bgInput.addEventListener('change', e => {
         const file = e.target.files[0];
         if (!file) return;
         const url = URL.createObjectURL(file);
-        state.imageBgImageUrl = url;
-        state.imageBgColor = null;
-        colorSwatchBtns.forEach(b => b.classList.remove('active'));
+        state.overlayImageUrl = url;
         bgPreview.style.backgroundImage = `url('${url}')`;
         bgPreview.style.backgroundSize = 'cover';
         bgPreview.style.backgroundPosition = 'center';
         renderCard(false);
-        showToast('🖼️ Fundo da foto alterado!');
+        showToast('🖼️ Imagem sobreposta ao card!');
     });
     bgReset.addEventListener('click', () => {
-        state.imageBgImageUrl = null;
-        state.imageBgColor = null;
+        state.overlayImageUrl = null;
         bgInput.value = '';
-        clearImageBgPreview();
-        colorSwatchBtns.forEach(b => b.classList.remove('active'));
-        document.querySelector('.sim-color-swatch[data-color=""]').classList.add('active');
+        bgPreview.style.backgroundImage = '';
+        bgPreview.style.backgroundSize = '';
+        bgPreview.style.backgroundPosition = '';
         renderCard(false);
-        showToast('↩ Fundo padrão restaurado.');
+        showToast('↩ Imagem sobreposta removida.');
     });
 
     // ---------- Initial render ----------
