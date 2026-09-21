@@ -147,15 +147,19 @@ $bootstrap = [
             box-shadow: 0 4px 16px rgba(38,40,42,.1);
             overflow: hidden;
         }
-        .ef-slot-frame.empty {
-            border: 2px dashed rgba(201,124,84,.4); box-shadow: none; cursor: pointer;
+        /* Single multi-file upload zone for the whole group (not one box
+           per slot) — stays visible while any slots remain, disappears once
+           the format's quantity is reached. */
+        .ef-upload-zone {
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            gap: 6px; background: rgba(201,124,84,.03); min-height: 150px;
+            gap: 6px; padding: 22px 16px; margin-bottom: 20px;
+            border: 2px dashed rgba(201,124,84,.4); border-radius: 10px;
+            background: rgba(201,124,84,.03); cursor: pointer; transition: var(--transition-fast);
         }
-        .ef-slot-frame.empty:hover { background: rgba(201,124,84,.07); border-color: var(--accent-caramel); }
-        .ef-slot-frame.empty i { font-size: 22px; color: var(--accent-caramel); opacity: .75; }
-        .ef-slot-frame.empty span { font-family: var(--font-body); font-size: 11px; color: var(--text-muted); text-align: center; padding: 0 8px; }
-        .ef-slot input[type="file"] { display: none; }
+        .ef-upload-zone:hover, .ef-upload-zone.dragover { background: rgba(201,124,84,.07); border-color: var(--accent-caramel); }
+        .ef-upload-zone i { font-size: 24px; color: var(--accent-caramel); opacity: .75; }
+        .ef-upload-zone-title { font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--text-main); }
+        .ef-upload-zone-hint { font-family: var(--font-body); font-size: 11px; color: var(--text-muted); }
 
         .ef-slot-photo { position: absolute; }
         .ef-slot-caption {

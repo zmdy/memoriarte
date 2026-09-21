@@ -78,41 +78,91 @@
         const f = state.formats[state.groupIndex];
         const container = document.getElementById('ef-active-group');
         const uploaded = photosForFormat(f.id);
+        const remaining = f.quantity - uploaded.length;
 
         container.innerHTML = `
             <div class="ef-group-head">
                 <h2>${groupHeadingText(state.groupIndex)}</h2>
                 <p><span class="ef-progress-count">${uploaded.length}</span> de ${f.quantity} enviadas — formato ${f.label}</p>
             </div>
+            <div id="ef-upload-zone-wrap"></div>
             <div class="ef-grid" id="ef-grid"></div>
         `;
 
-        const grid = document.getElementById('ef-grid');
-        for (let i = 0; i < f.quantity; i++) {
-            grid.appendChild(buildSlot(f, uploaded[i] || null));
+        if (remaining > 0) {
+            document.getElementById('ef-upload-zone-wrap').appendChild(buildUploadZone(f, remaining));
         }
+
+        const grid = document.getElementById('ef-grid');
+        uploaded.forEach(photo => grid.appendChild(buildPhotoCard(f, photo)));
 
         renderNav();
     }
 
-    function buildSlot(format, photo) {
+    // Single multi-file input for the whole group — files beyond the
+    // remaining slots are ignored (with a toast explaining why), and
+    // removing a photo elsewhere just re-renders this zone back in since
+    // it only shows up while remaining > 0.
+    function buildUploadZone(format, remaining) {
+        const zone = document.createElement('label');
+        zone.className = 'ef-upload-zone';
+        zone.innerHTML = `
+            <input type="file" accept="image/*" multiple hidden>
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span class="ef-upload-zone-title">Enviar foto${remaining > 1 ? 's' : ''}</span>
+            <span class="ef-upload-zone-hint">Escolha ou arraste — falta${remaining > 1 ? 'm' : ''} ${remaining}</span>
+        `;
+
+        const input = zone.querySelector('input[type="file"]');
+        input.addEventListener('change', () => {
+            handleFiles(format, Array.from(input.files));
+            input.value = '';
+        });
+
+        ['dragenter', 'dragover'].forEach(ev => zone.addEventListener(ev, (e) => {
+            e.preventDefault();
+            zone.classList.add('dragover');
+        }));
+        ['dragleave', 'drop'].forEach(ev => zone.addEventListener(ev, () => zone.classList.remove('dragover')));
+        zone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+            handleFiles(format, files);
+        });
+
+        return zone;
+    }
+
+    function handleFiles(format, files) {
+        if (!files.length) return;
+        const uploaded = photosForFormat(format.id);
+        const remaining = format.quantity - uploaded.length;
+
+        let toUpload = files;
+        if (files.length > remaining) {
+            toUpload = files.slice(0, remaining);
+            const excess = files.length - remaining;
+            showToast(remaining > 0
+                ? `Só cabe${remaining > 1 ? 'm' : ''} mais ${remaining} foto${remaining > 1 ? 's' : ''} neste formato — ${excess} foto${excess > 1 ? 's' : ''} não ${excess > 1 ? 'foram enviadas' : 'foi enviada'}.`
+                : 'Este formato já está completo.');
+        }
+        if (!toUpload.length) return;
+
+        uploadPhotosSequentially(format, toUpload);
+    }
+
+    // Sequential (not parallel) so the "remaining slots" count stays correct
+    // between uploads and the toasts don't overlap/race each other.
+    function uploadPhotosSequentially(format, files) {
+        let chain = Promise.resolve();
+        files.forEach(file => {
+            chain = chain.then(() => uploadPhoto(format, file, null));
+        });
+    }
+
+    function buildPhotoCard(format, photo) {
         const slot = document.createElement('div');
         slot.className = 'ef-slot';
-
-        if (!photo) {
-            slot.innerHTML = `
-                <label class="ef-slot-frame empty" style="aspect-ratio:${format.cardWidthMm}/${format.cardHeightMm};">
-                    <i class="fa-solid fa-cloud-arrow-up"></i>
-                    <span>Enviar foto</span>
-                    <input type="file" accept="image/*">
-                </label>
-            `;
-            const input = slot.querySelector('input[type="file"]');
-            input.addEventListener('change', () => {
-                if (input.files[0]) uploadPhoto(format, input.files[0], null);
-            });
-            return slot;
-        }
 
         const top = pctY(format.borderTopMm, format.cardHeightMm);
         const bottom = pctY(format.borderBottomMm, format.cardHeightMm);
@@ -220,14 +270,14 @@
         if (replaceId) fd.append('replace_id', replaceId);
 
         showToast('Enviando foto…');
-        fetch(`${state.baseUrl}/api/upload.php`, { method: 'POST', body: fd })
+        return fetch(`${state.baseUrl}/api/upload.php`, { method: 'POST', body: fd })
             .then(r => r.json().then(data => ({ ok: r.ok, data })))
             .then(({ ok, data }) => {
                 if (!ok) { showToast(data.error || 'Erro ao enviar a foto.'); return; }
                 // api/upload.php nests quality info as {quality:{tier,...}},
                 // but the rest of this file (and the SSR bootstrap data)
                 // works off a flat `quality_label` string — normalize here
-                // so buildSlot() doesn't need to know about both shapes.
+                // so buildPhotoCard() doesn't need to know about both shapes.
                 data.photo.quality_label = data.photo.quality.tier;
                 if (replaceId) {
                     const idx = state.photos.findIndex(p => p.id === replaceId);
