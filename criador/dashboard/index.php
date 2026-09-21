@@ -1,0 +1,201 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../includes/functions.php';
+
+$pdo = criador_db();
+$baseUrl = criador_base_url();
+
+$clients = $pdo->query('SELECT * FROM clients ORDER BY created_at DESC')->fetchAll();
+foreach ($clients as &$client) {
+    $stmt = $pdo->prepare('SELECT * FROM client_formats WHERE client_id = ? ORDER BY sort_order ASC');
+    $stmt->execute([$client['id']]);
+    $formats = $stmt->fetchAll();
+    foreach ($formats as &$f) {
+        $preset = format_preset($f['format_key']);
+        $f['label'] = $preset['label'] ?? $f['format_key'];
+        $countStmt = $pdo->prepare('SELECT COUNT(*) FROM photos WHERE format_id = ?');
+        $countStmt->execute([$f['id']]);
+        $f['uploaded_count'] = (int) $countStmt->fetchColumn();
+    }
+    unset($f);
+    $client['formats'] = $formats;
+    $client['required'] = array_sum(array_column($formats, 'quantity'));
+    $client['uploaded'] = array_sum(array_column($formats, 'uploaded_count'));
+    $client['link'] = $baseUrl . '/enviar-fotos/' . $client['token'];
+}
+unset($client);
+?>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Memoriarte</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../assets/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        * , *::before, *::after { box-sizing: border-box; }
+        body { background: #fdfbf8; min-height: 100vh; padding: 28px 20px 60px; }
+
+        .dash-wrap { max-width: 980px; margin: 0 auto; }
+
+        .dash-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+        .dash-logo { display: flex; align-items: center; gap: 10px; }
+        .dash-logo img { height: 26px; }
+        .dash-logo h1 { font-family: var(--font-heading); font-size: 20px; color: var(--text-main); }
+
+        .dash-btn {
+            font-family: var(--font-body); font-weight: 700; font-size: 13.5px;
+            padding: 11px 20px; border-radius: 50px; border: none; cursor: pointer;
+            background: var(--accent-caramel); color: #fff; box-shadow: 0 4px 16px rgba(201,124,84,.3);
+            display: inline-flex; align-items: center; gap: 8px; transition: var(--transition-fast);
+        }
+        .dash-btn:hover { background: var(--accent-hover); }
+        .dash-btn-ghost { background: transparent; color: var(--text-main); border: 1.5px solid rgba(38,40,42,.16); box-shadow: none; }
+        .dash-btn-ghost:hover { border-color: var(--accent-caramel); color: var(--accent-caramel); }
+        .dash-btn-danger { background: #fff; color: #c62828; border: 1.5px solid rgba(198,40,40,.3); box-shadow: none; }
+        .dash-btn-danger:hover { background: rgba(198,40,40,.06); }
+        .dash-btn-sm { padding: 7px 14px; font-size: 12px; }
+
+        /* ---- New client panel ---- */
+        #new-client-panel {
+            background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg, 16px);
+            padding: 22px; margin-bottom: 28px; box-shadow: 0 4px 20px rgba(38,40,42,.06);
+        }
+        #new-client-panel h2 { font-family: var(--font-heading); font-size: 17px; margin-bottom: 16px; }
+        .field-label { font-family: var(--font-body); font-size: 12px; font-weight: 600; color: var(--text-main); display: block; margin-bottom: 6px; }
+        .field-input {
+            width: 100%; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid rgba(38,40,42,.14);
+            font-family: var(--font-body); font-size: 13.5px; outline: none; margin-bottom: 14px;
+        }
+        .field-input:focus { border-color: var(--accent-caramel); }
+
+        .format-row { display: grid; grid-template-columns: 1fr 110px 36px; gap: 8px; margin-bottom: 8px; align-items: center; }
+        .format-row select, .format-row input { padding: 9px 10px; border-radius: var(--radius-sm); border: 1px solid rgba(38,40,42,.14); font-family: var(--font-body); font-size: 13px; }
+        .format-remove { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 15px; }
+        .format-remove:hover { color: #c62828; }
+        .add-format-btn {
+            display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; margin: 4px 0 18px;
+            border-radius: 50px; border: 1px dashed rgba(201,124,84,.5); background: transparent; cursor: pointer;
+            font-family: var(--font-body); font-size: 12px; font-weight: 600; color: var(--accent-caramel);
+        }
+        .add-format-btn:hover { background: rgba(201,124,84,.06); }
+
+        /* ---- Client cards ---- */
+        .client-card {
+            background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg, 16px);
+            padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(38,40,42,.05);
+        }
+        .client-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+        .client-name { font-family: var(--font-heading); font-size: 17px; color: var(--text-main); }
+        .client-date { font-family: var(--font-body); font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+        .client-progress { font-family: var(--font-body); font-size: 12.5px; font-weight: 700; color: var(--accent-caramel); }
+        .client-progress.complete { color: #2e7d32; }
+
+        .client-link-row { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
+        .client-link-row input {
+            flex: 1; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid rgba(38,40,42,.12);
+            font-family: monospace; font-size: 12px; color: var(--text-muted); background: #faf9f6;
+        }
+
+        .format-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .format-chip {
+            font-family: var(--font-body); font-size: 11px; font-weight: 600; padding: 4px 10px;
+            border-radius: 50px; background: rgba(201,124,84,.08); color: var(--accent-caramel);
+            border: 1px solid rgba(201,124,84,.2);
+        }
+        .format-chip.complete { background: rgba(46,125,50,.08); color: #2e7d32; border-color: rgba(46,125,50,.2); }
+
+        .client-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); font-family: var(--font-body); }
+
+        #dash-toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+            background: var(--text-main); color: #fff; padding: 11px 22px; border-radius: 50px;
+            font-family: var(--font-body); font-size: 13px; opacity: 0; transition: transform .35s, opacity .35s;
+            pointer-events: none; z-index: 999; white-space: nowrap;
+        }
+        #dash-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="dash-wrap">
+        <div class="dash-header">
+            <div class="dash-logo">
+                <img src="../logo-horizontal.svg" alt="Memoriarte" onerror="this.style.display='none'">
+                <h1>Dashboard de Envios</h1>
+            </div>
+            <button class="dash-btn" id="btn-toggle-new"><i class="fa-solid fa-plus"></i> Novo cliente</button>
+        </div>
+
+        <div id="new-client-panel" hidden>
+            <h2>Novo cliente</h2>
+            <label class="field-label" for="input-client-name">Nome do cliente</label>
+            <input class="field-input" id="input-client-name" type="text" placeholder="Ex: Maria Silva">
+
+            <label class="field-label">Formatos e quantidades</label>
+            <div id="format-rows"></div>
+            <button type="button" class="add-format-btn" id="btn-add-format"><i class="fa-solid fa-plus"></i> Adicionar formato</button>
+
+            <div style="display:flex; gap:10px; justify-content:flex-end;">
+                <button class="dash-btn dash-btn-ghost" id="btn-cancel-new">Cancelar</button>
+                <button class="dash-btn" id="btn-save-new"><i class="fa-solid fa-link"></i> Criar e gerar link</button>
+            </div>
+        </div>
+
+        <div id="clients-list">
+            <?php if (!$clients): ?>
+                <div class="empty-state">
+                    <i class="fa-regular fa-folder-open" style="font-size:32px;color:var(--accent-caramel);opacity:.6;"></i>
+                    <p style="margin-top:10px;">Nenhum cliente cadastrado ainda.</p>
+                </div>
+            <?php else: foreach ($clients as $c): ?>
+                <div class="client-card" data-id="<?= (int) $c['id'] ?>">
+                    <div class="client-card-top">
+                        <div>
+                            <div class="client-name"><?= h($c['name']) ?></div>
+                            <div class="client-date">Criado em <?= h(date('d/m/Y H:i', strtotime($c['created_at']))) ?></div>
+                        </div>
+                        <div class="client-progress<?= $c['uploaded'] >= $c['required'] && $c['required'] > 0 ? ' complete' : '' ?>">
+                            <?= (int) $c['uploaded'] ?> / <?= (int) $c['required'] ?> fotos
+                        </div>
+                    </div>
+
+                    <div class="client-link-row">
+                        <input type="text" readonly value="<?= h($c['link']) ?>">
+                        <button class="dash-btn dash-btn-ghost dash-btn-sm" data-copy="<?= h($c['link']) ?>"><i class="fa-regular fa-copy"></i> Copiar</button>
+                        <a class="dash-btn dash-btn-ghost dash-btn-sm" href="<?= h($c['link']) ?>" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> Abrir</a>
+                    </div>
+
+                    <div class="format-chips">
+                        <?php foreach ($c['formats'] as $f): ?>
+                            <span class="format-chip<?= $f['uploaded_count'] >= $f['quantity'] ? ' complete' : '' ?>">
+                                <?= h($f['label']) ?> · <?= (int) $f['uploaded_count'] ?>/<?= (int) $f['quantity'] ?>
+                            </span>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <div class="client-actions">
+                        <button class="dash-btn dash-btn-danger dash-btn-sm" data-delete="<?= (int) $c['id'] ?>"><i class="fa-solid fa-trash"></i> Excluir</button>
+                    </div>
+                </div>
+            <?php endforeach; endif; ?>
+        </div>
+    </div>
+
+    <div id="dash-toast"></div>
+
+    <script>
+        window.__FORMAT_PRESETS__ = <?php echo json_encode(SIZE_PRESETS, JSON_UNESCAPED_UNICODE); ?>;
+    </script>
+    <script src="../assets/dashboard.js"></script>
+</body>
+</html>

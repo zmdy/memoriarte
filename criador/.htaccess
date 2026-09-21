@@ -1,0 +1,7 @@
+RewriteEngine On
+
+# /criador/enviar-fotos/32a0f2b1  ->  /criador/enviar-fotos.php?token=32a0f2b1
+RewriteRule ^enviar-fotos/([A-Za-z0-9]+)/?$ enviar-fotos.php?token=$1 [L,QSA]
+
+# Bare /criador/enviar-fotos (no token) has nothing useful to show.
+RewriteRule ^enviar-fotos/?$ dashboard/ [L,R=302]
