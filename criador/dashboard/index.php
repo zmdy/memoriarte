@@ -9,12 +9,14 @@ $baseUrl = criador_base_url();
 
 $clients = $pdo->query('SELECT * FROM clients ORDER BY created_at DESC')->fetchAll();
 foreach ($clients as &$client) {
-    $stmt = $pdo->prepare('SELECT * FROM client_formats WHERE client_id = ? ORDER BY sort_order ASC');
+    $stmt = $pdo->prepare(
+        'SELECT cf.*, ft.name AS label FROM client_formats cf
+         JOIN format_templates ft ON ft.id = cf.format_template_id
+         WHERE cf.client_id = ? ORDER BY cf.sort_order ASC'
+    );
     $stmt->execute([$client['id']]);
     $formats = $stmt->fetchAll();
     foreach ($formats as &$f) {
-        $preset = format_preset($f['format_key']);
-        $f['label'] = $preset['label'] ?? $f['format_key'];
         $countStmt = $pdo->prepare('SELECT COUNT(*) FROM photos WHERE format_id = ?');
         $countStmt->execute([$f['id']]);
         $f['uploaded_count'] = (int) $countStmt->fetchColumn();
@@ -26,6 +28,10 @@ foreach ($clients as &$client) {
     $client['link'] = $baseUrl . '/enviar-fotos/' . $client['token'];
 }
 unset($client);
+
+$formatTemplates = get_format_templates($pdo);
+$fonts = get_fonts($pdo);
+$googleFontsUrl = google_fonts_css_url($fonts);
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -37,6 +43,9 @@ unset($client);
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../assets/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="../styles.css">
+    <?php if ($googleFontsUrl): ?>
+    <link rel="stylesheet" href="<?php echo h($googleFontsUrl); ?>">
+    <?php endif; ?>
     <style>
         * , *::before, *::after { box-sizing: border-box; }
         body { background: #fdfbf8; min-height: 100vh; padding: 28px 20px 60px; }
@@ -114,6 +123,54 @@ unset($client);
 
         .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); font-family: var(--font-body); }
 
+        /* ---- Formats / Fonts bank managers ---- */
+        .bank-panel {
+            background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg, 16px);
+            padding: 22px; margin-bottom: 28px; box-shadow: 0 4px 20px rgba(38,40,42,.06);
+        }
+        .bank-panel h2 { font-family: var(--font-heading); font-size: 17px; margin-bottom: 4px; }
+        .bank-panel .bank-hint { font-family: var(--font-body); font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+        .bank-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+        .bank-row {
+            display: grid; grid-template-columns: 1.2fr repeat(6, 60px) 56px auto; gap: 6px; align-items: center;
+            padding: 8px; border: 1px solid rgba(38,40,42,.08); border-radius: var(--radius-sm);
+        }
+        .bank-row.fonts-row { grid-template-columns: 1fr 1.4fr 1fr auto; }
+        .bank-row-header {
+            display: grid; grid-template-columns: 1.2fr repeat(6, 60px) 56px auto; gap: 6px;
+            padding: 0 8px; margin-bottom: 2px;
+        }
+        .bank-row-header.fonts-row { grid-template-columns: 1fr 1.4fr 1fr auto; }
+        .bank-row input[type="text"], .bank-row input[type="number"] {
+            width: 100%; padding: 7px 8px; border-radius: 6px; border: 1px solid rgba(38,40,42,.14);
+            font-family: var(--font-body); font-size: 12.5px;
+        }
+        .bank-row label.chk { display: flex; align-items: center; gap: 4px; font-size: 11px; font-family: var(--font-body); color: var(--text-muted); white-space: nowrap; }
+        .bank-row-actions { display: flex; gap: 4px; }
+        .bank-icon-btn {
+            width: 28px; height: 28px; border-radius: 6px; border: 1px solid rgba(38,40,42,.12); background: #fff;
+            color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 12px;
+        }
+        .bank-icon-btn:hover { border-color: var(--accent-caramel); color: var(--accent-caramel); }
+        .bank-icon-btn.danger:hover { border-color: #c62828; color: #c62828; }
+        .bank-col-label { font-size: 9.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); font-family: var(--font-body); text-align: center; }
+        .font-preview-tag { font-size: 16px; padding: 4px 8px; border-radius: 6px; background: #faf9f6; border: 1px solid rgba(38,40,42,.08); }
+
+        /* ---- Photo gallery (per client, read-only) ---- */
+        .gallery-panel { margin-top: 16px; padding-top: 16px; border-top: 1px dashed rgba(38,40,42,.12); }
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 14px; }
+        .gallery-item { display: flex; flex-direction: column; gap: 6px; }
+        .gallery-frame {
+            position: relative; width: 100%; background: #faf9f6; border: 1px solid var(--border-color);
+            border-radius: 4px; box-shadow: 0 2px 8px rgba(38,40,42,.08); overflow: hidden;
+        }
+        .gallery-photo { position: absolute; object-fit: cover; }
+        .gallery-caption { position: absolute; margin: 0; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; padding: 0 4px; font-size: .85rem; }
+        .gallery-meta { font-family: var(--font-body); font-size: 10px; color: var(--text-muted); }
+        .gallery-meta .dpi-great, .gallery-meta .dpi-good { color: #2e7d32; }
+        .gallery-meta .dpi-low { color: #b26a00; }
+        .gallery-meta .dpi-bad { color: #c62828; }
+
         #dash-toast {
             position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
             background: var(--text-main); color: #fff; padding: 11px 22px; border-radius: 50px;
@@ -133,7 +190,25 @@ unset($client);
                 <img src="../logo-horizontal.svg" alt="Memoriarte" onerror="this.style.display='none'">
                 <h1>Dashboard de Envios</h1>
             </div>
-            <button class="dash-btn" id="btn-toggle-new"><i class="fa-solid fa-plus"></i> Novo cliente</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="dash-btn dash-btn-ghost" id="btn-toggle-formats"><i class="fa-solid fa-crop-simple"></i> Formatos</button>
+                <button class="dash-btn dash-btn-ghost" id="btn-toggle-fonts"><i class="fa-solid fa-font"></i> Fontes</button>
+                <button class="dash-btn" id="btn-toggle-new"><i class="fa-solid fa-plus"></i> Novo cliente</button>
+            </div>
+        </div>
+
+        <div class="bank-panel" id="formats-panel" hidden>
+            <h2>Formatos de impressão</h2>
+            <p class="bank-hint">Tamanho do card, espessura da borda em cada lado (mm) e se sobra espaço para legenda. Usado tanto para o recorte da foto quanto para o cálculo de qualidade (DPI).</p>
+            <div class="bank-list" id="formats-bank-list"></div>
+            <button type="button" class="add-format-btn" id="btn-add-format-row"><i class="fa-solid fa-plus"></i> Novo formato</button>
+        </div>
+
+        <div class="bank-panel" id="fonts-panel" hidden>
+            <h2>Banco de fontes</h2>
+            <p class="bank-hint">Fontes disponíveis para o cliente escolher na legenda da polaroid. "Google Fonts" é o trecho da URL de fonts.google.com (ex: <code>Caveat:wght@600;700</code>) — deixe em branco para uma fonte já instalada no site.</p>
+            <div class="bank-list" id="fonts-bank-list"></div>
+            <button type="button" class="add-format-btn" id="btn-add-font-row"><i class="fa-solid fa-plus"></i> Nova fonte</button>
         </div>
 
         <div id="new-client-panel" hidden>
@@ -184,8 +259,10 @@ unset($client);
                     </div>
 
                     <div class="client-actions">
+                        <button class="dash-btn dash-btn-ghost dash-btn-sm" data-toggle-gallery="<?= h($c['token']) ?>"><i class="fa-regular fa-images"></i> Ver fotos</button>
                         <button class="dash-btn dash-btn-danger dash-btn-sm" data-delete="<?= (int) $c['id'] ?>"><i class="fa-solid fa-trash"></i> Excluir</button>
                     </div>
+                    <div class="gallery-panel" data-gallery="<?= h($c['token']) ?>" hidden></div>
                 </div>
             <?php endforeach; endif; ?>
         </div>
@@ -194,7 +271,10 @@ unset($client);
     <div id="dash-toast"></div>
 
     <script>
-        window.__FORMAT_PRESETS__ = <?php echo json_encode(SIZE_PRESETS, JSON_UNESCAPED_UNICODE); ?>;
+        window.__DASH_BOOTSTRAP__ = {
+            formatTemplates: <?php echo json_encode($formatTemplates, JSON_UNESCAPED_UNICODE); ?>,
+            fonts: <?php echo json_encode($fonts, JSON_UNESCAPED_UNICODE); ?>
+        };
     </script>
     <script src="../assets/dashboard.js"></script>
 </body>

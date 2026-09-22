@@ -1,7 +1,9 @@
 <?php
 /**
  * db.php — PDO SQLite connection + schema bootstrap. Safe to include on
- * every request: CREATE TABLE IF NOT EXISTS only runs the actual DDL once.
+ * every request: CREATE TABLE IF NOT EXISTS only runs the actual DDL once,
+ * and the two seed banks (format_templates, fonts) are only inserted the
+ * first time their table is empty.
  */
 
 declare(strict_types=1);
@@ -25,6 +27,33 @@ function criador_db(): PDO
     $pdo->exec('PRAGMA foreign_keys = ON');
 
     $pdo->exec('
+        CREATE TABLE IF NOT EXISTS format_templates (
+            id               INTEGER PRIMARY KEY AUTOINCREMENT,
+            name             TEXT NOT NULL,
+            card_width_mm    REAL NOT NULL,
+            card_height_mm   REAL NOT NULL,
+            border_top_mm    REAL NOT NULL DEFAULT 0,
+            border_right_mm  REAL NOT NULL DEFAULT 0,
+            border_bottom_mm REAL NOT NULL DEFAULT 0,
+            border_left_mm   REAL NOT NULL DEFAULT 0,
+            has_caption      INTEGER NOT NULL DEFAULT 0,
+            sort_order       INTEGER NOT NULL DEFAULT 0,
+            created_at       TEXT NOT NULL DEFAULT (datetime(\'now\'))
+        )
+    ');
+
+    $pdo->exec('
+        CREATE TABLE IF NOT EXISTS fonts (
+            id           INTEGER PRIMARY KEY AUTOINCREMENT,
+            name         TEXT NOT NULL,
+            font_family  TEXT NOT NULL,
+            google_query TEXT,
+            sort_order   INTEGER NOT NULL DEFAULT 0,
+            created_at   TEXT NOT NULL DEFAULT (datetime(\'now\'))
+        )
+    ');
+
+    $pdo->exec('
         CREATE TABLE IF NOT EXISTS clients (
             id         INTEGER PRIMARY KEY AUTOINCREMENT,
             name       TEXT NOT NULL,
@@ -36,11 +65,11 @@ function criador_db(): PDO
 
     $pdo->exec('
         CREATE TABLE IF NOT EXISTS client_formats (
-            id          INTEGER PRIMARY KEY AUTOINCREMENT,
-            client_id   INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
-            format_key  TEXT NOT NULL,
-            quantity    INTEGER NOT NULL,
-            sort_order  INTEGER NOT NULL DEFAULT 0
+            id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+            client_id           INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+            format_template_id  INTEGER NOT NULL REFERENCES format_templates(id),
+            quantity            INTEGER NOT NULL,
+            sort_order          INTEGER NOT NULL DEFAULT 0
         )
     ');
 
@@ -52,6 +81,8 @@ function criador_db(): PDO
             filename       TEXT NOT NULL,
             original_name  TEXT,
             caption        TEXT,
+            font_id        INTEGER REFERENCES fonts(id),
+            caption_color  TEXT NOT NULL DEFAULT \'' . DEFAULT_CAPTION_COLOR . '\',
             align          TEXT NOT NULL DEFAULT \'center center\',
             width_px       INTEGER,
             height_px      INTEGER,
@@ -65,5 +96,40 @@ function criador_db(): PDO
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_photos_client ON photos(client_id)');
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_photos_format ON photos(format_id)');
 
+    seed_format_templates($pdo);
+    seed_fonts($pdo);
+
     return $pdo;
+}
+
+function seed_format_templates(PDO $pdo): void
+{
+    $count = (int) $pdo->query('SELECT COUNT(*) FROM format_templates')->fetchColumn();
+    if ($count > 0) {
+        return;
+    }
+    $stmt = $pdo->prepare(
+        'INSERT INTO format_templates
+         (name, card_width_mm, card_height_mm, border_top_mm, border_right_mm, border_bottom_mm, border_left_mm, has_caption, sort_order)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    );
+    foreach (DEFAULT_FORMAT_TEMPLATES as $i => $t) {
+        $stmt->execute([
+            $t['name'], $t['card_width_mm'], $t['card_height_mm'],
+            $t['border_top_mm'], $t['border_right_mm'], $t['border_bottom_mm'], $t['border_left_mm'],
+            $t['has_caption'], $i,
+        ]);
+    }
+}
+
+function seed_fonts(PDO $pdo): void
+{
+    $count = (int) $pdo->query('SELECT COUNT(*) FROM fonts')->fetchColumn();
+    if ($count > 0) {
+        return;
+    }
+    $stmt = $pdo->prepare('INSERT INTO fonts (name, font_family, google_query, sort_order) VALUES (?, ?, ?, ?)');
+    foreach (DEFAULT_FONTS as $i => $f) {
+        $stmt->execute([$f['name'], $f['font_family'], $f['google_query'], $i]);
+    }
 }

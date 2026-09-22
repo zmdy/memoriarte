@@ -52,45 +52,52 @@ if (!$client) {
 }
 
 $formats = [];
-$stmt = $pdo->prepare('SELECT * FROM client_formats WHERE client_id = ? ORDER BY sort_order ASC, id ASC');
+$stmt = $pdo->prepare(
+    'SELECT cf.id, cf.quantity, ft.name AS label, ft.has_caption,
+            ft.card_width_mm, ft.card_height_mm, ft.border_top_mm, ft.border_right_mm,
+            ft.border_bottom_mm, ft.border_left_mm
+     FROM client_formats cf
+     JOIN format_templates ft ON ft.id = cf.format_template_id
+     WHERE cf.client_id = ? ORDER BY cf.sort_order ASC, cf.id ASC'
+);
 $stmt->execute([$client['id']]);
 foreach ($stmt->fetchAll() as $f) {
-    $preset = format_preset($f['format_key']);
-    if (!$preset) {
-        continue;
-    }
     $formats[] = [
         'id' => (int) $f['id'],
-        'format_key' => $f['format_key'],
-        'label' => $preset['label'],
+        'label' => $f['label'],
         'quantity' => (int) $f['quantity'],
-        'showCaption' => (bool) $preset['showCaption'],
-        'cardWidthMm' => $preset['cardWidthMm'],
-        'cardHeightMm' => $preset['cardHeightMm'],
-        'borderTopMm' => $preset['borderTopMm'],
-        'borderRightMm' => $preset['borderRightMm'],
-        'borderBottomMm' => $preset['borderBottomMm'],
-        'borderLeftMm' => $preset['borderLeftMm'],
+        'showCaption' => (bool) $f['has_caption'],
+        'cardWidthMm' => (float) $f['card_width_mm'],
+        'cardHeightMm' => (float) $f['card_height_mm'],
+        'borderTopMm' => (float) $f['border_top_mm'],
+        'borderRightMm' => (float) $f['border_right_mm'],
+        'borderBottomMm' => (float) $f['border_bottom_mm'],
+        'borderLeftMm' => (float) $f['border_left_mm'],
     ];
 }
 
-$stmt = $pdo->prepare('SELECT * FROM photos WHERE client_id = ? ORDER BY id ASC');
-$stmt->execute([$client['id']]);
-$photosRaw = $stmt->fetchAll();
-
-$photos = array_map(static function ($p) use ($token, $baseUrl) {
+$photosRaw = fetch_client_photos($pdo, (int) $client['id'], $token);
+$photos = array_map(static function ($p) {
     return [
         'id' => (int) $p['id'],
         'format_id' => (int) $p['format_id'],
-        'url' => $baseUrl . '/uploads/' . $token . '/' . $p['filename'],
+        'url' => $p['url'],
         'caption' => $p['caption'],
+        'font_id' => $p['font_id'] !== null ? (int) $p['font_id'] : null,
+        'font_family' => $p['font_family'],
+        'color' => $p['caption_color'],
         'align' => $p['align'],
         'width_px' => (int) $p['width_px'],
         'height_px' => (int) $p['height_px'],
-        'dpi' => $p['dpi'] !== null ? round((float) $p['dpi']) : null,
+        'dpi' => $p['dpi'],
         'quality_label' => $p['quality_label'],
     ];
 }, $photosRaw);
+
+$fonts = get_fonts($pdo);
+$fontsForJs = array_map(static function ($f) {
+    return ['id' => (int) $f['id'], 'name' => $f['name'], 'font_family' => $f['font_family']];
+}, $fonts);
 
 $bootstrap = [
     'token' => $token,
@@ -98,7 +105,10 @@ $bootstrap = [
     'client' => ['id' => (int) $client['id'], 'name' => $client['name']],
     'formats' => $formats,
     'photos' => $photos,
+    'fonts' => $fontsForJs,
+    'defaultColor' => DEFAULT_CAPTION_COLOR,
 ];
+$googleFontsUrl = google_fonts_css_url($fonts);
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -110,6 +120,9 @@ $bootstrap = [
     <link rel="icon" type="image/svg+xml" href="<?php echo h($baseUrl); ?>/favicon.svg">
     <link rel="stylesheet" href="<?php echo h($baseUrl); ?>/assets/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="<?php echo h($baseUrl); ?>/styles.css">
+    <?php if ($googleFontsUrl): ?>
+    <link rel="stylesheet" href="<?php echo h($googleFontsUrl); ?>">
+    <?php endif; ?>
     <style>
         * , *::before, *::after { box-sizing: border-box; }
         body { background: #fdfbf8; min-height: 100vh; padding: 28px 16px 60px; }
@@ -190,6 +203,18 @@ $bootstrap = [
             outline: none;
         }
         .ef-caption-input:focus { border-color: var(--accent-caramel); }
+
+        .ef-caption-controls { display: flex; gap: 6px; align-items: center; }
+        .ef-font-select {
+            flex: 1; font-family: var(--font-body); font-size: 11px;
+            border: 1px solid rgba(38,40,42,.14); border-radius: 6px; padding: 5px 6px;
+            outline: none; background: #fff; color: var(--text-main);
+        }
+        .ef-font-select:focus { border-color: var(--accent-caramel); }
+        .ef-color-input {
+            width: 28px; height: 28px; padding: 0; border: 1px solid rgba(38,40,42,.14);
+            border-radius: 6px; cursor: pointer; background: none; flex-shrink: 0;
+        }
 
         .ef-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; }
         .ef-btn {

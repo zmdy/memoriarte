@@ -1,8 +1,8 @@
 <?php
 /**
  * api/clients.php — create/list/delete clients (each client = one upload
- * job: a name plus one or more "format groups" of {format_key, quantity},
- * and a generated token used for the /enviar-fotos/{token} link).
+ * job: a name plus one or more "format groups" of {format_template_id,
+ * quantity}, and a generated token used for the /enviar-fotos/{token} link).
  */
 
 declare(strict_types=1);
@@ -41,15 +41,15 @@ if ($method === 'POST') {
 
     $cleanFormats = [];
     foreach ($formats as $f) {
-        $key = (string) ($f['format_key'] ?? '');
+        $templateId = (int) ($f['format_template_id'] ?? 0);
         $qty = (int) ($f['quantity'] ?? 0);
-        if (!format_preset($key)) {
-            json_error('Formato inválido: ' . $key);
+        if (!get_format_template($pdo, $templateId)) {
+            json_error('Formato inválido.');
         }
         if ($qty < 1) {
-            json_error('Quantidade inválida para o formato ' . $key . '.');
+            json_error('Quantidade inválida.');
         }
-        $cleanFormats[] = ['format_key' => $key, 'quantity' => $qty];
+        $cleanFormats[] = ['format_template_id' => $templateId, 'quantity' => $qty];
     }
 
     $token = generate_unique_token($pdo);
@@ -62,10 +62,10 @@ if ($method === 'POST') {
 
         $order = 0;
         $insertFormat = $pdo->prepare(
-            'INSERT INTO client_formats (client_id, format_key, quantity, sort_order) VALUES (?, ?, ?, ?)'
+            'INSERT INTO client_formats (client_id, format_template_id, quantity, sort_order) VALUES (?, ?, ?, ?)'
         );
         foreach ($cleanFormats as $f) {
-            $insertFormat->execute([$clientId, $f['format_key'], $f['quantity'], $order++]);
+            $insertFormat->execute([$clientId, $f['format_template_id'], $f['quantity'], $order++]);
         }
 
         $pdo->commit();
@@ -118,13 +118,17 @@ json_error('Método não suportado.', 405);
 
 function fetch_client_formats(PDO $pdo, int $clientId): array
 {
-    $stmt = $pdo->prepare('SELECT * FROM client_formats WHERE client_id = ? ORDER BY sort_order ASC');
+    $stmt = $pdo->prepare(
+        'SELECT cf.*, ft.name AS label, ft.has_caption, ft.card_width_mm, ft.card_height_mm,
+                ft.border_top_mm, ft.border_right_mm, ft.border_bottom_mm, ft.border_left_mm
+         FROM client_formats cf
+         JOIN format_templates ft ON ft.id = cf.format_template_id
+         WHERE cf.client_id = ? ORDER BY cf.sort_order ASC'
+    );
     $stmt->execute([$clientId]);
     $formats = $stmt->fetchAll();
     foreach ($formats as &$f) {
-        $preset = format_preset($f['format_key']);
-        $f['label'] = $preset['label'] ?? $f['format_key'];
-        $f['show_caption'] = (bool) ($preset['showCaption'] ?? false);
+        $f['has_caption'] = (bool) $f['has_caption'];
         $countStmt = $pdo->prepare('SELECT COUNT(*) FROM photos WHERE format_id = ?');
         $countStmt->execute([$f['id']]);
         $f['uploaded_count'] = (int) $countStmt->fetchColumn();

@@ -1,8 +1,8 @@
 <?php
 /**
  * api/upload.php — receives one photo for one client format-group slot.
- * multipart/form-data fields: token, format_id, file, caption? align?
- * replace_id? (photo id to overwrite instead of adding a new one).
+ * multipart/form-data fields: token, format_id, file, caption? font_id?
+ * color? align? replace_id? (photo id to overwrite instead of adding a new one).
  */
 
 declare(strict_types=1);
@@ -18,11 +18,16 @@ $pdo = criador_db();
 $token = trim((string) ($_POST['token'] ?? ''));
 $formatId = (int) ($_POST['format_id'] ?? 0);
 $caption = trim((string) ($_POST['caption'] ?? ''));
+$fontId = (int) ($_POST['font_id'] ?? 0) ?: null;
+$color = trim((string) ($_POST['color'] ?? DEFAULT_CAPTION_COLOR));
 $align = trim((string) ($_POST['align'] ?? 'center center'));
 $replaceId = (int) ($_POST['replace_id'] ?? 0);
 
 if ($token === '' || $formatId <= 0) {
     json_error('Parâmetros ausentes.');
+}
+if (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) {
+    $color = DEFAULT_CAPTION_COLOR;
 }
 
 $stmt = $pdo->prepare('SELECT * FROM clients WHERE token = ?');
@@ -32,19 +37,25 @@ if (!$client) {
     json_error('Link inválido ou expirado.', 404);
 }
 
-$stmt = $pdo->prepare('SELECT * FROM client_formats WHERE id = ? AND client_id = ?');
+$stmt = $pdo->prepare(
+    'SELECT cf.*, ft.card_width_mm, ft.card_height_mm, ft.border_top_mm, ft.border_right_mm,
+            ft.border_bottom_mm, ft.border_left_mm, ft.has_caption
+     FROM client_formats cf
+     JOIN format_templates ft ON ft.id = cf.format_template_id
+     WHERE cf.id = ? AND cf.client_id = ?'
+);
 $stmt->execute([$formatId, $client['id']]);
 $formatRow = $stmt->fetch();
 if (!$formatRow) {
     json_error('Formato inválido para este cliente.', 404);
 }
 
-$preset = format_preset($formatRow['format_key']);
-if (!$preset) {
-    json_error('Formato desconhecido.', 500);
-}
-if (!$preset['showCaption']) {
+if (!$formatRow['has_caption']) {
     $caption = '';
+    $fontId = null;
+}
+if ($fontId && !get_font($pdo, $fontId)) {
+    $fontId = null;
 }
 
 // Enforce the configured quantity — unless this call is replacing an
@@ -102,7 +113,7 @@ if (!move_uploaded_file($file['tmp_name'], $destination)) {
     json_error('Falha ao salvar a foto.', 500);
 }
 
-$dpi = calc_effective_dpi($pxWidth, $pxHeight, $preset);
+$dpi = calc_effective_dpi($pxWidth, $pxHeight, $formatRow);
 $quality = quality_from_dpi($dpi);
 
 if ($replacing) {
@@ -112,26 +123,28 @@ if ($replacing) {
         @unlink($oldFile);
     }
     $stmt = $pdo->prepare(
-        'UPDATE photos SET filename = ?, original_name = ?, caption = ?, align = ?,
+        'UPDATE photos SET filename = ?, original_name = ?, caption = ?, font_id = ?, caption_color = ?, align = ?,
          width_px = ?, height_px = ?, dpi = ?, quality_label = ?, uploaded_at = datetime(\'now\')
          WHERE id = ?'
     );
     $stmt->execute([
-        $filename, $file['name'], $caption, $align,
+        $filename, $file['name'], $caption, $fontId, $color, $align,
         $pxWidth, $pxHeight, $dpi, $quality['tier'], $replacing['id'],
     ]);
     $photoId = (int) $replacing['id'];
 } else {
     $stmt = $pdo->prepare(
-        'INSERT INTO photos (client_id, format_id, filename, original_name, caption, align, width_px, height_px, dpi, quality_label)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        'INSERT INTO photos (client_id, format_id, filename, original_name, caption, font_id, caption_color, align, width_px, height_px, dpi, quality_label)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
     $stmt->execute([
-        $client['id'], $formatId, $filename, $file['name'], $caption, $align,
+        $client['id'], $formatId, $filename, $file['name'], $caption, $fontId, $color, $align,
         $pxWidth, $pxHeight, $dpi, $quality['tier'],
     ]);
     $photoId = (int) $pdo->lastInsertId();
 }
+
+$font = $fontId ? get_font($pdo, $fontId) : null;
 
 json_response([
     'photo' => [
@@ -139,6 +152,9 @@ json_response([
         'format_id' => $formatId,
         'url' => criador_base_url() . '/uploads/' . $token . '/' . $filename,
         'caption' => $caption,
+        'font_id' => $fontId,
+        'font_family' => $font['font_family'] ?? null,
+        'color' => $color,
         'align' => $align,
         'width_px' => $pxWidth,
         'height_px' => $pxHeight,

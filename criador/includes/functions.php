@@ -34,15 +34,16 @@ const MM_PER_INCH = 25.4;
 
 /**
  * Effective print DPI for a photo covering (object-fit: cover) the visible
- * photo area of a given format — i.e. the card's physical size minus its
- * own border. For a cover-crop, the achieved resolution is limited by
- * whichever image dimension needs the *least* upscaling to fully cover the
- * target box: dpi = min(pxW / boxWidthIn, pxH / boxHeightIn).
+ * photo area of a given format template — i.e. the card's physical size
+ * minus its own border. For a cover-crop, the achieved resolution is
+ * limited by whichever image dimension needs the *least* upscaling to
+ * fully cover the target box: dpi = min(pxW / boxWidthIn, pxH / boxHeightIn).
+ * $template is a format_templates DB row (card_width_mm, border_*_mm, ...).
  */
-function calc_effective_dpi(int $pxWidth, int $pxHeight, array $preset): float
+function calc_effective_dpi(int $pxWidth, int $pxHeight, array $template): float
 {
-    $innerWidthMm  = $preset['cardWidthMm'] - $preset['borderLeftMm'] - $preset['borderRightMm'];
-    $innerHeightMm = $preset['cardHeightMm'] - $preset['borderTopMm'] - $preset['borderBottomMm'];
+    $innerWidthMm  = $template['card_width_mm'] - $template['border_left_mm'] - $template['border_right_mm'];
+    $innerHeightMm = $template['card_height_mm'] - $template['border_top_mm'] - $template['border_bottom_mm'];
     $innerWidthIn  = max($innerWidthMm, 1) / MM_PER_INCH;
     $innerHeightIn = max($innerHeightMm, 1) / MM_PER_INCH;
 
@@ -76,6 +77,80 @@ function quality_from_dpi(float $dpi): array
         'label' => 'Qualidade muito baixa',
         'hint' => 'Essa foto tende a sair borrada/pixelada impressa neste tamanho. Se possível, envie uma versão maior.',
     ];
+}
+
+// ---------------------------------------------------------------------
+// Format templates & fonts (the two admin-managed banks)
+// ---------------------------------------------------------------------
+
+function get_format_templates(PDO $pdo): array
+{
+    return $pdo->query('SELECT * FROM format_templates ORDER BY sort_order ASC, id ASC')->fetchAll();
+}
+
+function get_format_template(PDO $pdo, int $id): ?array
+{
+    $stmt = $pdo->prepare('SELECT * FROM format_templates WHERE id = ?');
+    $stmt->execute([$id]);
+    return $stmt->fetch() ?: null;
+}
+
+function get_fonts(PDO $pdo): array
+{
+    return $pdo->query('SELECT * FROM fonts ORDER BY sort_order ASC, id ASC')->fetchAll();
+}
+
+function get_font(PDO $pdo, int $id): ?array
+{
+    $stmt = $pdo->prepare('SELECT * FROM fonts WHERE id = ?');
+    $stmt->execute([$id]);
+    return $stmt->fetch() ?: null;
+}
+
+/**
+ * One combined Google Fonts CSS URL for every font in the bank, so pages
+ * that need to render captions (upload wizard, dashboard photo viewer)
+ * only make a single request instead of one per font.
+ */
+function google_fonts_css_url(array $fonts): ?string
+{
+    $families = array_filter(array_column($fonts, 'google_query'));
+    if (!$families) {
+        return null;
+    }
+    $query = implode('&', array_map(static fn ($f) => 'family=' . $f, $families));
+    return 'https://fonts.googleapis.com/css2?' . $query . '&display=swap';
+}
+
+/**
+ * Photos for a client, enriched with everything a viewer (upload wizard or
+ * the dashboard's read-only gallery) needs to render them: absolute URL,
+ * the format's own geometry/caption flag, and the chosen font's CSS family.
+ */
+function fetch_client_photos(PDO $pdo, int $clientId, string $token): array
+{
+    $stmt = $pdo->prepare(
+        'SELECT p.*, cf.format_template_id, ft.name AS format_label, ft.has_caption,
+                ft.card_width_mm, ft.card_height_mm, ft.border_top_mm, ft.border_right_mm,
+                ft.border_bottom_mm, ft.border_left_mm, fo.name AS font_name, fo.font_family
+         FROM photos p
+         JOIN client_formats cf ON cf.id = p.format_id
+         JOIN format_templates ft ON ft.id = cf.format_template_id
+         LEFT JOIN fonts fo ON fo.id = p.font_id
+         WHERE p.client_id = ? ORDER BY p.id ASC'
+    );
+    $stmt->execute([$clientId]);
+    $photos = $stmt->fetchAll();
+
+    $baseUrl = criador_base_url();
+    foreach ($photos as &$p) {
+        $p['url'] = $baseUrl . '/uploads/' . $token . '/' . $p['filename'];
+        $p['has_caption'] = (bool) $p['has_caption'];
+        $p['dpi'] = $p['dpi'] !== null ? round((float) $p['dpi']) : null;
+    }
+    unset($p);
+
+    return $photos;
 }
 
 // ---------------------------------------------------------------------

@@ -10,8 +10,10 @@
     const state = {
         token: boot.token,
         baseUrl: boot.baseUrl,
-        formats: boot.formats,       // [{id, format_key, label, quantity, showCaption, cardWidthMm, ...}]
-        photos: boot.photos,         // [{id, format_id, url, caption, align, dpi, quality_label}]
+        formats: boot.formats,       // [{id, label, quantity, showCaption, cardWidthMm, ...}]
+        photos: boot.photos,         // [{id, format_id, url, caption, font_id, font_family, color, align, dpi, quality_label}]
+        fonts: boot.fonts,           // [{id, name, font_family}] — the caption font bank
+        defaultColor: boot.defaultColor || '#2d3230',
         groupIndex: 0,
     };
 
@@ -173,6 +175,17 @@
         const label = QUALITY_LABEL[q] || 'Boa qualidade';
         const hint = QUALITY_HINT[q] || '';
 
+        // Font/color picked for this photo so far (falls back to the bank's
+        // first font and the default caption color — matches how the
+        // preview itself renders before either is explicitly chosen).
+        const currentFontId = photo.font_id || (state.fonts[0] && state.fonts[0].id) || '';
+        const currentFontFamily = photo.font_family || (state.fonts[0] && state.fonts[0].font_family) || "'Caveat', cursive";
+        const currentColor = photo.color || state.defaultColor;
+
+        const fontOptions = state.fonts.map(f =>
+            `<option value="${f.id}" ${f.id === currentFontId ? 'selected' : ''}>${escapeHtml(f.name)}</option>`
+        ).join('');
+
         slot.innerHTML = `
             <div class="ef-slot-frame" style="aspect-ratio:${format.cardWidthMm}/${format.cardHeightMm};">
                 <div class="ef-slot-actions">
@@ -182,14 +195,20 @@
                 <input type="file" accept="image/*" class="ef-replace-input" hidden>
                 <img class="ef-slot-photo" src="${photo.url}" alt=""
                      style="top:${top};left:${left};width:calc(100% - ${left} - ${right});height:calc(100% - ${top} - ${bottom});object-fit:cover;object-position:${photo.align || 'center center'};">
-                ${format.showCaption ? `<p class="ef-slot-caption" style="position:absolute;left:${left};right:${right};bottom:0;height:${bottom};margin:0;display:flex;align-items:center;justify-content:center;padding:0 4px;overflow:hidden;">${escapeHtml(photo.caption || '')}</p>` : ''}
+                ${format.showCaption ? `<p class="ef-slot-caption" style="position:absolute;left:${left};right:${right};bottom:0;height:${bottom};margin:0;display:flex;align-items:center;justify-content:center;padding:0 4px;overflow:hidden;font-family:${currentFontFamily};color:${currentColor};">${escapeHtml(photo.caption || '')}</p>` : ''}
             </div>
             <div class="ef-quality" style="color:${meta.color};">
                 <span>${meta.emoji} ${label}</span>
                 <span class="ef-quality-dpi">· ${photo.dpi ?? '—'} DPI</span>
             </div>
             ${hint ? `<div class="ef-quality-hint" style="color:${meta.color};">${hint}</div>` : ''}
-            ${format.showCaption ? `<input type="text" class="ef-caption-input" placeholder="Legenda (opcional)" maxlength="140" value="${escapeAttr(photo.caption || '')}">` : ''}
+            ${format.showCaption ? `
+                <input type="text" class="ef-caption-input" placeholder="Legenda (opcional)" maxlength="140" value="${escapeAttr(photo.caption || '')}">
+                <div class="ef-caption-controls">
+                    <select class="ef-font-select" ${state.fonts.length ? '' : 'disabled'}>${fontOptions}</select>
+                    <input type="color" class="ef-color-input" value="${currentColor}" title="Cor da legenda">
+                </div>
+            ` : ''}
         `;
 
         slot.querySelector('[data-action="remove"]').addEventListener('click', () => removePhoto(photo));
@@ -201,11 +220,46 @@
         });
 
         if (format.showCaption) {
+            const captionTextEl = slot.querySelector('.ef-slot-caption');
             const captionInput = slot.querySelector('.ef-caption-input');
-            captionInput.addEventListener('change', () => updateCaption(photo, captionInput.value));
+            const fontSelect = slot.querySelector('.ef-font-select');
+            const colorInput = slot.querySelector('.ef-color-input');
+
+            // Real-time preview on every keystroke/pick — the polaroid
+            // updates immediately, the server save is debounced so we don't
+            // fire a request per character typed.
+            captionInput.addEventListener('input', () => {
+                photo.caption = captionInput.value;
+                captionTextEl.textContent = captionInput.value;
+                scheduleSave(photo);
+            });
+            fontSelect.addEventListener('change', () => {
+                const font = state.fonts.find(f => String(f.id) === fontSelect.value);
+                photo.font_id = font ? font.id : null;
+                photo.font_family = font ? font.font_family : null;
+                captionTextEl.style.fontFamily = photo.font_family || "'Caveat', cursive";
+                scheduleSave(photo, true);
+            });
+            colorInput.addEventListener('input', () => {
+                photo.color = colorInput.value;
+                captionTextEl.style.color = photo.color;
+                scheduleSave(photo);
+            });
         }
 
         return slot;
+    }
+
+    // Debounced per-photo save: coalesces rapid input (typing, dragging the
+    // color picker) into one PUT ~600ms after the user stops, instead of one
+    // request per keystroke. `immediate` skips the wait (used for discrete
+    // picks like the font <select>, which don't need debouncing but still
+    // benefit from going through the same save path).
+    const saveTimers = new Map();
+    function scheduleSave(photo, immediate) {
+        clearTimeout(saveTimers.get(photo.id));
+        if (immediate) { savePhotoMeta(photo); return; }
+        saveTimers.set(photo.id, setTimeout(() => savePhotoMeta(photo), 600));
     }
 
     function escapeHtml(str) {
@@ -302,12 +356,17 @@
             .catch(() => showToast('Erro ao remover a foto.'));
     }
 
-    function updateCaption(photo, caption) {
-        photo.caption = caption;
+    function savePhotoMeta(photo) {
         fetch(`${state.baseUrl}/api/photos.php`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: photo.id, caption, align: photo.align }),
+            body: JSON.stringify({
+                id: photo.id,
+                caption: photo.caption,
+                font_id: photo.font_id || null,
+                color: photo.color || state.defaultColor,
+                align: photo.align,
+            }),
         }).catch(() => showToast('Erro ao salvar a legenda.'));
     }
 
