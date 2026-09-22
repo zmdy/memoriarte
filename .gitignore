@@ -9,3 +9,7 @@ node_modules/
 criador/data/*.sqlite
 criador/data/*.sqlite-journal
 criador/uploads/*/
+
+# generated log files (not source)
+*.log
+agradecimento/logs/*.txt
