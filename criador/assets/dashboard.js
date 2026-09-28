@@ -56,6 +56,8 @@
 
     function resetNewClientForm() {
         document.getElementById('input-client-name').value = '';
+        document.getElementById('input-order-id').value = '';
+        document.getElementById('input-order-source').value = '';
         formatRows.innerHTML = '';
         if (state.formatTemplates.length) addFormatRow(state.formatTemplates[0].id, 1);
     }
@@ -73,6 +75,8 @@
     document.getElementById('btn-save-new').addEventListener('click', () => {
         const name = document.getElementById('input-client-name').value.trim();
         if (!name) { showToast('Informe o nome do cliente.'); return; }
+        const orderId = document.getElementById('input-order-id').value.trim();
+        const orderSource = document.getElementById('input-order-source').value;
 
         const formats = Array.from(formatRows.children).map(row => ({
             format_template_id: parseInt(row.querySelector('.fmt-select').value, 10),
@@ -83,7 +87,7 @@
         fetch('../api/clients.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, formats }),
+            body: JSON.stringify({ name, order_id: orderId, order_source: orderSource, formats }),
         })
             .then(r => r.json().then(data => ({ ok: r.ok, data })))
             .then(({ ok, data }) => {

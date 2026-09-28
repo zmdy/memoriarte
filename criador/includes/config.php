@@ -55,3 +55,11 @@ const DEFAULT_FONTS = [
 ];
 
 const DEFAULT_CAPTION_COLOR = '#2d3230';
+
+// Order sources selectable when registering a client in the dashboard.
+const ORDER_SOURCES = ['WhatsApp', 'Instagram', 'Shopee', 'OLX'];
+
+// Support WhatsApp number for the floating button on the upload wizard,
+// digits only with country+area code (e.g. "5511999998888"). Leave empty to
+// hide the button until a real number is set.
+const SUPPORT_WHATSAPP_NUMBER = '';

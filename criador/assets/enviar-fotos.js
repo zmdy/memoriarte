@@ -2,6 +2,10 @@
 // enviar-fotos.js — client-facing multi-photo upload wizard.
 // Reads window.__EF_BOOTSTRAP__ (token, client, formats[], photos[]) rendered
 // server-side by enviar-fotos.php, then drives the whole flow from here.
+//
+// Screens (in order): welcome -> explain -> one "group" screen per format
+// the client configured -> done. Step dots + "Passo X de Y" subtitle in the
+// header reflect this whole sequence, not just the upload groups.
 // ============================================================================
 (function () {
     'use strict';
@@ -11,10 +15,10 @@
         token: boot.token,
         baseUrl: boot.baseUrl,
         formats: boot.formats,       // [{id, label, quantity, showCaption, cardWidthMm, ...}]
+        totalPhotos: boot.totalPhotos,
         photos: boot.photos,         // [{id, format_id, url, caption, font_id, font_family, color, align, dpi, quality_label}]
         fonts: boot.fonts,           // [{id, name, font_family}] — the caption font bank
         defaultColor: boot.defaultColor || '#2d3230',
-        groupIndex: 0,
     };
 
     const QUALITY_META = {
@@ -34,11 +38,21 @@
         bad: 'Tende a sair borrada/pixelada impressa neste tamanho. Se possível, envie uma versão maior.',
     };
 
+    const ALIGN_OPTIONS = [
+        'left top', 'center top', 'right top',
+        'left center', 'center center', 'right center',
+        'left bottom', 'center bottom', 'right bottom',
+    ];
+
     const pctX = (mm, cardWidthMm) => (mm / cardWidthMm * 100).toFixed(3) + '%';
     const pctY = (mm, cardHeightMm) => (mm / cardHeightMm * 100).toFixed(3) + '%';
 
     function photosForFormat(formatId) {
         return state.photos.filter(p => p.format_id === formatId);
+    }
+    function groupComplete(index) {
+        const f = state.formats[index];
+        return photosForFormat(f.id).length >= f.quantity;
     }
 
     function showToast(msg) {
@@ -48,21 +62,79 @@
         clearTimeout(toast._t);
         toast._t = setTimeout(() => toast.classList.remove('show'), 2400);
     }
-
-    // ---------------------------------------------------------------------
-    // Steps pills (only meaningful with more than one format group)
-    // ---------------------------------------------------------------------
-    function renderSteps() {
-        const el = document.getElementById('ef-steps');
-        if (state.formats.length < 2) { el.innerHTML = ''; return; }
-        el.innerHTML = state.formats.map((f, i) => {
-            const cls = i < state.groupIndex ? 'done' : (i === state.groupIndex ? 'current' : '');
-            return `<span class="ef-step-pill ${cls}">${i + 1}. ${f.label}</span>`;
-        }).join('');
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    }
+    function escapeAttr(str) {
+        return escapeHtml(str).replace(/"/g, '&quot;');
     }
 
     // ---------------------------------------------------------------------
-    // Active group
+    // Screen sequence: welcome, explain, group-0..N, done
+    // ---------------------------------------------------------------------
+    const screens = ['welcome', 'explain', ...state.formats.map((f, i) => `group-${i}`), 'done'];
+    let screenIndex = 0;
+
+    function screenLabel(key) {
+        if (key === 'welcome') return 'Bem-vindo(a)';
+        if (key === 'explain') return 'Como funciona';
+        if (key === 'done') return 'Concluído';
+        const f = state.formats[parseInt(key.split('-')[1], 10)];
+        return f ? `Envie: ${f.label}` : '';
+    }
+
+    function renderStepHeader() {
+        document.getElementById('ef-step-subtitle').textContent =
+            `Passo ${screenIndex + 1} de ${screens.length} — ${screenLabel(screens[screenIndex])}`;
+        document.getElementById('ef-step-dots').innerHTML = screens.map((key, i) => {
+            const cls = i < screenIndex ? 'done' : (i === screenIndex ? 'current' : '');
+            return `<div class="ef-step-dot ${cls}"></div>`;
+        }).join('');
+    }
+
+    function showScreen() {
+        const key = screens[screenIndex];
+        document.getElementById('ef-screen-welcome').hidden = key !== 'welcome';
+        document.getElementById('ef-screen-explain').hidden = key !== 'explain';
+        document.getElementById('ef-screen-groups').hidden = !key.startsWith('group-');
+        document.getElementById('ef-done').hidden = key !== 'done';
+
+        renderStepHeader();
+
+        if (key === 'welcome') renderWelcome();
+        else if (key.startsWith('group-')) renderActiveGroup(parseInt(key.split('-')[1], 10));
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToScreen(index) {
+        screenIndex = Math.max(0, Math.min(screens.length - 1, index));
+        showScreen();
+    }
+
+    // ---------------------------------------------------------------------
+    // Welcome screen
+    // ---------------------------------------------------------------------
+    function renderWelcome() {
+        document.getElementById('ef-welcome-heading').textContent = `Olá, ${boot.client.name}! 👋`;
+        const qtyWord = state.totalPhotos === 1 ? '1 foto' : `${state.totalPhotos} fotos`;
+        document.getElementById('ef-welcome-text').textContent =
+            `Você vai enviar ${qtyWord} para o seu pedido. Leva só alguns minutinhos — vamos lá?`;
+        document.getElementById('ef-welcome-formats').innerHTML = state.formats.map(f =>
+            `<span class="ef-intro-format-chip">${f.quantity}× ${escapeHtml(f.label)}</span>`
+        ).join('');
+    }
+
+    document.getElementById('ef-btn-start').addEventListener('click', () => goToScreen(screenIndex + 1));
+    document.getElementById('ef-btn-explain-continue').addEventListener('click', () => {
+        // Land on the first incomplete group (a returning client shouldn't
+        // have to redo groups they already finished).
+        const firstIncomplete = state.formats.findIndex((f, i) => !groupComplete(i));
+        goToScreen(firstIncomplete === -1 ? screens.indexOf('done') : screens.indexOf(`group-${firstIncomplete}`));
+    });
+
+    // ---------------------------------------------------------------------
+    // Upload group screen
     // ---------------------------------------------------------------------
     function groupHeadingText(index) {
         const f = state.formats[index];
@@ -76,15 +148,15 @@
             : `Agora, envie ${qtyWord} do formato ${f.label}`;
     }
 
-    function renderActiveGroup() {
-        const f = state.formats[state.groupIndex];
+    function renderActiveGroup(groupIndex) {
+        const f = state.formats[groupIndex];
         const container = document.getElementById('ef-active-group');
         const uploaded = photosForFormat(f.id);
         const remaining = f.quantity - uploaded.length;
 
         container.innerHTML = `
             <div class="ef-group-head">
-                <h2>${groupHeadingText(state.groupIndex)}</h2>
+                <h2>${groupHeadingText(groupIndex)}</h2>
                 <p><span class="ef-progress-count">${uploaded.length}</span> de ${f.quantity} enviadas — formato ${f.label}</p>
             </div>
             <div id="ef-upload-zone-wrap"></div>
@@ -98,7 +170,7 @@
         const grid = document.getElementById('ef-grid');
         uploaded.forEach(photo => grid.appendChild(buildPhotoCard(f, photo)));
 
-        renderNav();
+        renderNav(groupIndex);
     }
 
     // Single multi-file input for the whole group — files beyond the
@@ -181,9 +253,14 @@
         const currentFontId = photo.font_id || (state.fonts[0] && state.fonts[0].id) || '';
         const currentFontFamily = photo.font_family || (state.fonts[0] && state.fonts[0].font_family) || "'Caveat', cursive";
         const currentColor = photo.color || state.defaultColor;
+        const currentAlign = photo.align || 'center center';
 
         const fontOptions = state.fonts.map(f =>
             `<option value="${f.id}" ${f.id === currentFontId ? 'selected' : ''}>${escapeHtml(f.name)}</option>`
+        ).join('');
+
+        const alignButtons = ALIGN_OPTIONS.map(a =>
+            `<button type="button" class="ef-align-btn${a === currentAlign ? ' active' : ''}" data-align="${a}"><span class="dot"></span></button>`
         ).join('');
 
         slot.innerHTML = `
@@ -194,7 +271,7 @@
                 </div>
                 <input type="file" accept="image/*" class="ef-replace-input" hidden>
                 <img class="ef-slot-photo" src="${photo.url}" alt=""
-                     style="top:${top};left:${left};width:calc(100% - ${left} - ${right});height:calc(100% - ${top} - ${bottom});object-fit:cover;object-position:${photo.align || 'center center'};">
+                     style="top:${top};left:${left};width:calc(100% - ${left} - ${right});height:calc(100% - ${top} - ${bottom});object-fit:cover;object-position:${currentAlign};">
                 ${format.showCaption ? `<p class="ef-slot-caption" style="position:absolute;left:${left};right:${right};bottom:0;height:${bottom};margin:0;display:flex;align-items:center;justify-content:center;padding:0 4px;overflow:hidden;font-family:${currentFontFamily};color:${currentColor};">${escapeHtml(photo.caption || '')}</p>` : ''}
             </div>
             <div class="ef-quality" style="color:${meta.color};">
@@ -209,6 +286,8 @@
                     <input type="color" class="ef-color-input" value="${currentColor}" title="Cor da legenda">
                 </div>
             ` : ''}
+            <span class="ef-align-label">Posição da foto no recorte</span>
+            <div class="ef-align-grid">${alignButtons}</div>
         `;
 
         slot.querySelector('[data-action="remove"]').addEventListener('click', () => removePhoto(photo));
@@ -217,6 +296,16 @@
         });
         slot.querySelector('.ef-replace-input').addEventListener('change', (e) => {
             if (e.target.files[0]) uploadPhoto(format, e.target.files[0], photo.id);
+        });
+
+        const photoImgEl = slot.querySelector('.ef-slot-photo');
+        slot.querySelectorAll('.ef-align-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                photo.align = btn.dataset.align;
+                photoImgEl.style.objectPosition = photo.align;
+                slot.querySelectorAll('.ef-align-btn').forEach(b => b.classList.toggle('active', b === btn));
+                scheduleSave(photo, true);
+            });
         });
 
         if (format.showCaption) {
@@ -253,8 +342,8 @@
     // Debounced per-photo save: coalesces rapid input (typing, dragging the
     // color picker) into one PUT ~600ms after the user stops, instead of one
     // request per keystroke. `immediate` skips the wait (used for discrete
-    // picks like the font <select>, which don't need debouncing but still
-    // benefit from going through the same save path).
+    // picks like the font <select> and alignment grid, which don't need
+    // debouncing but still benefit from going through the same save path).
     const saveTimers = new Map();
     function scheduleSave(photo, immediate) {
         clearTimeout(saveTimers.get(photo.id));
@@ -262,55 +351,26 @@
         saveTimers.set(photo.id, setTimeout(() => savePhotoMeta(photo), 600));
     }
 
-    function escapeHtml(str) {
-        return String(str).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-    }
-    function escapeAttr(str) {
-        return escapeHtml(str).replace(/"/g, '&quot;');
-    }
-
     // ---------------------------------------------------------------------
     // Nav (Voltar / Continuar / Concluir)
     // ---------------------------------------------------------------------
-    function groupComplete(index) {
-        const f = state.formats[index];
-        return photosForFormat(f.id).length >= f.quantity;
-    }
-
-    function renderNav() {
+    function renderNav(groupIndex) {
         const nav = document.getElementById('ef-nav');
-        const isLast = state.groupIndex === state.formats.length - 1;
-        const complete = groupComplete(state.groupIndex);
+        const isLastGroup = groupIndex === state.formats.length - 1;
+        const complete = groupComplete(groupIndex);
 
         nav.innerHTML = `
-            ${state.groupIndex > 0 ? '<button type="button" class="ef-btn ef-btn-ghost" id="ef-back">Voltar</button>' : ''}
+            ${groupIndex > 0 ? '<button type="button" class="ef-btn ef-btn-ghost" id="ef-back">Voltar</button>' : ''}
             <button type="button" class="ef-btn ef-btn-primary" id="ef-next" ${complete ? '' : 'disabled'}>
-                ${isLast ? 'Concluir envio' : 'Continuar'}
+                ${isLastGroup ? 'Concluir envio' : 'Continuar'} <i class="fa-solid fa-arrow-right"></i>
             </button>
         `;
         const backBtn = document.getElementById('ef-back');
-        if (backBtn) backBtn.addEventListener('click', () => { state.groupIndex--; renderAll(); });
+        if (backBtn) backBtn.addEventListener('click', () => goToScreen(screenIndex - 1));
 
         document.getElementById('ef-next').addEventListener('click', () => {
-            if (isLast) {
-                finish();
-            } else {
-                state.groupIndex++;
-                renderAll();
-            }
+            goToScreen(isLastGroup ? screens.indexOf('done') : screenIndex + 1);
         });
-    }
-
-    function finish() {
-        document.getElementById('ef-steps').hidden = true;
-        document.getElementById('ef-active-group').hidden = true;
-        document.getElementById('ef-nav').hidden = true;
-        document.getElementById('ef-done').hidden = false;
-    }
-
-    function renderAll() {
-        renderSteps();
-        renderActiveGroup();
     }
 
     // ---------------------------------------------------------------------
@@ -340,7 +400,7 @@
                     state.photos.push(data.photo);
                 }
                 showToast('📸 Foto enviada!');
-                renderAll();
+                showScreen();
             })
             .catch(() => showToast('Erro de conexão ao enviar a foto.'));
     }
@@ -351,7 +411,7 @@
             .then(() => {
                 state.photos = state.photos.filter(p => p.id !== photo.id);
                 showToast('Foto removida.');
-                renderAll();
+                showScreen();
             })
             .catch(() => showToast('Erro ao remover a foto.'));
     }
@@ -371,21 +431,46 @@
     }
 
     // ---------------------------------------------------------------------
+    // Background particles (same config as criar.html)
+    // ---------------------------------------------------------------------
+    (function initParticles() {
+        if (typeof particlesJS === 'undefined') return;
+        particlesJS('ef-particles', {
+            particles: {
+                number: { value: 35, density: { enable: true, value_area: 800 } },
+                color: { value: '#c97c54' },
+                shape: { type: 'circle' },
+                opacity: { value: 0.22, random: true, anim: { enable: true, speed: 0.5, opacity_min: 0.04, sync: false } },
+                size: { value: 6, random: true, anim: { enable: true, speed: 2, size_min: 2, sync: false } },
+                line_linked: { enable: false },
+                move: { enable: true, speed: 1.1, direction: 'top', random: true, straight: false, out_mode: 'out', bounce: false }
+            },
+            interactivity: {
+                detect_on: 'canvas',
+                events: { onhover: { enable: true, mode: 'bubble' }, onclick: { enable: false }, resize: true },
+                modes: { bubble: { distance: 120, size: 8, duration: 2, opacity: 0.4, speed: 3 } }
+            },
+            retina_detect: true
+        });
+    })();
+
+    // ---------------------------------------------------------------------
     // Init
     // ---------------------------------------------------------------------
-    document.getElementById('ef-client-name').textContent = boot.client.name;
-
     if (!state.formats.length) {
+        document.getElementById('ef-screen-welcome').hidden = true;
         document.getElementById('ef-active-group').innerHTML =
             '<p style="text-align:center;color:var(--text-muted);font-family:var(--font-body);">Nenhum formato configurado para este link.</p>';
+        document.getElementById('ef-screen-groups').hidden = false;
     } else {
-        // Land on the first group that isn't complete yet, so a client who
-        // left mid-way and comes back doesn't have to redo finished groups.
-        state.groupIndex = state.formats.findIndex((f, i) => !groupComplete(i));
-        if (state.groupIndex === -1) {
-            finish();
-        } else {
-            renderAll();
+        // A returning client who already started skips straight past the
+        // welcome/explanation screens into the first group they haven't
+        // finished yet (or the "done" screen if everything's in).
+        const anyUploaded = state.photos.length > 0;
+        if (anyUploaded) {
+            const firstIncomplete = state.formats.findIndex((f, i) => !groupComplete(i));
+            screenIndex = firstIncomplete === -1 ? screens.indexOf('done') : screens.indexOf(`group-${firstIncomplete}`);
         }
+        showScreen();
     }
 })();

@@ -216,6 +216,22 @@ $googleFontsUrl = google_fonts_css_url($fonts);
             <label class="field-label" for="input-client-name">Nome do cliente</label>
             <input class="field-input" id="input-client-name" type="text" placeholder="Ex: Maria Silva">
 
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                <div>
+                    <label class="field-label" for="input-order-id">ID do pedido</label>
+                    <input class="field-input" id="input-order-id" type="text" placeholder="Ex: 1234">
+                </div>
+                <div>
+                    <label class="field-label" for="input-order-source">Origem do pedido</label>
+                    <select class="field-input" id="input-order-source">
+                        <option value="">Selecione…</option>
+                        <?php foreach (ORDER_SOURCES as $src): ?>
+                            <option value="<?= h($src) ?>"><?= h($src) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            </div>
+
             <label class="field-label">Formatos e quantidades</label>
             <div id="format-rows"></div>
             <button type="button" class="add-format-btn" id="btn-add-format"><i class="fa-solid fa-plus"></i> Adicionar formato</button>
@@ -237,7 +253,11 @@ $googleFontsUrl = google_fonts_css_url($fonts);
                     <div class="client-card-top">
                         <div>
                             <div class="client-name"><?= h($c['name']) ?></div>
-                            <div class="client-date">Criado em <?= h(date('d/m/Y H:i', strtotime($c['created_at']))) ?></div>
+                            <div class="client-date">
+                                Criado em <?= h(date('d/m/Y H:i', strtotime($c['created_at']))) ?>
+                                <?php if ($c['order_id']): ?> · Pedido #<?= h($c['order_id']) ?><?php endif; ?>
+                                <?php if ($c['order_source']): ?> · <?= h($c['order_source']) ?><?php endif; ?>
+                            </div>
                         </div>
                         <div class="client-progress<?= $c['uploaded'] >= $c['required'] && $c['required'] > 0 ? ' complete' : '' ?>">
                             <?= (int) $c['uploaded'] ?> / <?= (int) $c['required'] ?> fotos
@@ -260,6 +280,9 @@ $googleFontsUrl = google_fonts_css_url($fonts);
 
                     <div class="client-actions">
                         <button class="dash-btn dash-btn-ghost dash-btn-sm" data-toggle-gallery="<?= h($c['token']) ?>"><i class="fa-regular fa-images"></i> Ver fotos</button>
+                        <?php if ($c['uploaded'] > 0): ?>
+                            <a class="dash-btn dash-btn-ghost dash-btn-sm" href="../api/download.php?client_id=<?= (int) $c['id'] ?>"><i class="fa-solid fa-download"></i> Baixar fotos</a>
+                        <?php endif; ?>
                         <button class="dash-btn dash-btn-danger dash-btn-sm" data-delete="<?= (int) $c['id'] ?>"><i class="fa-solid fa-trash"></i> Excluir</button>
                     </div>
                     <div class="gallery-panel" data-gallery="<?= h($c['token']) ?>" hidden></div>

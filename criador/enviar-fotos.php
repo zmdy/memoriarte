@@ -75,6 +75,7 @@ foreach ($stmt->fetchAll() as $f) {
         'borderLeftMm' => (float) $f['border_left_mm'],
     ];
 }
+$totalPhotos = array_sum(array_column($formats, 'quantity'));
 
 $photosRaw = fetch_client_photos($pdo, (int) $client['id'], $token);
 $photos = array_map(static function ($p) {
@@ -104,11 +105,19 @@ $bootstrap = [
     'baseUrl' => $baseUrl,
     'client' => ['id' => (int) $client['id'], 'name' => $client['name']],
     'formats' => $formats,
+    'totalPhotos' => $totalPhotos,
     'photos' => $photos,
     'fonts' => $fontsForJs,
     'defaultColor' => DEFAULT_CAPTION_COLOR,
 ];
 $googleFontsUrl = google_fonts_css_url($fonts);
+
+$whatsappHref = null;
+if (SUPPORT_WHATSAPP_NUMBER !== '') {
+    $orderRef = $client['order_id'] !== null && $client['order_id'] !== '' ? $client['order_id'] : ('#' . $client['id']);
+    $message = "Olá! Preciso de ajuda com o envio das minhas fotos — pedido {$orderRef} ({$client['name']}).";
+    $whatsappHref = 'https://wa.me/' . SUPPORT_WHATSAPP_NUMBER . '?text=' . rawurlencode($message);
+}
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -125,33 +134,78 @@ $googleFontsUrl = google_fonts_css_url($fonts);
     <?php endif; ?>
     <style>
         * , *::before, *::after { box-sizing: border-box; }
-        body { background: #fdfbf8; min-height: 100vh; padding: 28px 16px 60px; }
+        body { min-height: 100vh; overflow-x: hidden; }
 
-        .ef-wrap { max-width: 720px; margin: 0 auto; }
-
-        .ef-header { text-align: center; margin-bottom: 22px; }
-        .ef-logo { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 14px; }
-        .ef-logo img { height: 26px; }
-        .ef-header h1 { font-family: var(--font-heading); font-size: 24px; color: var(--text-main); margin-bottom: 4px; }
-        .ef-header p { font-family: var(--font-body); font-size: 14px; color: var(--text-muted); }
-
-        .ef-steps { display: flex; justify-content: center; gap: 8px; margin: 18px 0 26px; flex-wrap: wrap; }
-        .ef-step-pill {
-            font-family: var(--font-body); font-size: 11.5px; font-weight: 600;
-            padding: 6px 14px; border-radius: 50px; border: 1.5px solid rgba(38,40,42,.14);
-            color: var(--text-muted); background: #fff;
+        /* ---- Stage: same full-viewport animated background as criar.html ---- */
+        #ef-stage {
+            position: fixed; inset: 0; z-index: 0;
+            background-image:
+                radial-gradient(circle at 60% 40%, rgba(254,253,250,.40) 0%, rgba(250,246,238,.35) 35%, rgba(240,230,222,.3) 70%, rgba(229,212,226,.3) 100%),
+                url('<?php echo h($baseUrl); ?>/assets/bg_flowerish.png');
+            background-size: cover, cover; background-position: center, center; background-repeat: no-repeat, no-repeat;
+            overflow: hidden;
         }
-        .ef-step-pill.done { border-color: var(--accent-caramel); background: rgba(201,124,84,.1); color: var(--accent-caramel); }
-        .ef-step-pill.current { border-color: var(--accent-caramel); background: var(--accent-caramel); color: #fff; }
+        #ef-bokeh-wrapper { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+        #ef-bokeh-wrapper .bokeh-orb { pointer-events: none; }
+        #ef-particles { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 
-        .ef-group-head { text-align: center; margin-bottom: 22px; }
-        .ef-group-head h2 { font-family: var(--font-heading); font-size: 20px; color: var(--text-main); margin-bottom: 6px; }
+        /* ---- Centered "glass" card sitting on the stage ---- */
+        #ef-page {
+            position: relative; z-index: 3; min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            padding: 32px 16px 90px;
+        }
+        .ef-card {
+            width: 100%; max-width: 640px;
+            background: rgba(253,252,251,.92); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(38,40,42,.08); border-radius: 22px;
+            box-shadow: 0 20px 60px rgba(38,40,42,.16);
+            padding: 28px 26px 26px;
+        }
+
+        .ef-header { text-align: center; margin-bottom: 20px; }
+        .ef-logo { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; }
+        .ef-logo img { height: 24px; }
+        .ef-header h1 { font-family: var(--font-heading); font-size: 21px; color: var(--text-main); margin-bottom: 2px; }
+        .ef-header p { font-family: var(--font-body); font-size: 13px; color: var(--text-muted); }
+
+        /* Step progress dots — same visual language as criar.html's .sim-step-dots */
+        .ef-step-dots { display: flex; align-items: center; gap: 6px; margin-top: 14px; }
+        .ef-step-dot { height: 6px; flex: 1; border-radius: 4px; background: rgba(38,40,42,.12); transition: background .3s; }
+        .ef-step-dot.done { background: var(--accent-caramel); }
+        .ef-step-dot.current { background: var(--accent-caramel); opacity: .55; }
+
+        /* ---- Welcome / explain screens ---- */
+        .ef-intro-screen { text-align: center; padding: 12px 4px 4px; }
+        .ef-intro-icon {
+            width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%;
+            background: rgba(201,124,84,.1); display: flex; align-items: center; justify-content: center;
+            font-size: 26px; color: var(--accent-caramel);
+        }
+        .ef-intro-screen h2 { font-family: var(--font-heading); font-size: 21px; color: var(--text-main); margin-bottom: 8px; }
+        .ef-intro-screen p { font-family: var(--font-body); font-size: 14px; color: var(--text-muted); line-height: 1.55; max-width: 420px; margin: 0 auto; }
+        .ef-intro-formats { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px 0 4px; }
+        .ef-intro-format-chip {
+            font-family: var(--font-body); font-size: 12px; font-weight: 600; padding: 6px 14px;
+            border-radius: 50px; background: #fff; border: 1px solid rgba(38,40,42,.1); color: var(--text-main);
+        }
+        .ef-reassure-note {
+            display: flex; gap: 12px; text-align: left; align-items: flex-start;
+            background: rgba(201,124,84,.06); border: 1px solid rgba(201,124,84,.18); border-radius: 14px;
+            padding: 14px 16px; margin: 20px 0 4px;
+        }
+        .ef-reassure-note i { color: var(--accent-caramel); font-size: 18px; margin-top: 2px; flex-shrink: 0; }
+        .ef-reassure-note p { font-family: var(--font-body); font-size: 12.5px; color: var(--text-main); line-height: 1.5; max-width: none; margin: 0; text-align: left; }
+        .ef-btn-wide { width: 100%; margin-top: 22px; justify-content: center; }
+
+        .ef-group-head { text-align: center; margin-bottom: 20px; }
+        .ef-group-head h2 { font-family: var(--font-heading); font-size: 19px; color: var(--text-main); margin-bottom: 6px; }
         .ef-group-head p { font-family: var(--font-body); font-size: 13.5px; color: var(--text-muted); }
         .ef-progress-count { font-weight: 700; color: var(--accent-caramel); }
 
         .ef-grid {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 18px; margin-bottom: 28px;
+            gap: 18px; margin-bottom: 24px;
         }
         .ef-slot { display: flex; flex-direction: column; gap: 8px; }
         .ef-slot-frame {
@@ -216,11 +270,23 @@ $googleFontsUrl = google_fonts_css_url($fonts);
             border-radius: 6px; cursor: pointer; background: none; flex-shrink: 0;
         }
 
+        /* Compact alignment picker (object-position within the crop) */
+        .ef-align-label { font-family: var(--font-body); font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+        .ef-align-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: 52px; }
+        .ef-align-btn {
+            width: 16px; height: 16px; border: 1px solid rgba(38,40,42,.16); border-radius: 3px;
+            background: #fff; cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center;
+        }
+        .ef-align-btn:hover { border-color: var(--accent-caramel); }
+        .ef-align-btn.active { background: var(--accent-caramel); border-color: var(--accent-caramel); }
+        .ef-align-btn .dot { width: 3px; height: 3px; border-radius: 50%; background: rgba(38,40,42,.4); }
+        .ef-align-btn.active .dot { background: #fff; }
+
         .ef-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; }
         .ef-btn {
             font-family: var(--font-body); font-weight: 700; font-size: 14px;
             padding: 13px 26px; border-radius: 50px; border: none; cursor: pointer;
-            transition: var(--transition-fast);
+            transition: var(--transition-fast); display: inline-flex; align-items: center; gap: 8px;
         }
         .ef-btn-primary { background: var(--accent-caramel); color: #fff; box-shadow: 0 4px 16px rgba(201,124,84,.3); margin-left: auto; }
         .ef-btn-primary:hover { background: var(--accent-hover); }
@@ -228,10 +294,10 @@ $googleFontsUrl = google_fonts_css_url($fonts);
         .ef-btn-ghost { background: transparent; border: 1.5px solid rgba(38,40,42,.16); color: var(--text-main); }
         .ef-btn-ghost:hover { border-color: var(--accent-caramel); color: var(--accent-caramel); }
 
-        .ef-done { text-align: center; padding: 60px 20px; }
+        .ef-done { text-align: center; padding: 40px 12px 12px; }
         .ef-done i { font-size: 46px; color: var(--accent-caramel); margin-bottom: 16px; }
-        .ef-done h2 { font-family: var(--font-heading); font-size: 24px; margin-bottom: 8px; }
-        .ef-done p { font-family: var(--font-body); color: var(--text-muted); font-size: 14px; }
+        .ef-done h2 { font-family: var(--font-heading); font-size: 23px; margin-bottom: 8px; }
+        .ef-done p { font-family: var(--font-body); color: var(--text-muted); font-size: 14px; line-height: 1.55; max-width: 380px; margin: 0 auto; }
 
         .ef-toast {
             position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
@@ -241,35 +307,95 @@ $googleFontsUrl = google_fonts_css_url($fonts);
         }
         .ef-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+        /* ---- Floating WhatsApp support button ---- */
+        .ef-fab {
+            position: fixed; right: 20px; bottom: 20px; z-index: 998;
+            width: 54px; height: 54px; border-radius: 50%; background: #25D366; color: #fff;
+            display: flex; align-items: center; justify-content: center; font-size: 26px;
+            box-shadow: 0 6px 20px rgba(37,211,102,.45); transition: transform .2s;
+        }
+        .ef-fab:hover { transform: scale(1.07); }
+
         [hidden] { display: none !important; }
+
+        @media (max-width: 480px) {
+            .ef-card { padding: 22px 18px 20px; border-radius: 18px; }
+            .ef-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; }
+        }
     </style>
 </head>
 <body>
 
-    <div class="ef-wrap">
-        <div class="ef-header">
-            <div class="ef-logo">
-                <img src="<?php echo h($baseUrl); ?>/logo-horizontal.svg" alt="Memoriarte" onerror="this.style.display='none'">
-            </div>
-            <h1>Envio de fotos</h1>
-            <p id="ef-client-name"></p>
+    <div id="ef-stage">
+        <div id="ef-bokeh-wrapper">
+            <div class="bokeh-orb orb-1"></div>
+            <div class="bokeh-orb orb-2"></div>
+            <div class="bokeh-orb orb-3"></div>
+            <div class="bokeh-orb orb-4"></div>
         </div>
+        <div id="ef-particles"></div>
+    </div>
 
-        <div class="ef-steps" id="ef-steps"></div>
+    <div id="ef-page">
+        <div class="ef-card">
+            <div class="ef-header">
+                <div class="ef-logo">
+                    <img src="<?php echo h($baseUrl); ?>/logo-horizontal.svg" alt="Memoriarte" onerror="this.style.display='none'">
+                </div>
+                <h1>Envio de fotos</h1>
+                <p id="ef-step-subtitle"></p>
+                <div class="ef-step-dots" id="ef-step-dots"></div>
+            </div>
 
-        <div id="ef-active-group"></div>
+            <!-- Screen: welcome -->
+            <div class="ef-intro-screen" id="ef-screen-welcome" hidden>
+                <div class="ef-intro-icon"><i class="fa-regular fa-heart"></i></div>
+                <h2 id="ef-welcome-heading"></h2>
+                <p id="ef-welcome-text"></p>
+                <div class="ef-intro-formats" id="ef-welcome-formats"></div>
+                <button type="button" class="ef-btn ef-btn-primary ef-btn-wide" id="ef-btn-start">
+                    Iniciar <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
 
-        <div class="ef-nav" id="ef-nav"></div>
+            <!-- Screen: explanation -->
+            <div class="ef-intro-screen" id="ef-screen-explain" hidden>
+                <div class="ef-intro-icon"><i class="fa-regular fa-images"></i></div>
+                <h2>Vamos escolher suas fotos</h2>
+                <p>Envie as fotos que você quer transformar em polaroid. Pode ser direto da galeria do seu celular.</p>
+                <div class="ef-reassure-note">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <p>Durante a produção, nossa equipe posiciona e ajusta cada foto com cuidado para que ela fique perfeita no formato escolhido — você não precisa se preocupar em enquadrar tudo com precisão.</p>
+                </div>
+                <button type="button" class="ef-btn ef-btn-primary ef-btn-wide" id="ef-btn-explain-continue">
+                    Escolher fotos <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
 
-        <div class="ef-done" id="ef-done" hidden>
-            <i class="fa-solid fa-circle-check"></i>
-            <h2>Tudo enviado!</h2>
-            <p>Recebemos todas as suas fotos. Obrigada 💛</p>
+            <!-- Screen: upload groups -->
+            <div id="ef-screen-groups" hidden>
+                <div id="ef-active-group"></div>
+                <div class="ef-nav" id="ef-nav"></div>
+            </div>
+
+            <!-- Screen: done -->
+            <div class="ef-done" id="ef-done" hidden>
+                <i class="fa-solid fa-circle-check"></i>
+                <h2>Tudo enviado! 💛</h2>
+                <p>Recebemos todas as suas fotos com sucesso. Nossa equipe já vai começar a preparar tudo com carinho — muito obrigada pela confiança!</p>
+            </div>
         </div>
     </div>
 
+    <?php if ($whatsappHref): ?>
+    <a href="<?php echo h($whatsappHref); ?>" target="_blank" rel="noopener" class="ef-fab" title="Falar no WhatsApp">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+    <?php endif; ?>
+
     <div class="ef-toast" id="ef-toast"></div>
 
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
     <script>window.__EF_BOOTSTRAP__ = <?php echo json_encode($bootstrap, JSON_UNESCAPED_UNICODE); ?>;</script>
     <script src="<?php echo h($baseUrl); ?>/assets/enviar-fotos.js"></script>
 </body>

@@ -55,13 +55,17 @@ function criador_db(): PDO
 
     $pdo->exec('
         CREATE TABLE IF NOT EXISTS clients (
-            id         INTEGER PRIMARY KEY AUTOINCREMENT,
-            name       TEXT NOT NULL,
-            token      TEXT NOT NULL UNIQUE,
-            notes      TEXT,
-            created_at TEXT NOT NULL DEFAULT (datetime(\'now\'))
+            id           INTEGER PRIMARY KEY AUTOINCREMENT,
+            name         TEXT NOT NULL,
+            token        TEXT NOT NULL UNIQUE,
+            order_id     TEXT,
+            order_source TEXT,
+            notes        TEXT,
+            created_at   TEXT NOT NULL DEFAULT (datetime(\'now\'))
         )
     ');
+    migrate_add_column($pdo, 'clients', 'order_id', 'TEXT');
+    migrate_add_column($pdo, 'clients', 'order_source', 'TEXT');
 
     $pdo->exec('
         CREATE TABLE IF NOT EXISTS client_formats (
@@ -100,6 +104,22 @@ function criador_db(): PDO
     seed_fonts($pdo);
 
     return $pdo;
+}
+
+/**
+ * Adds a column to an existing table if it isn't there yet — lets an
+ * existing dev/production DB pick up new fields without re-creating it
+ * (CREATE TABLE IF NOT EXISTS only runs for a brand-new database).
+ */
+function migrate_add_column(PDO $pdo, string $table, string $column, string $definition): void
+{
+    $stmt = $pdo->query("PRAGMA table_info($table)");
+    foreach ($stmt->fetchAll() as $col) {
+        if ($col['name'] === $column) {
+            return;
+        }
+    }
+    $pdo->exec("ALTER TABLE $table ADD COLUMN $column $definition");
 }
 
 function seed_format_templates(PDO $pdo): void

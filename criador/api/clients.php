@@ -30,10 +30,15 @@ if ($method === 'POST') {
     }
 
     $name = trim((string) ($body['name'] ?? ''));
+    $orderId = trim((string) ($body['order_id'] ?? ''));
+    $orderSource = trim((string) ($body['order_source'] ?? ''));
     $formats = $body['formats'] ?? [];
 
     if ($name === '') {
         json_error('Informe o nome do cliente.');
+    }
+    if ($orderSource !== '' && !in_array($orderSource, ORDER_SOURCES, true)) {
+        json_error('Origem do pedido inválida.');
     }
     if (!is_array($formats) || count($formats) === 0) {
         json_error('Adicione ao menos um formato.');
@@ -56,8 +61,8 @@ if ($method === 'POST') {
 
     $pdo->beginTransaction();
     try {
-        $stmt = $pdo->prepare('INSERT INTO clients (name, token, notes) VALUES (?, ?, ?)');
-        $stmt->execute([$name, $token, trim((string) ($body['notes'] ?? ''))]);
+        $stmt = $pdo->prepare('INSERT INTO clients (name, token, order_id, order_source, notes) VALUES (?, ?, ?, ?, ?)');
+        $stmt->execute([$name, $token, $orderId ?: null, $orderSource ?: null, trim((string) ($body['notes'] ?? ''))]);
         $clientId = (int) $pdo->lastInsertId();
 
         $order = 0;
@@ -79,6 +84,8 @@ if ($method === 'POST') {
             'id' => $clientId,
             'name' => $name,
             'token' => $token,
+            'order_id' => $orderId,
+            'order_source' => $orderSource,
             'link' => criador_base_url() . '/enviar-fotos/' . $token,
         ],
     ], 201);
