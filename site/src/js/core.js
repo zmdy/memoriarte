@@ -1,9 +1,9 @@
 /**
  * Memoriarte — Core / Common JS
- * Scroll progress, nav, reveal animations, word rotator
+ * Barra de progresso, Sticky Header com FontAwesome, Menu Mobile e Animações
  */
 
-// ─── Scroll Progress Bar ──────────────────────────────────────────────────────
+// ─── Barra de Progresso no Topo do Header ──────────────────────────────────────
 export function initScrollProgress() {
   const bar = document.getElementById('scroll-progress');
   if (!bar) return;
@@ -19,61 +19,72 @@ export function initScrollProgress() {
   update();
 }
 
-// ─── Sticky Header ────────────────────────────────────────────────────────────
+// ─── Header Sticky Fixo (Idêntico ao home1.html) ────────────────────────────────
 export function initStickyHeader() {
-  const header = document.querySelector('.site-header');
+  const header = document.getElementById('main-header') || document.querySelector('.site-header');
   if (!header) return;
 
   const onScroll = () => {
-    header.classList.toggle('scrolled', window.scrollY > 40);
+    header.classList.toggle('scrolled', window.scrollY > 20);
   };
 
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 }
 
-// ─── Mobile Nav Toggle ────────────────────────────────────────────────────────
+// ─── Menu Mobile com Ícone FontAwesome ─────────────────────────────────────────
 export function initMobileNav() {
-  const toggle = document.querySelector('.nav-toggle');
-  const menu = document.querySelector('.nav-menu');
-  if (!toggle || !menu) return;
+  const trigger = document.getElementById('btn-mobile-menu') || document.querySelector('.nav-toggle') || document.querySelector('.menu-trigger');
+  const navList = document.querySelector('nav ul') || document.querySelector('.nav-menu');
+  if (!trigger || !navList) return;
 
-  toggle.addEventListener('click', () => {
-    const isOpen = menu.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', isOpen);
-    // Animate hamburger to X
-    const spans = toggle.querySelectorAll('span');
-    if (isOpen) {
-      spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
-      spans[1].style.opacity = '0';
-      spans[2].style.transform = 'rotate(-45deg) translate(5px, -5px)';
-    } else {
-      spans.forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = navList.classList.toggle('open');
+    trigger.setAttribute('aria-expanded', isOpen);
+
+    const icon = trigger.querySelector('i');
+    if (icon) {
+      if (isOpen) {
+        icon.classList.remove('fa-bars');
+        icon.classList.add('fa-xmark');
+      } else {
+        icon.classList.remove('fa-xmark');
+        icon.classList.add('fa-bars');
+      }
     }
   });
 
-  // Close on outside click
+  // Fechar ao clicar fora
   document.addEventListener('click', (e) => {
-    if (!menu.contains(e.target) && !toggle.contains(e.target)) {
-      menu.classList.remove('open');
+    if (!navList.contains(e.target) && !trigger.contains(e.target)) {
+      navList.classList.remove('open');
+      const icon = trigger.querySelector('i');
+      if (icon) {
+        icon.classList.remove('fa-xmark');
+        icon.classList.add('fa-bars');
+      }
     }
   });
 }
 
-// ─── Active Nav Link ─────────────────────────────────────────────────────────
+// ─── Link Ativo na Navegação (Suporte a URLs Amigáveis) ────────────────────────
 export function initActiveNav() {
-  const links = document.querySelectorAll('.nav-menu a');
-  const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+  const links = document.querySelectorAll('nav ul li a, .nav-menu li a');
+  const pathname = window.location.pathname.replace(/\/$/, '');
+  const page = pathname.split('/').pop() || '';
 
   links.forEach(link => {
-    const href = link.getAttribute('href')?.split('/').pop() || '';
-    if (href === currentPath || (currentPath === '' && href === 'index.html')) {
+    const href = (link.getAttribute('href') || '').replace(/\/$/, '').replace('.html', '');
+    const cleanHref = href.split('/').pop();
+
+    if (cleanHref === page || (page === '' && (cleanHref === '.' || cleanHref === ''))) {
       link.classList.add('active');
     }
   });
 }
 
-// ─── Reveal on scroll ────────────────────────────────────────────────────────
+// ─── Animação de Entrada dos Elementos (Reveal) ────────────────────────────────
 export function initReveal() {
   const els = document.querySelectorAll('.reveal');
   if (!els.length) return;
@@ -81,18 +92,17 @@ export function initReveal() {
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry, i) => {
       if (entry.isIntersecting) {
-        // Stagger delay
-        setTimeout(() => entry.target.classList.add('visible'), i * 60);
+        setTimeout(() => entry.target.classList.add('visible'), i * 50);
         observer.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.12 });
+  }, { threshold: 0.1 });
 
   els.forEach(el => observer.observe(el));
 }
 
-// ─── Word Rotator (hero) ─────────────────────────────────────────────────────
-export function initWordRotator(selector, words, interval = 2500) {
+// ─── Rotador de Palavras na Hero ───────────────────────────────────────────────
+export function initWordRotator(selector, words, interval = 2400) {
   const el = document.querySelector(selector);
   if (!el || !words.length) return;
 
@@ -101,17 +111,17 @@ export function initWordRotator(selector, words, interval = 2500) {
 
   setInterval(() => {
     el.style.opacity = '0';
-    el.style.transform = 'translateY(-8px)';
+    el.style.transform = 'translateY(-6px)';
     setTimeout(() => {
       i = (i + 1) % words.length;
       el.textContent = words[i];
       el.style.opacity = '1';
       el.style.transform = 'translateY(0)';
-    }, 300);
+    }, 280);
   }, interval);
 }
 
-// ─── Counter Animation ────────────────────────────────────────────────────────
+// ─── Contadores de Estatísticas Animados ────────────────────────────────────────
 export function initCounters() {
   const counters = document.querySelectorAll('[data-count]');
   if (!counters.length) return;
@@ -123,14 +133,14 @@ export function initCounters() {
         observer.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.5 });
+  }, { threshold: 0.3 });
 
   counters.forEach(c => observer.observe(c));
 }
 
 function animateCounter(el) {
   const target = parseInt(el.dataset.count);
-  const duration = 1800;
+  const duration = 1600;
   const start = performance.now();
   const prefix = el.dataset.prefix || '';
   const suffix = el.dataset.suffix || '';

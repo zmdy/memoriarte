@@ -1,9 +1,28 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  # Se acessar a raiz de /site/ redireciona ou serve de dist/
+  RewriteBase /site_memoriarte/site/
+
+  # 1. Redirecionar /index ou /index.html para a raiz /
+  RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/site_memoriarte/site/index(\.html)? [NC]
+  RewriteRule ^index(\.html)?$ ./ [R=301,L]
+
+  # 2. Redirecionar URLs externas com .html para a URL amigável sem .html (301)
+  RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/site_memoriarte/site/([^.\s]+)\.html [NC]
+  RewriteRule ^ %1 [R=301,L]
+
+  # 3. Servir a raiz a partir de dist/index.html
   RewriteRule ^$ dist/index.html [L]
-  RewriteRule ^index\.html$ dist/index.html [L]
-  RewriteRule ^produtos\.html$ dist/produtos.html [L]
-  RewriteRule ^blog\.html$ dist/blog.html [L]
-  RewriteRule ^post\.html$ dist/post.html [L]
+
+  # 4. Se o arquivo ou pasta física existir diretamente, serve normalmente
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # 5. Se o recurso existir dentro de dist/ (CSS, JS, assets gerados)
+  RewriteCond %{DOCUMENT_ROOT}/site_memoriarte/site/dist/$1 -f
+  RewriteRule ^(.*)$ dist/$1 [L]
+
+  # 6. Mapeamento de URLs amigáveis para os arquivos HTML em dist/
+  RewriteCond %{DOCUMENT_ROOT}/site_memoriarte/site/dist/$1.html -f
+  RewriteRule ^([^/]+)/?$ dist/$1.html [L]
 </IfModule>

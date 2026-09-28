@@ -1,6 +1,6 @@
 /**
  * Memoriarte — Módulo de Blog
- * Renderiza cards de posts a partir do JSON
+ * Renderiza cards de posts a partir do JSON com URLs amigáveis
  */
 
 import postsData from '../data/posts.json';
@@ -40,11 +40,11 @@ function buildPostCard(post) {
           <time datetime="${post.data}">${post.data_formatada}</time>
         </div>
         <h3 class="post-card-title">
-          <a href="post.html?slug=${post.slug}">${post.titulo}</a>
+          <a href="post?slug=${post.slug}">${post.titulo}</a>
         </h3>
         <p class="post-card-excerpt">${post.resumo}</p>
-        <a href="post.html?slug=${post.slug}" class="post-card-link">
-          Ler artigo →
+        <a href="post?slug=${post.slug}" class="post-card-link">
+          Ler artigo <i class="fa-solid fa-arrow-right"></i>
         </a>
       </div>
     </article>
@@ -53,7 +53,6 @@ function buildPostCard(post) {
 
 // ─── Renderizar single post ───────────────────────────────────────────────────
 export function renderSinglePost(slug) {
-  // Se não encontrar pelo slug, usa o primeiro post como padrão amigável
   const post = postsData.find(p => p.slug === slug) || postsData[0];
   if (!post) return;
 

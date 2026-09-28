@@ -22,15 +22,15 @@ function generateProductCardHtml(p) {
             <span>${p.preco_label}</span>
             <strong>${p.preco_formatado}</strong>
           </div>
-          <button class="product-card-btn" aria-label="Ver ${p.nome}">
-            Ver mais ›
+          <button class="product-card-btn" aria-label="Ver detalhes de ${p.nome}">
+            Ver mais <i class="fa-solid fa-arrow-right"></i>
           </button>
         </div>
       </div>
     </article>`;
 }
 
-// Função auxiliar que gera o HTML do card do post idêntico ao JS do cliente
+// Função auxiliar que gera o HTML do card do post idêntico ao JS do cliente com URL amigável
 function generatePostCardHtml(post) {
   const imgTag = post.imagem
     ? `<img src="${post.imagem}" alt="${post.titulo}" loading="lazy">`
@@ -50,11 +50,11 @@ function generatePostCardHtml(post) {
           <time datetime="${post.data}">${post.data_formatada}</time>
         </div>
         <h3 class="post-card-title">
-          <a href="post.html?slug=${post.slug}">${post.titulo}</a>
+          <a href="post?slug=${post.slug}">${post.titulo}</a>
         </h3>
         <p class="post-card-excerpt">${post.resumo}</p>
-        <a href="post.html?slug=${post.slug}" class="post-card-link">
-          Ler artigo →
+        <a href="post?slug=${post.slug}" class="post-card-link">
+          Ler artigo <i class="fa-solid fa-arrow-right"></i>
         </a>
       </div>
     </article>`;
