@@ -1,0 +1,9 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Se acessar a raiz de /site/ redireciona ou serve de dist/
+  RewriteRule ^$ dist/index.html [L]
+  RewriteRule ^index\.html$ dist/index.html [L]
+  RewriteRule ^produtos\.html$ dist/produtos.html [L]
+  RewriteRule ^blog\.html$ dist/blog.html [L]
+  RewriteRule ^post\.html$ dist/post.html [L]
+</IfModule>

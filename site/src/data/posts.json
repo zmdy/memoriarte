@@ -1,0 +1,58 @@
+[
+  {
+    "id": 1,
+    "slug": "como-criar-album-de-fotos-personalizado",
+    "titulo": "Como criar um álbum de fotos personalizado que conta a sua história",
+    "resumo": "Descubra como transformar suas fotos digitais em um álbum físico cheio de significado, afeto e memórias palpáveis.",
+    "conteudo": "Você acorda, olha para o celular e já começa o turbilhão do dia a dia. Enquanto o tempo parece voar, os momentos mais preciosos da vida correm o risco de virar apenas arquivos acumulados na nuvem ou stories esquecidos após 24 horas.\n\nNo Ateliê Memoriarte, acreditamos que boas memórias foram feitas para ser vividas, compartilhadas e guardadas com calma. Um álbum de fotos personalizado é muito mais do que papel impresso: é um convite para desacelerar, sentar no sofá e folhear histórias reais com quem você ama.\n\nPara começar o seu álbum, selecione uma narrativa: pode ser uma viagem especial, o primeiro ano do seu filho, ou um compilado dos pequenos momentos do ano que passou. Não se preocupe em escolher apenas fotos 'perfeitas' de estúdio — as fotos espontâneas, os sorrisos desajeitados e os detalhes do cotidiano costumam ser os mais emocionantes com o passar dos anos.\n\nNossos álbuns são confeccionados artesanalmente em Belo Horizonte, com páginas de alta gramatura e encadernação pensada para durar gerações.",
+    "categoria": "Tutoriais",
+    "imagem": "assets/friends.jpg",
+    "tags": ["álbum", "tutorial", "fotos", "memórias", "afeto"],
+    "data": "2026-09-15",
+    "data_formatada": "15 de setembro de 2026",
+    "leitura_min": 5,
+    "destaque": true
+  },
+  {
+    "id": 2,
+    "slug": "dicas-organizar-fotos-celular",
+    "titulo": "5 passos para organizar as fotos do celular antes de imprimir",
+    "resumo": "Chega de ter 10 mil fotos perdidas na galeria. Veja como fazer uma triagem afetiva sem estresse e mandar revelar com rapidez.",
+    "conteudo": "Você abre a galeria do celular e se depara com milhares de fotos, entre screenshots, comprovantes e fotos repetidas do mesmo momento. A vontade de imprimir é grande, mas a preguiça da triagem parece vencer.\n\nAqui vai um método simples que usamos no Ateliê para facilitar sua vida:\n\n1. Crie uma pasta 'Para Revelar': cada vez que tirar ou rever uma foto marcante, envie direto para ela.\n2. Elimine as fotos quase iguais: fique apenas com a que transmite a sensação mais pura daquele instante.\n3. Aproveite os momentos de espera: organize 10 fotos enquanto espera um café ou o ônibus.\n4. Priorize fotos que trazem pessoas e sentimentos: lembranças de encontros, almoços de domingo e viagens em família têm valor inestimável.\n5. Defina um ritual mensal: reserve 15 minutos ao final de cada mês para fechar um kit de revelação fotográfica ou foto-ímãs.",
+    "categoria": "Organização",
+    "imagem": "assets/couple.jpg",
+    "tags": ["organização", "fotos", "celular", "dicas", "revelação"],
+    "data": "2026-09-08",
+    "data_formatada": "8 de setembro de 2026",
+    "leitura_min": 4,
+    "destaque": true
+  },
+  {
+    "id": 3,
+    "slug": "quadros-decorativos-como-decorar-paredes",
+    "titulo": "Quadros decorativos: como criar uma parede galeria cheia de alma",
+    "resumo": "Transforme paredes frias e espaços vazios em galerias de boas lembranças que contam a história da sua família.",
+    "conteudo": "Sua casa deve refletir quem você é e os caminhos que você já percorreu. Criar uma parede galeria com fotos reais traz aconchego instantâneo e personalidade que nenhum objeto genérico de decoração consegue entregar.\n\nPara compor sua parede, você pode misturar quadros com molduras em tons naturais de madeira com foto-ímãs em superfícies metálicas próximas ou murais afetivos.\n\nNo Ateliê Memoriarte, nossos quadros contam com impressão fine art profissional e proteção especial para que as cores permaneçam vivas e radiantes por décadas, sem desbotar com a luz natural.",
+    "categoria": "Decoração",
+    "imagem": "assets/sunset.jpg",
+    "tags": ["quadros", "decoração", "parede", "galeria", "casa"],
+    "data": "2026-09-01",
+    "data_formatada": "1 de setembro de 2026",
+    "leitura_min": 6,
+    "destaque": false
+  },
+  {
+    "id": 4,
+    "slug": "arquivos-digitais-para-graficas-e-atelies",
+    "titulo": "Para gráficas e ateliês: como acelerar sua produção com templates prontos",
+    "resumo": "Dê mais agilidade ao seu negócio criativo com arquivos digitais, gabaritos e ilustrações em alta resolução desenvolvidos pelo Ateliê.",
+    "conteudo": "Quem trabalha com personalizados e papelaria sabe o quanto o tempo de preparação de arquivos e gabaritos pode pesar na rotina produtiva.\n\nPor isso, o Ateliê Memoriarte também disponibiliza uma linha especial de kits e arquivos digitais desenvolvidos especificamente para gráficas rápidas, papelarias e outros ateliês.\n\nSão moldes testados, gabaritos precisos de polaroids e ímãs, e templates de alta resolução que economizam horas de trabalho no Photoshop e Illustrator, permitindo que você foque no que mais importa: produzir com excelência e atender seus clientes.",
+    "categoria": "Negócios",
+    "imagem": "assets/pet.jpg",
+    "tags": ["gráficas", "templates", "arquivos digitais", "papelaria", "negócios"],
+    "data": "2026-08-25",
+    "data_formatada": "25 de agosto de 2026",
+    "leitura_min": 4,
+    "destaque": false
+  }
+]

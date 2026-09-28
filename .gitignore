@@ -4,6 +4,8 @@ node_modules/
 .gemini/
 .agents/
 .vscode/
+xhtml/
+dist/
 
 # criador: runtime data (SQLite DB + uploaded client photos), not source
 criador/data/*.sqlite

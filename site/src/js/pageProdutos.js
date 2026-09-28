@@ -1,0 +1,41 @@
+/**
+ * Memoriarte — Produtos (produtos.html)
+ */
+
+import '../css/style.css';
+import {
+  initScrollProgress,
+  initStickyHeader,
+  initMobileNav,
+  initActiveNav,
+  initReveal
+} from './core.js';
+import { renderProdutos, updateCartBadge } from './produtos.js';
+
+initScrollProgress();
+initStickyHeader();
+initMobileNav();
+initActiveNav();
+updateCartBadge();
+
+// Renderiza/hidrata todos os produtos
+renderProdutos('#produtos-grid');
+
+// Filtros dinâmicos por categoria com re-renderização via JS
+const filterBtns = document.querySelectorAll('.filter-btn');
+filterBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    filterBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const cat = btn.dataset.cat;
+    renderProdutos('#produtos-grid', {
+      categoria: cat,
+      forceReRender: true
+    });
+
+    requestAnimationFrame(() => initReveal());
+  });
+});
+
+requestAnimationFrame(() => initReveal());
