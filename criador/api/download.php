@@ -58,18 +58,25 @@ $number = 1;
 foreach ($photos as $photo) {
     $sourcePath = $uploadDir . '/' . $photo['filename'];
     if (!is_file($sourcePath)) {
-        continue;
+        $zip->close();
+        @unlink($zipPath);
+        json_error('Uma foto não foi encontrada. O envio foi preservado.', 409);
     }
     $extension = pathinfo($photo['filename'], PATHINFO_EXTENSION);
     $zipEntryName = sprintf('%s_%s_%02d.%s', $namePart, $orderPart, $number, $extension);
     $zip->addFile($sourcePath, $zipEntryName);
     $number++;
 }
-$zip->close();
+if (!$zip->close()) {
+    @unlink($zipPath);
+    json_error('Não foi possível concluir o ZIP. As fotos foram preservadas.', 500);
+}
 
 $zipFilename = sprintf('%s_%s_fotos.zip', $namePart, $orderPart);
 
 header('Content-Type: application/zip');
+header('Cache-Control: no-store');
+header('X-Photo-Ids: ' . json_encode(array_map('intval', array_column($photos, 'id'))));
 header('Content-Disposition: attachment; filename="' . $zipFilename . '"');
 header('Content-Length: ' . filesize($zipPath));
 readfile($zipPath);

@@ -70,17 +70,35 @@
     }
 
     // ---------------------------------------------------------------------
-    // Screen sequence: welcome, explain, group-0..N, done
+    // Screen sequence: welcome, then upload-i + edit-i per format group, done
     // ---------------------------------------------------------------------
-    const screens = ['welcome', 'explain', ...state.formats.map((f, i) => `group-${i}`), 'done'];
+    const screens = ['welcome', ...state.formats.flatMap((f, i) => [`upload-${i}`, `edit-${i}`]), 'done'];
     let screenIndex = 0;
+
+    const REASSURE_NOTE_HTML = `
+        <div class="ef-reassure-note">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <p>Durante a produção, nossa equipe posiciona e ajusta cada foto com cuidado para que ela fique perfeita no formato escolhido — você não precisa se preocupar em enquadrar tudo com precisão.</p>
+        </div>
+    `;
 
     function screenLabel(key) {
         if (key === 'welcome') return 'Bem-vindo(a)';
-        if (key === 'explain') return 'Como funciona';
         if (key === 'done') return 'Concluído';
-        const f = state.formats[parseInt(key.split('-')[1], 10)];
-        return f ? `Envie: ${f.label}` : '';
+        const [type, i] = key.split('-');
+        const f = state.formats[parseInt(i, 10)];
+        if (!f) return '';
+        return type === 'upload' ? `Envie: ${f.label}` : `Ajuste: ${f.label}`;
+    }
+
+    // Screen transition: re-plays the fade/slide-in animation on the card
+    // every time (removing the class then forcing a reflow before adding it
+    // back is what makes a *repeated* CSS animation actually restart).
+    function animateCard() {
+        const card = document.querySelector('.ef-card');
+        card.classList.remove('ef-anim-in');
+        void card.offsetWidth;
+        card.classList.add('ef-anim-in');
     }
 
     function renderStepHeader() {
@@ -95,15 +113,16 @@
     function showScreen() {
         const key = screens[screenIndex];
         document.getElementById('ef-screen-welcome').hidden = key !== 'welcome';
-        document.getElementById('ef-screen-explain').hidden = key !== 'explain';
-        document.getElementById('ef-screen-groups').hidden = !key.startsWith('group-');
+        document.getElementById('ef-screen-groups').hidden = key === 'welcome' || key === 'done';
         document.getElementById('ef-done').hidden = key !== 'done';
 
         renderStepHeader();
 
         if (key === 'welcome') renderWelcome();
-        else if (key.startsWith('group-')) renderActiveGroup(parseInt(key.split('-')[1], 10));
+        else if (key.startsWith('upload-')) renderUploadScreen(parseInt(key.split('-')[1], 10));
+        else if (key.startsWith('edit-')) renderEditScreen(parseInt(key.split('-')[1], 10));
 
+        animateCard();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -126,15 +145,10 @@
     }
 
     document.getElementById('ef-btn-start').addEventListener('click', () => goToScreen(screenIndex + 1));
-    document.getElementById('ef-btn-explain-continue').addEventListener('click', () => {
-        // Land on the first incomplete group (a returning client shouldn't
-        // have to redo groups they already finished).
-        const firstIncomplete = state.formats.findIndex((f, i) => !groupComplete(i));
-        goToScreen(firstIncomplete === -1 ? screens.indexOf('done') : screens.indexOf(`group-${firstIncomplete}`));
-    });
 
     // ---------------------------------------------------------------------
-    // Upload group screen
+    // Upload sub-screen: just sending photos in, message front and center,
+    // no editing controls yet (those live on the "edit" sub-screen next).
     // ---------------------------------------------------------------------
     function groupHeadingText(index) {
         const f = state.formats[index];
@@ -148,7 +162,7 @@
             : `Agora, envie ${qtyWord} do formato ${f.label}`;
     }
 
-    function renderActiveGroup(groupIndex) {
+    function renderUploadScreen(groupIndex) {
         const f = state.formats[groupIndex];
         const container = document.getElementById('ef-active-group');
         const uploaded = photosForFormat(f.id);
@@ -159,6 +173,63 @@
                 <h2>${groupHeadingText(groupIndex)}</h2>
                 <p><span class="ef-progress-count">${uploaded.length}</span> de ${f.quantity} enviadas — formato ${f.label}</p>
             </div>
+            ${REASSURE_NOTE_HTML}
+            <div id="ef-upload-zone-wrap"></div>
+            <div class="ef-grid" id="ef-grid">
+                ${uploaded.map((photo, i) => buildThumbnailHtml(f, photo, i)).join('')}
+            </div>
+        `;
+
+        if (remaining > 0) {
+            document.getElementById('ef-upload-zone-wrap').appendChild(buildUploadZone(f, remaining));
+        }
+
+        renderNav(groupIndex, false);
+    }
+
+    // Read-only preview used on the upload sub-screen — just confirms what
+    // made it in so far, no caption/font/color/alignment controls (those
+    // belong to the edit sub-screen right after).
+    function buildThumbnailHtml(format, photo, i) {
+        const top = pctY(format.borderTopMm, format.cardHeightMm);
+        const bottom = pctY(format.borderBottomMm, format.cardHeightMm);
+        const left = pctX(format.borderLeftMm, format.cardWidthMm);
+        const right = pctX(format.borderRightMm, format.cardWidthMm);
+        const q = photo.quality_label || 'good';
+        const meta = QUALITY_META[q] || QUALITY_META.good;
+        const label = QUALITY_LABEL[q] || 'Boa qualidade';
+
+        return `
+            <div class="ef-slot" style="--i:${i};">
+                <div class="ef-slot-frame" style="aspect-ratio:${format.cardWidthMm}/${format.cardHeightMm};">
+                    <img class="ef-slot-photo" src="${photo.url}" alt=""
+                         style="top:${top};left:${left};width:calc(100% - ${left} - ${right});height:calc(100% - ${top} - ${bottom});object-fit:cover;object-position:${photo.align || 'center center'};">
+                </div>
+                <div class="ef-quality" style="color:${meta.color};">
+                    <span>${meta.emoji} ${label}</span>
+                    <span class="ef-quality-dpi">· ${photo.dpi ?? '—'} DPI</span>
+                </div>
+            </div>
+        `;
+    }
+
+    // ---------------------------------------------------------------------
+    // Edit sub-screen: caption/font/color/alignment + replace/remove, for
+    // every photo already sent in this group. Still offers the upload zone
+    // if a removal (or a not-yet-complete resume) leaves slots open.
+    // ---------------------------------------------------------------------
+    function renderEditScreen(groupIndex) {
+        const f = state.formats[groupIndex];
+        const container = document.getElementById('ef-active-group');
+        const uploaded = photosForFormat(f.id);
+        const remaining = f.quantity - uploaded.length;
+
+        container.innerHTML = `
+            <div class="ef-group-head">
+                <h2>Ajuste suas fotos — ${f.label}</h2>
+                <p><span class="ef-progress-count">${uploaded.length}</span> de ${f.quantity} enviadas — formato ${f.label}</p>
+            </div>
+            ${REASSURE_NOTE_HTML}
             <div id="ef-upload-zone-wrap"></div>
             <div class="ef-grid" id="ef-grid"></div>
         `;
@@ -168,9 +239,9 @@
         }
 
         const grid = document.getElementById('ef-grid');
-        uploaded.forEach(photo => grid.appendChild(buildPhotoCard(f, photo)));
+        uploaded.forEach((photo, i) => grid.appendChild(buildPhotoCard(f, photo, i)));
 
-        renderNav(groupIndex);
+        renderNav(groupIndex, true);
     }
 
     // Single multi-file input for the whole group — files beyond the
@@ -234,9 +305,10 @@
         });
     }
 
-    function buildPhotoCard(format, photo) {
+    function buildPhotoCard(format, photo, index = 0) {
         const slot = document.createElement('div');
         slot.className = 'ef-slot';
+        slot.style.setProperty('--i', Math.min(index, 8));
 
         const top = pctY(format.borderTopMm, format.cardHeightMm);
         const bottom = pctY(format.borderBottomMm, format.cardHeightMm);
@@ -265,10 +337,6 @@
 
         slot.innerHTML = `
             <div class="ef-slot-frame" style="aspect-ratio:${format.cardWidthMm}/${format.cardHeightMm};">
-                <div class="ef-slot-actions">
-                    <button type="button" class="ef-slot-btn" data-action="replace" title="Trocar foto"><i class="fa-solid fa-rotate"></i></button>
-                    <button type="button" class="ef-slot-btn" data-action="remove" title="Remover"><i class="fa-solid fa-xmark"></i></button>
-                </div>
                 <input type="file" accept="image/*" class="ef-replace-input" hidden>
                 <img class="ef-slot-photo" src="${photo.url}" alt=""
                      style="top:${top};left:${left};width:calc(100% - ${left} - ${right});height:calc(100% - ${top} - ${bottom});object-fit:cover;object-position:${currentAlign};">
@@ -288,6 +356,10 @@
             ` : ''}
             <span class="ef-align-label">Posição da foto no recorte</span>
             <div class="ef-align-grid">${alignButtons}</div>
+            <div class="ef-slot-buttons">
+                <button type="button" class="ef-slot-action-btn" data-action="replace"><i class="fa-solid fa-image" aria-hidden="true"></i> Mudar foto</button>
+                <button type="button" class="ef-slot-action-btn danger" data-action="remove"><i class="fa-solid fa-trash" aria-hidden="true"></i> Excluir foto</button>
+            </div>
         `;
 
         slot.querySelector('[data-action="remove"]').addEventListener('click', () => removePhoto(photo));
@@ -354,22 +426,22 @@
     // ---------------------------------------------------------------------
     // Nav (Voltar / Continuar / Concluir)
     // ---------------------------------------------------------------------
-    function renderNav(groupIndex) {
+    function renderNav(groupIndex, isEditing) {
         const nav = document.getElementById('ef-nav');
         const isLastGroup = groupIndex === state.formats.length - 1;
         const complete = groupComplete(groupIndex);
 
         nav.innerHTML = `
-            ${groupIndex > 0 ? '<button type="button" class="ef-btn ef-btn-ghost" id="ef-back">Voltar</button>' : ''}
+            <button type="button" class="ef-btn ef-btn-ghost" id="ef-back">Voltar</button>
             <button type="button" class="ef-btn ef-btn-primary" id="ef-next" ${complete ? '' : 'disabled'}>
-                ${isLastGroup ? 'Concluir envio' : 'Continuar'} <i class="fa-solid fa-arrow-right"></i>
+                ${isEditing ? (isLastGroup ? 'Concluir envio' : 'Próximo formato') : 'Continuar para edição'} <i class="fa-solid fa-arrow-right"></i>
             </button>
         `;
         const backBtn = document.getElementById('ef-back');
         if (backBtn) backBtn.addEventListener('click', () => goToScreen(screenIndex - 1));
 
         document.getElementById('ef-next').addEventListener('click', () => {
-            goToScreen(isLastGroup ? screens.indexOf('done') : screenIndex + 1);
+            goToScreen(screenIndex + 1);
         });
     }
 
@@ -406,8 +478,13 @@
     }
 
     function removePhoto(photo) {
+        if (!confirm('Excluir esta foto? Você poderá enviar outra no lugar.')) return;
         fetch(`${state.baseUrl}/api/photos.php?id=${photo.id}`, { method: 'DELETE' })
-            .then(r => r.json())
+            .then(async r => {
+                const data = await r.json();
+                if (!r.ok) throw new Error(data.error);
+                return data;
+            })
             .then(() => {
                 state.photos = state.photos.filter(p => p.id !== photo.id);
                 showToast('Foto removida.');
@@ -434,7 +511,7 @@
     // Background particles (same config as criar.html)
     // ---------------------------------------------------------------------
     (function initParticles() {
-        if (typeof particlesJS === 'undefined') return;
+        if (typeof particlesJS === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         particlesJS('ef-particles', {
             particles: {
                 number: { value: 35, density: { enable: true, value_area: 800 } },
@@ -469,7 +546,7 @@
         const anyUploaded = state.photos.length > 0;
         if (anyUploaded) {
             const firstIncomplete = state.formats.findIndex((f, i) => !groupComplete(i));
-            screenIndex = firstIncomplete === -1 ? screens.indexOf('done') : screens.indexOf(`group-${firstIncomplete}`);
+            screenIndex = firstIncomplete === -1 ? screens.indexOf('edit-0') : screens.indexOf(`upload-${firstIncomplete}`);
         }
         showScreen();
     }

@@ -34,6 +34,24 @@
     }
 
     // ---------------------------------------------------------------------
+    // Top tabs: Clientes e envios / Formatos / Fontes (mutually exclusive)
+    // ---------------------------------------------------------------------
+    const TABS = {
+        clients: { panel: document.getElementById('clients-panel'), btn: document.getElementById('btn-tab-clients') },
+        formats: { panel: document.getElementById('formats-panel'), btn: document.getElementById('btn-tab-formats') },
+        fonts: { panel: document.getElementById('fonts-panel'), btn: document.getElementById('btn-tab-fonts') },
+    };
+    function showTab(name) {
+        Object.entries(TABS).forEach(([key, t]) => {
+            t.panel.hidden = key !== name;
+            t.btn.classList.toggle('active', key === name);
+        });
+    }
+    document.getElementById('btn-tab-clients').addEventListener('click', () => showTab('clients'));
+    document.getElementById('btn-tab-formats').addEventListener('click', () => showTab('formats'));
+    document.getElementById('btn-tab-fonts').addEventListener('click', () => showTab('fonts'));
+
+    // ---------------------------------------------------------------------
     // New client panel
     // ---------------------------------------------------------------------
     const newClientPanel = document.getElementById('new-client-panel');
@@ -101,7 +119,6 @@
     // ---------------------------------------------------------------------
     // Formats bank (CRUD)
     // ---------------------------------------------------------------------
-    const formatsPanel = document.getElementById('formats-panel');
     const formatsList = document.getElementById('formats-bank-list');
 
     function renderFormatsBank() {
@@ -184,7 +201,6 @@
             .catch(() => showToast('Erro de conexão.'));
     }
 
-    document.getElementById('btn-toggle-formats').addEventListener('click', () => togglePanel(formatsPanel));
     document.getElementById('btn-add-format-row').addEventListener('click', () => {
         fetch('../api/formats.php', {
             method: 'POST',
@@ -206,7 +222,6 @@
     // ---------------------------------------------------------------------
     // Fonts bank (CRUD)
     // ---------------------------------------------------------------------
-    const fontsPanel = document.getElementById('fonts-panel');
     const fontsList = document.getElementById('fonts-bank-list');
 
     function renderFontsBank() {
@@ -274,7 +289,6 @@
             .catch(() => showToast('Erro de conexão.'));
     }
 
-    document.getElementById('btn-toggle-fonts').addEventListener('click', () => togglePanel(fontsPanel));
     document.getElementById('btn-add-font-row').addEventListener('click', () => {
         fetch('../api/fonts.php', {
             method: 'POST',
@@ -379,6 +393,51 @@
             const panel = galleryBtn.closest('.client-card').querySelector(`[data-gallery="${token}"]`);
             const wasHidden = togglePanel(panel);
             if (wasHidden) loadGallery(token, panel);
+            return;
+        }
+
+        const resetBtn = e.target.closest('[data-reset]');
+        if (resetBtn) {
+            const id = resetBtn.dataset.reset;
+            if (!confirm('Isso baixa as fotos atuais deste cliente, depois apaga todas do sistema e reabre o link para ele enviar de novo. Continuar?')) return;
+
+            resetBtn.disabled = true;
+            const originalLabel = resetBtn.innerHTML;
+            resetBtn.textContent = 'Preparando download…';
+            (async () => {
+                try {
+                    const response = await fetch(`../api/download.php?client_id=${id}`, { cache: 'no-store' });
+                    if (!response.ok) {
+                        const error = await response.json();
+                        throw new Error(error.error || 'Não foi possível baixar as fotos.');
+                    }
+                    const photoIds = JSON.parse(response.headers.get('X-Photo-Ids') || 'null');
+                    const blob = await response.blob();
+                    if (!blob.size || !Array.isArray(photoIds)) throw new Error('Download incompleto. As fotos foram preservadas.');
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = response.headers.get('Content-Disposition')?.match(/filename="([^"]+)"/)?.[1] || 'fotos.zip';
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 60000);
+                    resetBtn.textContent = 'Reabrindo envio…';
+                    const result = await fetch(`../api/reset.php?client_id=${id}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ photo_ids: photoIds }),
+                    });
+                    const data = await result.json();
+                    if (!result.ok) throw new Error(data.error || 'Erro ao resetar envio.');
+                    location.reload();
+                } catch (error) {
+                    showToast(error.message || 'Erro de conexão.');
+                } finally {
+                    resetBtn.disabled = false;
+                    resetBtn.innerHTML = originalLabel;
+                }
+            })();
         }
     });
 })();

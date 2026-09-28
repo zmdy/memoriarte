@@ -161,7 +161,23 @@ if (SUPPORT_WHATSAPP_NUMBER !== '') {
             border: 1px solid rgba(38,40,42,.08); border-radius: 22px;
             box-shadow: 0 20px 60px rgba(38,40,42,.16);
             padding: 28px 26px 26px;
+            transition: height .35s cubic-bezier(.22,1,.36,1);
         }
+
+        /* Screen transitions: re-triggered (class removed + reflow + added
+           back) by JS on every showScreen() call, so switching steps always
+           feels like a soft fade/slide instead of an abrupt content swap. */
+        @keyframes efFadeSlideIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .ef-card.ef-anim-in { animation: efFadeSlideIn .45s cubic-bezier(.22,1,.36,1); }
+
+        @keyframes efFadeIn {
+            from { opacity: 0; transform: scale(.96); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+        .ef-slot { animation: efFadeIn .35s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i, 0) * 70ms); }
 
         .ef-header { text-align: center; margin-bottom: 20px; }
         .ef-logo { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; }
@@ -234,15 +250,17 @@ if (SUPPORT_WHATSAPP_NUMBER !== '') {
             font-size: 1rem; color: #2d3230;
         }
 
-        .ef-slot-actions {
-            position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; z-index: 3;
+        /* Mudar foto / Excluir foto — below the alignment grid, icon + text
+           so they're unambiguous (not just a floating icon on the photo). */
+        .ef-slot-buttons { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+        .ef-slot-action-btn {
+            flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px;
+            padding: 10px 8px; min-height: 44px; border-radius: 7px; border: 1px solid rgba(38,40,42,.14);
+            background: #fff; cursor: pointer; font-family: var(--font-body); font-size: 12px; font-weight: 600;
+            color: var(--text-main); transition: var(--transition-fast);
         }
-        .ef-slot-btn {
-            width: 24px; height: 24px; border-radius: 50%; border: none; cursor: pointer;
-            background: rgba(20,20,20,.55); color: #fff; font-size: 11px;
-            display: flex; align-items: center; justify-content: center;
-        }
-        .ef-slot-btn:hover { background: rgba(20,20,20,.8); }
+        .ef-slot-action-btn:hover { border-color: var(--accent-caramel); color: var(--accent-caramel); background: rgba(201,124,84,.05); }
+        .ef-slot-action-btn.danger:hover { border-color: #c62828; color: #c62828; background: rgba(198,40,40,.05); }
 
         .ef-quality {
             font-family: var(--font-body); font-size: 10.5px; font-weight: 600;
@@ -322,6 +340,13 @@ if (SUPPORT_WHATSAPP_NUMBER !== '') {
             .ef-card { padding: 22px 18px 20px; border-radius: 18px; }
             .ef-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; }
         }
+        .ef-slot { animation: efFadeSlideIn .35s ease both; animation-delay: calc(var(--i, 0) * 35ms); }
+        .ef-slot-photo { transition: object-position .3s ease; }
+        .ef-slot-action-btn:active, .ef-btn:active { transform: scale(.98); }
+        button:focus-visible { outline: 3px solid var(--accent-caramel); outline-offset: 3px; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+        }
     </style>
 </head>
 <body>
@@ -358,21 +383,8 @@ if (SUPPORT_WHATSAPP_NUMBER !== '') {
                 </button>
             </div>
 
-            <!-- Screen: explanation -->
-            <div class="ef-intro-screen" id="ef-screen-explain" hidden>
-                <div class="ef-intro-icon"><i class="fa-regular fa-images"></i></div>
-                <h2>Vamos escolher suas fotos</h2>
-                <p>Envie as fotos que você quer transformar em polaroid. Pode ser direto da galeria do seu celular.</p>
-                <div class="ef-reassure-note">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    <p>Durante a produção, nossa equipe posiciona e ajusta cada foto com cuidado para que ela fique perfeita no formato escolhido — você não precisa se preocupar em enquadrar tudo com precisão.</p>
-                </div>
-                <button type="button" class="ef-btn ef-btn-primary ef-btn-wide" id="ef-btn-explain-continue">
-                    Escolher fotos <i class="fa-solid fa-arrow-right"></i>
-                </button>
-            </div>
-
-            <!-- Screen: upload groups -->
+            <!-- Screen: upload groups (JS renders both the "upload" and
+                 "edit" sub-screen per format group into these same containers) -->
             <div id="ef-screen-groups" hidden>
                 <div id="ef-active-group"></div>
                 <div class="ef-nav" id="ef-nav"></div>

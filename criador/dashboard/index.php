@@ -70,6 +70,11 @@ $googleFontsUrl = google_fonts_css_url($fonts);
         .dash-btn-danger:hover { background: rgba(198,40,40,.06); }
         .dash-btn-sm { padding: 7px 14px; font-size: 12px; }
 
+        /* Top tabs: Clientes e envios / Formatos / Fontes */
+        .dash-tab-btn { background: transparent; color: var(--text-main); border: 1.5px solid rgba(38,40,42,.16); box-shadow: none; }
+        .dash-tab-btn:hover { border-color: var(--accent-caramel); color: var(--accent-caramel); }
+        .dash-tab-btn.active { background: var(--accent-caramel); color: #fff; border-color: var(--accent-caramel); box-shadow: 0 4px 16px rgba(201,124,84,.3); }
+
         /* ---- New client panel ---- */
         #new-client-panel {
             background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg, 16px);
@@ -191,8 +196,9 @@ $googleFontsUrl = google_fonts_css_url($fonts);
                 <h1>Dashboard de Envios</h1>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="dash-btn dash-btn-ghost" id="btn-toggle-formats"><i class="fa-solid fa-crop-simple"></i> Formatos</button>
-                <button class="dash-btn dash-btn-ghost" id="btn-toggle-fonts"><i class="fa-solid fa-font"></i> Fontes</button>
+                <button class="dash-btn dash-tab-btn active" id="btn-tab-clients"><i class="fa-solid fa-users"></i> Clientes e envios</button>
+                <button class="dash-btn dash-tab-btn" id="btn-tab-formats"><i class="fa-solid fa-crop-simple"></i> Formatos</button>
+                <button class="dash-btn dash-tab-btn" id="btn-tab-fonts"><i class="fa-solid fa-font"></i> Fontes</button>
                 <button class="dash-btn" id="btn-toggle-new"><i class="fa-solid fa-plus"></i> Novo cliente</button>
             </div>
         </div>
@@ -242,6 +248,7 @@ $googleFontsUrl = google_fonts_css_url($fonts);
             </div>
         </div>
 
+        <div id="clients-panel">
         <div id="clients-list">
             <?php if (!$clients): ?>
                 <div class="empty-state">
@@ -282,12 +289,14 @@ $googleFontsUrl = google_fonts_css_url($fonts);
                         <button class="dash-btn dash-btn-ghost dash-btn-sm" data-toggle-gallery="<?= h($c['token']) ?>"><i class="fa-regular fa-images"></i> Ver fotos</button>
                         <?php if ($c['uploaded'] > 0): ?>
                             <a class="dash-btn dash-btn-ghost dash-btn-sm" href="../api/download.php?client_id=<?= (int) $c['id'] ?>"><i class="fa-solid fa-download"></i> Baixar fotos</a>
+                            <button class="dash-btn dash-btn-ghost dash-btn-sm" data-reset="<?= (int) $c['id'] ?>" title="Baixa as fotos atuais, apaga do sistema e reabre o link para o cliente enviar de novo"><i class="fa-solid fa-rotate-left"></i> Resetar envio</button>
                         <?php endif; ?>
                         <button class="dash-btn dash-btn-danger dash-btn-sm" data-delete="<?= (int) $c['id'] ?>"><i class="fa-solid fa-trash"></i> Excluir</button>
                     </div>
                     <div class="gallery-panel" data-gallery="<?= h($c['token']) ?>" hidden></div>
                 </div>
             <?php endforeach; endif; ?>
+        </div>
         </div>
     </div>
 
