@@ -1,14 +1,86 @@
 /**
- * Memoriarte — Módulo de Produtos
- * Renderiza cards de produto a partir do JSON e gerencia o popup modal de compra e carrinho
+ * Memoriarte — Módulo de Produtos & Carrinho
+ * Design do modal de produto em 2 colunas com 3 thumbnails,
+ * Modal de carrinho interativo e checkout completo via WhatsApp
  */
 
 import produtosData from '../data/produtos.json';
 
-// WhatsApp do ateliê (Belo Horizonte - MG)
-const WHATSAPP_NUMBER = '5531999999999';
+// WhatsApp oficial de atendimento do Ateliê Memoriarte (Belo Horizonte - MG)
+export const WHATSAPP_NUMBER = '5531999999999';
 
-// ─── Renderizar e/ou hidratar grid de produtos ─────────────────────────────────
+// ─── Helpers do Carrinho no LocalStorage ────────────────────────────────────────
+export function getCart() {
+  try {
+    return JSON.parse(localStorage.getItem('memoriarte_cart') || '[]');
+  } catch {
+    return [];
+  }
+}
+
+export function saveCart(cart) {
+  localStorage.setItem('memoriarte_cart', JSON.stringify(cart));
+  updateCartBadge();
+  updateHeaderWhatsAppLinks();
+}
+
+export function updateCartBadge() {
+  const cart = getCart();
+  const totalItems = cart.reduce((acc, item) => acc + item.qty, 0);
+
+  document.querySelectorAll('.cart-badge, .cart-count-badge, #cart-counter').forEach(badge => {
+    badge.textContent = totalItems;
+    badge.style.display = totalItems > 0 ? 'flex' : 'none';
+  });
+}
+
+// ─── Gerador da Mensagem de WhatsApp com TODO o Carrinho ────────────────────────
+export function buildWhatsAppCartUrl(extraItem = null) {
+  let cart = getCart();
+
+  // Se houver um item extra (ex: clicou em comprar direto no modal do produto)
+  if (extraItem) {
+    const existingIndex = cart.findIndex(i => i.id === extraItem.id);
+    if (existingIndex > -1) {
+      cart[existingIndex].qty += (extraItem.qty || 1);
+    } else {
+      cart.push({ ...extraItem });
+    }
+    saveCart(cart);
+  }
+
+  if (cart.length === 0) {
+    const defaultMsg = encodeURIComponent(
+      'Olá Ateliê Memoriarte! Gostaria de tirar dúvidas sobre os produtos e saber como enviar minhas fotos.'
+    );
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${defaultMsg}`;
+  }
+
+  let text = 'Olá Ateliê Memoriarte! Gostaria de fazer meu pedido com os itens do meu carrinho:\n\n';
+  let total = 0;
+
+  cart.forEach((item, index) => {
+    const subtotal = item.preco * item.qty;
+    total += subtotal;
+    const precoFormatado = subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    text += `${index + 1}. *${item.qty}x ${item.nome}* — ${precoFormatado}\n`;
+  });
+
+  const totalFormatado = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  text += `\n💰 *Total do Pedido: ${totalFormatado}*\n\nPoderia me orientar sobre o envio das fotos e formas de pagamento?`;
+
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+}
+
+// Atualiza o link do botão de WhatsApp no header para sempre enviar os itens do carrinho
+export function updateHeaderWhatsAppLinks() {
+  const waUrl = buildWhatsAppCartUrl();
+  document.querySelectorAll('#btn-header-wa, .btn-wa-header, .header-wa-link').forEach(btn => {
+    btn.setAttribute('href', waUrl);
+  });
+}
+
+// ─── Renderização dos Cards no Grid ───────────────────────────────────────────
 export function renderProdutos(containerSelector, options = {}) {
   const container = document.querySelector(containerSelector);
   if (!container) return;
@@ -30,9 +102,10 @@ export function renderProdutos(containerSelector, options = {}) {
   }
 
   bindProductCards(container);
+  bindCartTriggers();
+  updateHeaderWhatsAppLinks();
 }
 
-// ─── Template do Card ─────────────────────────────────────────────────────────
 function buildProductCard(produto) {
   const imgTag = produto.imagem
     ? `<img src="${produto.imagem}" alt="${produto.nome}" loading="lazy">`
@@ -61,7 +134,6 @@ function buildProductCard(produto) {
   `;
 }
 
-// ─── Vincular Eventos de Clique ───────────────────────────────────────────────
 function bindProductCards(container) {
   container.querySelectorAll('.product-card').forEach(card => {
     if (card.dataset.bound === 'true') return;
@@ -83,16 +155,29 @@ function bindProductCards(container) {
   });
 }
 
-// ─── Modal de Produto ─────────────────────────────────────────────────────────
-let activeModal = null;
+// ─── Vincular Botões de Abrir o Carrinho ───────────────────────────────────────
+export function bindCartTriggers() {
+  document.querySelectorAll('#btn-cart, .cart-icon-btn, .open-cart-trigger').forEach(btn => {
+    if (btn.dataset.cartBound === 'true') return;
+    btn.dataset.cartBound = 'true';
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      openCartModal();
+    });
+  });
+}
+
+// ─── POPUP MODAL DO PRODUTO (DESIGN IDÊNTICO AO PRINT) ────────────────────────
+let activeProductModal = null;
 
 export function openProductModal(produto) {
-  if (activeModal) activeModal.remove();
+  if (activeProductModal) activeProductModal.remove();
 
-  const waText = encodeURIComponent(
-    `Olá Ateliê Memoriarte! Gostaria de encomendar:\n\n✨ *${produto.nome}*\n💰 Valor: ${produto.preco_formatado}\n\nPoderia me passar os detalhes de personalização e envio?`
-  );
-  const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${waText}`;
+  const fotos = produto.galeria && produto.galeria.length > 0
+    ? produto.galeria.slice(0, 3)
+    : [produto.imagem, produto.imagem, produto.imagem];
+
+  let selectedQty = 1;
 
   const modal = document.createElement('div');
   modal.className = 'modal-overlay';
@@ -100,121 +185,342 @@ export function openProductModal(produto) {
   modal.setAttribute('aria-modal', 'true');
   modal.setAttribute('aria-label', produto.nome);
 
-  const imgHtml = produto.imagem
-    ? `<div class="modal-product-media"><img src="${produto.imagem}" alt="${produto.nome}" class="modal-product-img"></div>`
-    : `<div class="modal-emoji" aria-hidden="true">${produto.emoji}</div>`;
-
   modal.innerHTML = `
-    <div class="modal-box">
-      <button class="modal-close" aria-label="Fechar janela"><i class="fa-solid fa-xmark"></i></button>
-
-      ${imgHtml}
-
-      <div class="modal-header-info">
-        <span class="tag-pill" style="margin-bottom: 8px;">${produto.categoria}</span>
-        <h2 class="modal-title">${produto.nome}</h2>
-        <p class="modal-desc">${produto.descricao}</p>
-      </div>
-
-      <div class="modal-price-row">
-        <div>
-          <p class="modal-price-label">${produto.preco_label}</p>
-          <p class="modal-price-value">${produto.preco_formatado}</p>
+    <div class="modal-box-product">
+      <!-- Coluna da Esquerda: Galeria com 3 miniaturas e imagem principal -->
+      <div class="modal-gallery-col">
+        <div class="modal-thumbnails">
+          ${fotos.map((foto, index) => `
+            <div class="modal-thumb ${index === 0 ? 'active' : ''}" data-src="${foto}">
+              <img src="${foto}" alt="${produto.nome} foto ${index + 1}">
+            </div>
+          `).join('')}
         </div>
-        <div style="font-size: 13px; color: var(--text-muted); text-align: right; line-height: 1.5;">
-          <span><i class="fa-solid fa-check" style="color: var(--accent);"></i> Qualidade laboratorial</span><br>
-          <span><i class="fa-solid fa-truck-fast" style="color: var(--accent);"></i> Envio para todo o Brasil</span>
+        <div class="modal-main-image-wrap">
+          <img src="${fotos[0]}" alt="${produto.nome}" class="modal-main-image" id="modal-product-active-img">
+          <button class="modal-expand-btn" aria-label="Visualizar imagem completa">
+            <i class="fa-solid fa-expand"></i>
+          </button>
         </div>
       </div>
 
-      <div class="modal-actions">
-        <button class="modal-btn-cart" id="modal-add-cart-btn" aria-label="Adicionar ao carrinho">
-          <i class="fa-solid fa-cart-plus"></i> Adicionar ao carrinho
+      <!-- Coluna da Direita: Informações, Avaliações, Preço, Quantidade e Ações -->
+      <div class="modal-info-col">
+        <button class="modal-close-corner" id="btn-close-product-modal" aria-label="Fechar janela">
+          <i class="fa-solid fa-xmark"></i>
         </button>
-        <a
-          href="${waUrl}"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="modal-btn-buy"
-          aria-label="Comprar agora pelo WhatsApp"
-        >
-          <i class="fa-brands fa-whatsapp" style="font-size: 17px;"></i> Comprar agora
-        </a>
+
+        <span class="modal-product-badge">${produto.badge || 'PRODUÇÃO ARTESANAL'}</span>
+
+        <h2 class="modal-product-title">${produto.nome}</h2>
+
+        <div class="modal-rating-row">
+          <div class="modal-stars">
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+          </div>
+          <span><strong>${produto.rating || '4.9'}</strong> Rating (${produto.reviews_count || 48} avaliações de clientes)</span>
+        </div>
+
+        <p class="modal-product-description">${produto.descricao}</p>
+
+        <div class="modal-purchase-row">
+          <div class="modal-price-group">
+            <h5>Price</h5>
+            <div class="modal-price-display">
+              <span class="modal-current-price" id="modal-display-price">${produto.preco_formatado}</span>
+              ${produto.preco_original_formatado ? `<span class="modal-original-price">${produto.preco_original_formatado}</span>` : ''}
+            </div>
+          </div>
+
+          <div class="modal-qty-group">
+            <h5>Quantity</h5>
+            <div class="modal-qty-control">
+              <button class="qty-btn" id="btn-qty-minus" aria-label="Diminuir quantidade">−</button>
+              <input type="text" class="qty-input" id="input-product-qty" value="1" readonly aria-label="Quantidade">
+              <button class="qty-btn" id="btn-qty-plus" aria-label="Aumentar quantidade">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-button-group">
+          <button class="btn-add-to-cart" id="btn-modal-add-cart">
+            <i class="fa-solid fa-cart-shopping"></i> Add To Cart
+          </button>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn-buy-wpp" id="btn-modal-buy-wpp">
+            <i class="fa-brands fa-whatsapp"></i> Comprar no WhatsApp
+          </a>
+        </div>
+
+        <div class="modal-product-meta">
+          <div><strong>SKU:</strong> <span>${produto.sku || 'MEMO-' + produto.id}</span></div>
+          <div><strong>Category:</strong> <span>${produto.categoria_label || produto.categoria}</span></div>
+          <div><strong>Tags:</strong> <span>${(produto.tags || []).join(', ')}</span></div>
+        </div>
+
+        <div class="modal-social-share">
+          <a href="#" aria-label="Compartilhar no Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="#" aria-label="Compartilhar no Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+          <a href="#" aria-label="Compartilhar no YouTube"><i class="fa-brands fa-youtube"></i></a>
+          <a href="#" aria-label="Compartilhar no LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+          <a href="#" aria-label="Instagram do Ateliê"><i class="fa-brands fa-instagram"></i></a>
+        </div>
       </div>
     </div>
   `;
 
   document.body.appendChild(modal);
-  activeModal = modal;
-
+  activeProductModal = modal;
   requestAnimationFrame(() => modal.classList.add('open'));
 
-  const close = () => closeProductModal();
-  modal.querySelector('.modal-close').addEventListener('click', close);
+  // Alternância das miniaturas da galeria
+  const mainImg = modal.querySelector('#modal-product-active-img');
+  const thumbs = modal.querySelectorAll('.modal-thumb');
+  thumbs.forEach(thumb => {
+    thumb.addEventListener('click', () => {
+      thumbs.forEach(t => t.classList.remove('active'));
+      thumb.classList.add('active');
+      mainImg.style.opacity = '0.4';
+      setTimeout(() => {
+        mainImg.src = thumb.dataset.src;
+        mainImg.style.opacity = '1';
+      }, 150);
+    });
+  });
+
+  // Controle de Quantidade
+  const qtyInput = modal.querySelector('#input-product-qty');
+  const btnMinus = modal.querySelector('#btn-qty-minus');
+  const btnPlus = modal.querySelector('#btn-qty-plus');
+  const buyWppBtn = modal.querySelector('#btn-modal-buy-wpp');
+
+  const refreshWppLink = () => {
+    const extraItem = {
+      id: produto.id,
+      nome: produto.nome,
+      preco: produto.preco,
+      imagem: produto.imagem || fotos[0],
+      qty: selectedQty
+    };
+    buyWppBtn.setAttribute('href', buildWhatsAppCartUrl(extraItem));
+  };
+
+  refreshWppLink();
+
+  btnMinus.addEventListener('click', () => {
+    if (selectedQty > 1) {
+      selectedQty--;
+      qtyInput.value = selectedQty;
+      refreshWppLink();
+    }
+  });
+
+  btnPlus.addEventListener('click', () => {
+    selectedQty++;
+    qtyInput.value = selectedQty;
+    refreshWppLink();
+  });
+
+  // Fechamento
+  const close = () => {
+    modal.classList.remove('open');
+    modal.addEventListener('transitionend', () => {
+      modal.remove();
+      if (activeProductModal === modal) activeProductModal = null;
+    }, { once: true });
+  };
+
+  modal.querySelector('#btn-close-product-modal').addEventListener('click', close);
   modal.addEventListener('click', (e) => {
     if (e.target === modal) close();
   });
-  document.addEventListener('keydown', handleEscKey);
 
-  const addCartBtn = modal.querySelector('#modal-add-cart-btn');
+  // Adicionar ao Carrinho
+  const addCartBtn = modal.querySelector('#btn-modal-add-cart');
   addCartBtn.addEventListener('click', () => {
-    addToCart(produto);
-    addCartBtn.innerHTML = '<i class="fa-solid fa-check"></i> Adicionado!';
+    addItemToCart(produto, selectedQty);
+    addCartBtn.innerHTML = '<i class="fa-solid fa-check"></i> Added To Cart!';
+    addCartBtn.style.background = 'var(--accent-wa)';
     addCartBtn.style.borderColor = 'var(--accent-wa)';
-    addCartBtn.style.color = 'var(--accent-wa)';
     setTimeout(() => {
       close();
-    }, 600);
+      openCartModal();
+    }, 500);
   });
-
-  modal.querySelector('.modal-close').focus();
 }
 
-function closeProductModal() {
-  if (!activeModal) return;
-  activeModal.classList.remove('open');
-  document.removeEventListener('keydown', handleEscKey);
-  activeModal.addEventListener('transitionend', () => {
-    activeModal?.remove();
-    activeModal = null;
-  }, { once: true });
-}
-
-function handleEscKey(e) {
-  if (e.key === 'Escape') closeProductModal();
-}
-
-// ─── Carrinho em LocalStorage ──────────────────────────────────────────────────
-function addToCart(produto) {
-  const cart = JSON.parse(localStorage.getItem('memoriarte_cart') || '[]');
+// ─── Adicionar Item ao Carrinho ────────────────────────────────────────────────
+function addItemToCart(produto, qty = 1) {
+  let cart = getCart();
   const existing = cart.find(i => i.id === produto.id);
 
   if (existing) {
-    existing.qty += 1;
+    existing.qty += qty;
   } else {
     cart.push({
       id: produto.id,
       nome: produto.nome,
       preco: produto.preco,
       preco_formatado: produto.preco_formatado,
-      imagem: produto.imagem || '',
+      imagem: produto.imagem || (produto.galeria && produto.galeria[0]) || '',
       emoji: produto.emoji,
-      qty: 1
+      qty: qty
     });
   }
 
-  localStorage.setItem('memoriarte_cart', JSON.stringify(cart));
-  updateCartBadge();
-  showCartToast(`✨ ${produto.nome} adicionado ao carrinho!`);
+  saveCart(cart);
+  showCartToast(`✨ ${qty}x ${produto.nome} adicionado ao carrinho!`);
 }
 
-export function updateCartBadge() {
-  const cart = JSON.parse(localStorage.getItem('memoriarte_cart') || '[]');
-  const totalItems = cart.reduce((acc, item) => acc + item.qty, 0);
+// ─── POPUP MODAL DO CARRINHO (DRAWER COMPLETO) ─────────────────────────────────
+let activeCartModal = null;
 
-  document.querySelectorAll('.cart-badge, .cart-count-badge, #cart-counter').forEach(badge => {
-    badge.textContent = totalItems;
-    badge.style.display = totalItems > 0 ? 'flex' : 'none';
+export function openCartModal() {
+  if (activeCartModal) activeCartModal.remove();
+
+  const cart = getCart();
+  const modal = document.createElement('div');
+  modal.className = 'modal-overlay';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-label', 'Carrinho de Memórias');
+
+  const total = cart.reduce((acc, item) => acc + (item.preco * item.qty), 0);
+  const totalFormatado = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const wppUrl = buildWhatsAppCartUrl();
+
+  const emptyHtml = `
+    <div class="cart-empty-state">
+      <div class="cart-empty-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+      <h4>Seu carrinho está vazio</h4>
+      <p>Que tal escolher fotos e memórias especiais para eternizar?</p>
+      <a href="produtos" class="btn btn-primary" id="btn-cart-empty-go">
+        Ver catálogo de produtos <i class="fa-solid fa-arrow-right"></i>
+      </a>
+    </div>
+  `;
+
+  const itemsHtml = `
+    <div class="cart-items-list">
+      ${cart.map(item => `
+        <div class="cart-item-row" data-id="${item.id}">
+          <div class="cart-item-img">
+            <img src="${item.imagem || 'assets/couple.jpg'}" alt="${item.nome}">
+          </div>
+          <div class="cart-item-details">
+            <h4>${item.nome}</h4>
+            <div class="cart-item-price">${(item.preco * item.qty).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</div>
+          </div>
+          <div class="cart-item-actions">
+            <div class="cart-item-qty">
+              <button class="cart-qty-btn" data-action="decrease" data-id="${item.id}">−</button>
+              <span>${item.qty}</span>
+              <button class="cart-qty-btn" data-action="increase" data-id="${item.id}">+</button>
+            </div>
+            <button class="cart-item-remove" data-id="${item.id}" aria-label="Remover item">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="cart-summary">
+      <div class="cart-summary-line">
+        <span>Itens (${cart.reduce((acc, i) => acc + i.qty, 0)})</span>
+        <span>${totalFormatado}</span>
+      </div>
+      <div class="cart-summary-line">
+        <span>Envio</span>
+        <span style="color: var(--accent); font-weight: 600;">A combinar no WhatsApp</span>
+      </div>
+      <div class="cart-summary-line total">
+        <span>Total:</span>
+        <strong>${totalFormatado}</strong>
+      </div>
+    </div>
+
+    <div class="cart-modal-cta">
+      <a href="${wppUrl}" target="_blank" rel="noopener noreferrer" class="btn-checkout-wpp">
+        <i class="fa-brands fa-whatsapp" style="font-size: 19px;"></i> Enviar Pedido via WhatsApp
+      </a>
+      <button class="btn-clear-cart" id="btn-clear-all-cart">Limpar carrinho</button>
+    </div>
+  `;
+
+  modal.innerHTML = `
+    <div class="modal-box-cart">
+      <div class="cart-modal-header">
+        <h3><i class="fa-solid fa-cart-shopping" style="color: var(--accent);"></i> Seu Carrinho</h3>
+        <button class="modal-close-corner" id="btn-close-cart-modal" aria-label="Fechar carrinho">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="cart-content-wrapper">
+        ${cart.length === 0 ? emptyHtml : itemsHtml}
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+  activeCartModal = modal;
+  requestAnimationFrame(() => modal.classList.add('open'));
+
+  const close = () => {
+    modal.classList.remove('open');
+    modal.addEventListener('transitionend', () => {
+      modal.remove();
+      if (activeCartModal === modal) activeCartModal = null;
+    }, { once: true });
+  };
+
+  modal.querySelector('#btn-close-cart-modal').addEventListener('click', close);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) close();
+  });
+
+  // Ações nos itens do carrinho
+  modal.addEventListener('click', (e) => {
+    const decBtn = e.target.closest('[data-action="decrease"]');
+    const incBtn = e.target.closest('[data-action="increase"]');
+    const remBtn = e.target.closest('.cart-item-remove');
+    const clearBtn = e.target.closest('#btn-clear-all-cart');
+
+    if (decBtn) {
+      const id = decBtn.dataset.id;
+      let currentCart = getCart();
+      const item = currentCart.find(i => i.id === id);
+      if (item) {
+        if (item.qty > 1) {
+          item.qty--;
+        } else {
+          currentCart = currentCart.filter(i => i.id !== id);
+        }
+        saveCart(currentCart);
+        openCartModal();
+      }
+    } else if (incBtn) {
+      const id = incBtn.dataset.id;
+      let currentCart = getCart();
+      const item = currentCart.find(i => i.id === id);
+      if (item) {
+        item.qty++;
+        saveCart(currentCart);
+        openCartModal();
+      }
+    } else if (remBtn) {
+      const id = remBtn.dataset.id;
+      let currentCart = getCart().filter(i => i.id !== id);
+      saveCart(currentCart);
+      openCartModal();
+    } else if (clearBtn) {
+      saveCart([]);
+      openCartModal();
+    }
   });
 }
 
@@ -225,8 +531,17 @@ function showCartToast(msg) {
     toast.className = 'cart-toast';
     document.body.appendChild(toast);
   }
-  toast.innerHTML = `<span>${msg}</span> <a href="produtos" style="text-decoration: underline; font-weight: 700; margin-left: 8px; color: #fff;">Ver produtos</a>`;
+  toast.innerHTML = `<span>${msg}</span> <button id="toast-open-cart" style="text-decoration: underline; font-weight: 700; margin-left: 8px; color: #fff; cursor: pointer;">Ver carrinho</button>`;
   toast.classList.add('show');
+
+  const viewBtn = toast.querySelector('#toast-open-cart');
+  if (viewBtn) {
+    viewBtn.addEventListener('click', () => {
+      toast.classList.remove('show');
+      openCartModal();
+    });
+  }
+
   setTimeout(() => toast.classList.remove('show'), 3500);
 }
 

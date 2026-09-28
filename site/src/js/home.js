@@ -12,7 +12,12 @@ import {
   initWordRotator,
   initCounters
 } from './core.js';
-import { renderProdutos, updateCartBadge } from './produtos.js';
+import {
+  renderProdutos,
+  updateCartBadge,
+  bindCartTriggers,
+  updateHeaderWhatsAppLinks
+} from './produtos.js';
 import { renderPosts } from './blog.js';
 
 // Inicializa barra de progresso no topo do header e navegação
@@ -20,10 +25,13 @@ initScrollProgress();
 initStickyHeader();
 initMobileNav();
 initActiveNav();
-updateCartBadge();
 
-// Word rotator na hero conforme solicitado pelo usuário:
-// "quadros", "ímãs", "álbuns", "artes", "memórias", "presentes"
+// Inicializa estado e triggers do carrinho
+updateCartBadge();
+bindCartTriggers();
+updateHeaderWhatsAppLinks();
+
+// Word rotator na hero conforme solicitado pelo usuário
 initWordRotator('.rotating-word', [
   'quadros',
   'ímãs',

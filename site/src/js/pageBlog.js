@@ -11,13 +11,20 @@ import {
   initReveal
 } from './core.js';
 import { renderPosts } from './blog.js';
-import { updateCartBadge } from './produtos.js';
+import {
+  updateCartBadge,
+  bindCartTriggers,
+  updateHeaderWhatsAppLinks
+} from './produtos.js';
 
 initScrollProgress();
 initStickyHeader();
 initMobileNav();
 initActiveNav();
+
 updateCartBadge();
+bindCartTriggers();
+updateHeaderWhatsAppLinks();
 
 renderPosts('#blog-grid');
 

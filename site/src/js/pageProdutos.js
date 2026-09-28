@@ -10,13 +10,21 @@ import {
   initActiveNav,
   initReveal
 } from './core.js';
-import { renderProdutos, updateCartBadge } from './produtos.js';
+import {
+  renderProdutos,
+  updateCartBadge,
+  bindCartTriggers,
+  updateHeaderWhatsAppLinks
+} from './produtos.js';
 
 initScrollProgress();
 initStickyHeader();
 initMobileNav();
 initActiveNav();
+
 updateCartBadge();
+bindCartTriggers();
+updateHeaderWhatsAppLinks();
 
 // Renderiza/hidrata todos os produtos
 renderProdutos('#produtos-grid');
