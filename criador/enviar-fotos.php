@@ -397,6 +397,6 @@ if (SUPPORT_WHATSAPP_NUMBER !== '') {
 
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
     <script>window.__EF_BOOTSTRAP__ = <?php echo json_encode($bootstrap, JSON_UNESCAPED_UNICODE); ?>;</script>
-    <script src="<?php echo h($baseUrl); ?>/assets/enviar-fotos.js"></script>
+    <script src="<?php echo h($baseUrl); ?>/<?php echo h(asset_v('assets/enviar-fotos.js')); ?>"></script>
 </body>
 </html>

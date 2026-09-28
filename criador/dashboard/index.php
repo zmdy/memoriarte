@@ -299,6 +299,6 @@ $googleFontsUrl = google_fonts_css_url($fonts);
             fonts: <?php echo json_encode($fonts, JSON_UNESCAPED_UNICODE); ?>
         };
     </script>
-    <script src="../assets/dashboard.js"></script>
+    <script src="../<?php echo h(asset_v('assets/dashboard.js')); ?>"></script>
 </body>
 </html>

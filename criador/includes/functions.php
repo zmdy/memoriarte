@@ -9,6 +9,21 @@ declare(strict_types=1);
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/db.php';
 
+/**
+ * Cache-busting query string for a /criador asset (?v=<mtime>), so a
+ * browser that cached an old copy of e.g. enviar-fotos.js under an
+ * unchanged URL is forced to fetch the new one instead of running stale
+ * JS against the current HTML (mismatched element ids -> null-reference
+ * crashes that only show up for returning visitors, never in fresh testing).
+ * $relativePath is relative to CRIADOR_ROOT, e.g. "assets/enviar-fotos.js".
+ */
+function asset_v(string $relativePath): string
+{
+    $full = CRIADOR_ROOT . '/' . ltrim($relativePath, '/');
+    $mtime = @filemtime($full);
+    return $relativePath . ($mtime ? '?v=' . $mtime : '');
+}
+
 // ---------------------------------------------------------------------
 // Tokens (client upload links, e.g. /criador/enviar-fotos/32a0f2b1)
 // ---------------------------------------------------------------------
