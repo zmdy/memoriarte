@@ -6,6 +6,7 @@ node_modules/
 .vscode/
 xhtml/
 dist/
+banco_de_imagens/
 
 # criador: runtime data (SQLite DB + uploaded client photos), not source
 criador/data/*.sqlite
