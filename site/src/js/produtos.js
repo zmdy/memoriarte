@@ -412,49 +412,62 @@ export function openCartModal() {
           </div>
           <div class="cart-item-details">
             <h4>${item.nome}</h4>
+            <p class="cart-item-description">${produtosData.find(p => p.id === item.id)?.detalhe_carrinho || "Personalizado com suas fotos"}</p>
             <div class="cart-item-price">${(item.preco * item.qty).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</div>
           </div>
           <div class="cart-item-actions">
             <div class="cart-item-qty">
-              <button class="cart-qty-btn" data-action="decrease" data-id="${item.id}">−</button>
+              <button class="cart-qty-btn" data-action="decrease" data-id="${item.id}" aria-label="Diminuir quantidade de ${item.nome}">−</button>
               <span>${item.qty}</span>
-              <button class="cart-qty-btn" data-action="increase" data-id="${item.id}">+</button>
+              <button class="cart-qty-btn" data-action="increase" data-id="${item.id}" aria-label="Aumentar quantidade de ${item.nome}">+</button>
             </div>
-            <button class="cart-item-remove" data-id="${item.id}" aria-label="Remover item">
-              <i class="fa-solid fa-trash-can"></i>
+            <button class="cart-item-remove" data-id="${item.id}" aria-label="Remover ${item.nome}">
+              <i class="fa-regular fa-trash-can" aria-hidden="true"></i><span>Remover</span>
             </button>
           </div>
         </div>
       `).join('')}
     </div>
 
+    <div class="cart-summary-card">
+      <a class="cart-shipping-note" href="${wppUrl}" target="_blank" rel="noopener noreferrer">
+        <i class="fa-solid fa-truck" aria-hidden="true"></i>
+        <span><strong>Frete calculado pelo seu CEP</strong><small>Confirmamos a melhor opção de envio pelo WhatsApp.</small></span>
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+      </a>
     <div class="cart-summary">
       <div class="cart-summary-line">
-        <span>Itens (${cart.reduce((acc, i) => acc + i.qty, 0)})</span>
+        <span>Subtotal (${cart.reduce((acc, i) => acc + i.qty, 0)} produtos)</span>
         <span>${totalFormatado}</span>
       </div>
       <div class="cart-summary-line">
-        <span>Envio</span>
-        <span style="color: var(--accent); font-weight: 600;">A combinar no WhatsApp</span>
+        <span>Frete</span>
+        <span>Calculado pelo seu CEP</span>
       </div>
       <div class="cart-summary-line total">
-        <span>Total:</span>
+        <span>Total dos produtos</span>
         <strong>${totalFormatado}</strong>
       </div>
     </div>
 
+    </div>
     <div class="cart-modal-cta">
       <a href="${wppUrl}" target="_blank" rel="noopener noreferrer" class="btn-checkout-wpp">
-        <i class="fa-brands fa-whatsapp" style="font-size: 19px;"></i> Enviar Pedido via WhatsApp
+        <i class="fa-brands fa-whatsapp" style="font-size: 19px;"></i> Continuar pedido no WhatsApp <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
       </a>
-      <button class="btn-clear-cart" id="btn-clear-all-cart">Limpar carrinho</button>
+      <p class="cart-checkout-note"><i class="fa-solid fa-lock" aria-hidden="true"></i><span>Você poderá confirmar fotos, personalização,<br> frete e prazo antes de finalizar.</span></p>
+      <div class="cart-footer-actions">
+        <button class="btn-clear-cart" id="btn-clear-all-cart"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Limpar carrinho</button>
+        <button class="btn-continue-shopping" id="btn-continue-shopping"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Continuar comprando</button>
+      </div>
     </div>
   `;
 
   modal.innerHTML = `
     <div class="modal-box-cart">
       <div class="cart-modal-header">
-        <h3><i class="fa-solid fa-cart-shopping" style="color: var(--accent);"></i> Seu Carrinho</h3>
+        <div><h3><i class="fa-solid fa-cart-shopping" style="color: var(--accent);" aria-hidden="true"></i> Seu Carrinho</h3>
+        <p class="cart-item-count">${cart.reduce((acc, item) => acc + item.qty, 0)} produtos escolhidos</p></div>
         <button class="modal-close-corner" id="btn-close-cart-modal" aria-label="Fechar carrinho">
           <i class="fa-solid fa-xmark"></i>
         </button>
@@ -479,6 +492,7 @@ export function openCartModal() {
   };
 
   modal.querySelector('#btn-close-cart-modal').addEventListener('click', close);
+  modal.querySelector('#btn-continue-shopping')?.addEventListener('click', close);
   modal.addEventListener('click', (e) => {
     if (e.target === modal) close();
   });
