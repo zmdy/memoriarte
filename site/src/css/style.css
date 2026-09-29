@@ -138,7 +138,7 @@ ul { list-style: none; }
   left: 0;
   height: 3.5px;
   width: 0%;
-  background: linear-gradient(90deg, var(--accent) 0%, #e8a06a 50%, var(--accent-teal) 100%);
+  background: linear-gradient(90deg, var(--accent), var(--accent-hover));
   z-index: 10002;
   transition: width 0.08s ease-out;
   box-shadow: 0 0 10px rgba(201, 124, 84, 0.4);
