@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Memoriarte — Pedidos Shopee</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="mm-header">
+    <div class="mm-title">
+      <strong>Memoriarte</strong>
+      <span>Pedidos Shopee</span>
+    </div>
+    <div class="mm-header-actions">
+      <button id="btn-refresh" class="mm-icon-btn" title="Atualizar lista"><i>⟳</i></button>
+      <button id="btn-options" class="mm-icon-btn" title="Configurações"><i>⚙</i></button>
+    </div>
+  </header>
+
+  <div id="mm-toast" class="mm-toast"></div>
+
+  <main id="mm-main" class="mm-main">
+    <div id="mm-state-loading" class="mm-empty-state">Carregando…</div>
+
+    <div id="mm-state-wrong-page" class="mm-empty-state" hidden>
+      <p>Abra a página de <strong>Meus Pedidos</strong> da Shopee para ver a lista aqui.</p>
+      <button id="btn-open-orders" class="mm-btn mm-btn-primary">Abrir Meus Pedidos</button>
+    </div>
+
+    <div id="mm-state-no-config" class="mm-empty-state" hidden>
+      <p>Configure a URL da API e o token de integração antes de cadastrar clientes.</p>
+      <button id="btn-open-options" class="mm-btn mm-btn-primary">Abrir configurações</button>
+    </div>
+
+    <div id="mm-state-empty" class="mm-empty-state" hidden>
+      <p>Nenhum pedido encontrado nesta aba da Shopee.</p>
+    </div>
+
+    <ul id="mm-order-list" class="mm-order-list" hidden></ul>
+  </main>
+
+  <template id="tpl-order-item">
+    <li class="mm-order-card">
+      <div class="mm-order-summary">
+        <img class="mm-avatar" alt="">
+        <div class="mm-order-summary-text">
+          <div class="mm-buyer-name"></div>
+          <div class="mm-order-sn"></div>
+          <div class="mm-item-name"></div>
+        </div>
+        <span class="mm-status-badge"></span>
+      </div>
+      <div class="mm-order-actions">
+        <button class="mm-btn mm-btn-primary mm-btn-register">Cadastrar cliente</button>
+        <button class="mm-btn mm-btn-ghost mm-btn-copy" hidden>🔗 Copiar link</button>
+      </div>
+      <form class="mm-register-form" hidden>
+        <label>Nome do cliente
+          <input type="text" class="mm-f-name" required maxlength="200">
+        </label>
+        <label>ID do pedido
+          <input type="text" class="mm-f-order-id" maxlength="100">
+        </label>
+        <div class="mm-format-rows"></div>
+        <button type="button" class="mm-btn mm-btn-ghost mm-btn-add-format">+ Adicionar formato</button>
+        <div class="mm-form-actions">
+          <button type="button" class="mm-btn mm-btn-ghost mm-btn-cancel">Cancelar</button>
+          <button type="submit" class="mm-btn mm-btn-primary mm-btn-submit">Cadastrar e gerar link</button>
+        </div>
+      </form>
+    </li>
+  </template>
+
+  <template id="tpl-format-row">
+    <div class="mm-format-row">
+      <select class="mm-fr-preset"></select>
+      <input type="number" class="mm-fr-qty" min="1" value="1" title="Quantidade">
+      <button type="button" class="mm-fr-remove" title="Remover">×</button>
+    </div>
+  </template>
+
+  <script src="shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Memoriarte — Configurações</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font: 14px/1.5 -apple-system, Segoe UI, Roboto, Arial, sans-serif; color: #2b2118; background: #fdfbf8; max-width: 640px; margin: 30px auto; padding: 0 20px; }
+  h1 { font-size: 20px; }
+  h2 { font-size: 15px; margin-top: 32px; color: #6b5744; }
+  p.hint { color: #8a7c6d; font-size: 12.5px; }
+  label { display: block; margin: 14px 0 4px; font-weight: 600; font-size: 13px; }
+  input[type=text], input[type=password], input[type=number] {
+    width: 100%; padding: 9px 10px; border: 1px solid #ddcdb9; border-radius: 7px; font-size: 13.5px; font-family: inherit;
+  }
+  .row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .row input[type=text] { flex: 1; }
+  .row input.qty { width: 70px; flex: none; }
+  button { cursor: pointer; border-radius: 7px; border: 1px solid transparent; padding: 8px 14px; font-size: 13px; font-weight: 600; }
+  .btn-primary { background: #b3673e; color: #fff; }
+  .btn-primary:hover { background: #9a5731; }
+  .btn-ghost { background: #fff; border-color: #ddcdb9; color: #6b5744; }
+  .btn-remove { background: #f4ece1; color: #a06a3a; width: 30px; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #ece3d8; }
+  .toggle-row div { max-width: 460px; }
+  .toggle-row strong { display: block; font-size: 13.5px; }
+  .toggle-row span { font-size: 12px; color: #8a7c6d; }
+  #status { margin-top: 18px; font-size: 13px; color: #2e7d32; display: none; }
+</style>
+</head>
+<body>
+  <h1>Memoriarte — Configurações da extensão</h1>
+
+  <h2>API de integração</h2>
+  <p class="hint">Use a mesma URL base do painel (ex.: <code>http://127.0.0.1/site_memoriarte/criador</code>) e um token criado na aba "Integrações e logs" do dashboard.</p>
+  <label for="api-base-url">URL base da API</label>
+  <input type="text" id="api-base-url" placeholder="http://127.0.0.1/site_memoriarte/criador">
+  <label for="api-token">Token de integração (Bearer)</label>
+  <input type="password" id="api-token" placeholder="mem_...">
+
+  <h2>Formatos disponíveis</h2>
+  <p class="hint">Copie os IDs dos formatos cadastrados no dashboard (aba Formatos) para poder escolhê-los rapidamente ao cadastrar um pedido.</p>
+  <div id="format-rows"></div>
+  <button type="button" class="btn-ghost" id="btn-add-format">+ Adicionar formato</button>
+
+  <h2>Scripts automáticos</h2>
+  <div class="toggle-row">
+    <div>
+      <strong>Captura de fotos do chat</strong>
+      <span>Detecta e permite baixar as fotos enviadas pelo cliente no chat da Shopee.</span>
+    </div>
+    <input type="checkbox" id="toggle-chat-grabber">
+  </div>
+  <div class="toggle-row">
+    <div>
+      <strong>Resposta automática de avaliações</strong>
+      <span>Preenche a resposta a avaliações com uma mensagem aleatória do banco, citando o nome do cliente.</span>
+    </div>
+    <input type="checkbox" id="toggle-auto-reply">
+  </div>
+
+  <p style="margin-top:24px;"><button class="btn-primary" id="btn-save">Salvar configurações</button></p>
+  <p id="status">Configurações salvas.</p>
+
+  <script src="shared.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
