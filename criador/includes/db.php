@@ -100,6 +100,13 @@ function criador_db(): PDO
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_photos_client ON photos(client_id)');
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_photos_format ON photos(format_id)');
 
+    migrate_add_column($pdo, 'fonts', 'file_name', 'TEXT');
+    $pdo->exec("CREATE TABLE IF NOT EXISTS integration_tokens (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
+        token_hash TEXT NOT NULL UNIQUE, prefix TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        last_used_at TEXT, revoked_at TEXT
+    )");
     seed_format_templates($pdo);
     seed_fonts($pdo);
 

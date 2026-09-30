@@ -1,4 +1,7 @@
 RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteRule ^api/criar/([A-Za-z0-9_=-]+)/?$ api/criar.php?payload=$1 [L,QSA]
+RewriteRule ^api/criar/?$ api/criar.php [L,QSA]
 
 # /criador/enviar-fotos/32a0f2b1  ->  /criador/enviar-fotos.php?token=32a0f2b1
 RewriteRule ^enviar-fotos/([A-Za-z0-9]+)/?$ enviar-fotos.php?token=$1 [L,QSA]

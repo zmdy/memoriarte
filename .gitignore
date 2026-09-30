@@ -16,3 +16,5 @@ criador/uploads/*/
 # generated log files (not source)
 *.log
 agradecimento/logs/*.txt
+
+criador/logs/*.txt

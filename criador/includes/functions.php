@@ -179,6 +179,13 @@ function h(?string $value): string
 
 function json_response($data, int $status = 200): void
 {
+    if (isset($GLOBALS['integration_request']) && function_exists('integration_log')) {
+        $context = $GLOBALS['integration_request'];
+        $context['status'] = $status;
+        if (isset($data['client']['id'])) $context['client_id'] = $data['client']['id'];
+        if (isset($data['error'])) $context['error'] = $data['error'];
+        integration_log($status < 400 ? 'client.created' : 'request.failed', $context);
+    }
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($data, JSON_UNESCAPED_UNICODE);
@@ -207,4 +214,18 @@ function client_upload_dir(string $token): string
         mkdir($dir, 0775, true);
     }
     return $dir;
+}
+
+/** Only generated filenames/families are interpolated in uploaded font CSS. */
+function local_fonts_css(array $fonts): string
+{
+    $css = '';
+    foreach ($fonts as $font) {
+        $file = $font['file_name'] ?? '';
+        if (!preg_match('/^[a-f0-9]{32}\.(ttf|woff|woff2)$/', $file)) continue;
+        $family = 'Uploaded_' . pathinfo($file, PATHINFO_FILENAME);
+        $url = criador_base_url() . '/uploads/fonts/' . $file;
+        $css .= "@font-face{font-family:'$family';src:url('$url');font-display:swap;}\n";
+    }
+    return $css;
 }

@@ -173,7 +173,7 @@
                 <h2>${groupHeadingText(groupIndex)}</h2>
                 <p><span class="ef-progress-count">${uploaded.length}</span> de ${f.quantity} enviadas — formato ${f.label}</p>
             </div>
-            ${REASSURE_NOTE_HTML}
+            <div class="ef-reassure-note"><i class="fa-solid fa-camera" aria-hidden="true"></i><p>Escolha suas fotos com bastante atenção: prefira os arquivos originais, em alta resolução, bem iluminados e nítidos. Evite capturas de tela, fotos desfocadas e imagens comprimidas por aplicativos. Confira o indicador de qualidade após o envio — fotos com baixa resolução podem perder detalhes na impressão.</p></div>
             <div id="ef-upload-zone-wrap"></div>
             <div class="ef-grid" id="ef-grid">
                 ${uploaded.map((photo, i) => buildThumbnailHtml(f, photo, i)).join('')}

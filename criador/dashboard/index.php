@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/functions.php';
 
+session_start();
+$_SESSION['integration_csrf'] ??= bin2hex(random_bytes(32));
+$integrationCsrf = $_SESSION['integration_csrf'];
+session_write_close();
+header('Cache-Control: no-store');
 $pdo = criador_db();
 $baseUrl = criador_base_url();
 
@@ -46,6 +51,7 @@ $googleFontsUrl = google_fonts_css_url($fonts);
     <?php if ($googleFontsUrl): ?>
     <link rel="stylesheet" href="<?php echo h($googleFontsUrl); ?>">
     <?php endif; ?>
+    <style><?= local_fonts_css($fonts) ?></style>
     <style>
         * , *::before, *::after { box-sizing: border-box; }
         body { background: #fdfbf8; min-height: 100vh; padding: 28px 20px 60px; }
@@ -185,6 +191,16 @@ $googleFontsUrl = google_fonts_css_url($fonts);
         #dash-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
         [hidden] { display: none !important; }
+        #integration-token-form { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+        #integration-token-form .field-input { margin: 0; width: 260px; }
+        #integration-token-list { margin: 20px 0; }
+        .integration-token-row { display: flex; align-items: center; gap: 16px; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #ddd; }
+        .integration-token-row small { display: block; color: var(--text-muted); }
+        .integration-docs { margin: 24px 0; line-height: 1.7; }
+        .integration-docs summary { cursor: pointer; font-weight: 700; }
+        #integrations-panel pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f5efe6; padding: 16px; border-radius: 8px; max-height: 400px; overflow-y: auto; margin: 12px 0; font-size: 12px; }
+        #integration-secret { background: #f5efe6; padding: 16px; border-radius: 8px; }
+        .ff-file { max-width: 100%; }
     </style>
 </head>
 <body>
@@ -199,6 +215,7 @@ $googleFontsUrl = google_fonts_css_url($fonts);
                 <button class="dash-btn dash-tab-btn active" id="btn-tab-clients"><i class="fa-solid fa-users"></i> Clientes e envios</button>
                 <button class="dash-btn dash-tab-btn" id="btn-tab-formats"><i class="fa-solid fa-crop-simple"></i> Formatos</button>
                 <button class="dash-btn dash-tab-btn" id="btn-tab-fonts"><i class="fa-solid fa-font"></i> Fontes</button>
+                <button class="dash-btn dash-tab-btn" id="btn-tab-integrations"><i class="fa-solid fa-plug"></i> Integrações e logs</button>
                 <button class="dash-btn" id="btn-toggle-new"><i class="fa-solid fa-plus"></i> Novo cliente</button>
             </div>
         </div>
@@ -210,9 +227,34 @@ $googleFontsUrl = google_fonts_css_url($fonts);
             <button type="button" class="add-format-btn" id="btn-add-format-row"><i class="fa-solid fa-plus"></i> Novo formato</button>
         </div>
 
+        <div class="bank-panel" id="integrations-panel" hidden>
+            <h2>Integrações e logs</h2>
+            <p class="bank-hint">Crie um token por integração. O segredo aparece apenas na criação; guarde-o no sistema que fará as chamadas. Revogar interrompe novos acessos com esse token.</p>
+            <form id="integration-token-form">
+                <label class="field-label" for="integration-token-name">Nome da integração</label>
+                <input id="integration-token-name" class="field-input" required maxlength="100" placeholder="Ex.: Sistema de pedidos">
+                <button class="dash-btn" type="submit">Criar token</button>
+            </form>
+            <div id="integration-secret" hidden><p>Copie e guarde este token. Ele não será exibido novamente.</p><input readonly aria-label="Novo token" id="integration-secret-value" class="field-input"><button class="dash-btn dash-btn-ghost" id="integration-copy">Copiar token</button></div>
+            <div id="integration-token-list" aria-live="polite"></div>
+            <details class="integration-docs"><summary>Como usar a API para criar um link de envio</summary>
+                <p>Faça uma requisição <strong>POST</strong> para <code><?= h($baseUrl) ?>/api/criar/BASE64URL</code>. BASE64URL é o JSON abaixo codificado em UTF-8 e Base64URL, sem padding. O token deve ir no cabeçalho <code>Authorization: Bearer SEU_TOKEN</code>.</p>
+                <pre>{"name":"Maria","order_id":"PED-123","order_source":"WhatsApp","formats":[{"format_template_id":1,"quantity":6}]}</pre>
+                <p>Também é possível enviar esse JSON diretamente no corpo de <code>POST <?= h($baseUrl) ?>/api/criar</code>, com <code>Content-Type: application/json</code>. Os IDs dos formatos estão listados abaixo. A resposta 201 contém <code>client.id</code> e <code>client.link</code> (caminho relativo ao domínio).</p>
+                <ul><?php foreach ($formatTemplates as $template): ?><li>ID <?= (int) $template['id'] ?> — <?= h($template['name']) ?></li><?php endforeach; ?></ul>
+                <p>Erros: 400 para dados inválidos, 401 para token inválido/revogado e 405 para método diferente de POST. Cada chamada válida cria um novo cliente; evite reenviar o mesmo pedido. O acesso ao gerenciamento de tokens segue o acesso atual ao dashboard.</p>
+            </details>
+            <h2>Logs em texto</h2>
+            <p class="bank-hint">Arquivos semanais em criador/logs, com data/hora de São Paulo, IP, evento e resultado. Tokens secretos e dados completos dos clientes não são registrados. A prévia mostra até os últimos 128 KB.</p>
+            <label class="field-label" for="integration-log-files">Semana</label><select id="integration-log-files" class="field-input"></select>
+            <button class="dash-btn dash-btn-ghost" id="integration-refresh-logs">Atualizar logs</button>
+            <button class="dash-btn dash-btn-ghost" id="integration-download-log">Baixar TXT</button>
+            <pre id="integration-log-content" aria-live="polite">Nenhum registro.</pre>
+        </div>
+
         <div class="bank-panel" id="fonts-panel" hidden>
             <h2>Banco de fontes</h2>
-            <p class="bank-hint">Fontes disponíveis para o cliente escolher na legenda da polaroid. "Google Fonts" é o trecho da URL de fonts.google.com (ex: <code>Caveat:wght@600;700</code>) — deixe em branco para uma fonte já instalada no site.</p>
+            <p class="bank-hint">Cadastre o nome da fonte no Google Fonts (ex.: Dancing Script) ou envie um arquivo TTF, WOFF ou WOFF2 de até 5 MB. As fontes enviadas ficam disponíveis nas legendas e nas prévias.</p>
             <div class="bank-list" id="fonts-bank-list"></div>
             <button type="button" class="add-format-btn" id="btn-add-font-row"><i class="fa-solid fa-plus"></i> Nova fonte</button>
         </div>
@@ -304,8 +346,9 @@ $googleFontsUrl = google_fonts_css_url($fonts);
 
     <script>
         window.__DASH_BOOTSTRAP__ = {
-            formatTemplates: <?php echo json_encode($formatTemplates, JSON_UNESCAPED_UNICODE); ?>,
-            fonts: <?php echo json_encode($fonts, JSON_UNESCAPED_UNICODE); ?>
+            formatTemplates: <?php echo json_encode($formatTemplates, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
+            integrationCsrf: <?= json_encode($integrationCsrf) ?>,
+            fonts: <?php echo json_encode($fonts, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>
         };
     </script>
     <script src="../<?php echo h(asset_v('assets/dashboard.js')); ?>"></script>

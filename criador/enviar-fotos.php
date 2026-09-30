@@ -132,6 +132,7 @@ if (SUPPORT_WHATSAPP_NUMBER !== '') {
     <?php if ($googleFontsUrl): ?>
     <link rel="stylesheet" href="<?php echo h($googleFontsUrl); ?>">
     <?php endif; ?>
+    <style><?= local_fonts_css($fonts) ?></style>
     <style>
         * , *::before, *::after { box-sizing: border-box; }
         body { min-height: 100vh; overflow-x: hidden; }
@@ -408,7 +409,7 @@ if (SUPPORT_WHATSAPP_NUMBER !== '') {
     <div class="ef-toast" id="ef-toast"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
-    <script>window.__EF_BOOTSTRAP__ = <?php echo json_encode($bootstrap, JSON_UNESCAPED_UNICODE); ?>;</script>
+    <script>window.__EF_BOOTSTRAP__ = <?php echo json_encode($bootstrap, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
     <script src="<?php echo h($baseUrl); ?>/<?php echo h(asset_v('assets/enviar-fotos.js')); ?>"></script>
 </body>
 </html>

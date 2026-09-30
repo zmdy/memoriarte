@@ -37,6 +37,7 @@
     // Top tabs: Clientes e envios / Formatos / Fontes (mutually exclusive)
     // ---------------------------------------------------------------------
     const TABS = {
+        integrations: { panel: document.getElementById('integrations-panel'), btn: document.getElementById('btn-tab-integrations') },
         clients: { panel: document.getElementById('clients-panel'), btn: document.getElementById('btn-tab-clients') },
         formats: { panel: document.getElementById('formats-panel'), btn: document.getElementById('btn-tab-formats') },
         fonts: { panel: document.getElementById('fonts-panel'), btn: document.getElementById('btn-tab-fonts') },
@@ -47,6 +48,7 @@
             t.btn.classList.toggle('active', key === name);
         });
     }
+    document.getElementById('btn-tab-integrations').addEventListener('click', () => { showTab('integrations'); loadIntegrationTokens(); loadIntegrationLogs(); });
     document.getElementById('btn-tab-clients').addEventListener('click', () => showTab('clients'));
     document.getElementById('btn-tab-formats').addEventListener('click', () => showTab('formats'));
     document.getElementById('btn-tab-fonts').addEventListener('click', () => showTab('fonts'));
@@ -242,7 +244,9 @@
         row.dataset.id = f.id;
         row.innerHTML = `
             <input type="text" class="ff-name" value="${escapeHtml(f.name)}">
-            <input type="text" class="ff-google" placeholder="Ex: Caveat:wght@600;700" value="${escapeHtml(f.google_query || '')}">
+            <div><input type="text" class="ff-google" aria-label="Nome no Google Fonts" placeholder="Ex.: Dancing Script" value="${escapeHtml(f.google_query || '')}">
+            <label class="field-label">Ou envie TTF / WOFF / WOFF2 (até 5 MB)<input type="file" class="ff-file" accept=".ttf,.woff,.woff2"></label>
+            ${f.file_name ? '<small>Fonte enviada e disponível no site.</small>' : ''}</div>
             <span class="font-preview-tag" style="font-family:${f.font_family};">Abc</span>
             <div class="bank-row-actions">
                 <button type="button" class="bank-icon-btn" data-action="save" title="Salvar"><i class="fa-solid fa-check"></i></button>
@@ -257,21 +261,19 @@
     function saveFontRow(row, font) {
         const name = row.querySelector('.ff-name').value.trim();
         const googleQuery = row.querySelector('.ff-google').value.trim();
-        // font-family itself isn't editable inline (it's derived), but the
-        // Google Fonts family name usually doubles as it — keep whatever was
-        // already stored unless the name obviously changed.
-        const fontFamily = font.font_family || `'${name}', cursive`;
-        fetch('../api/fonts.php', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: font.id, name, font_family: fontFamily, google_query: googleQuery }),
-        })
+        const payload = new FormData();
+        payload.append('id', font.id);
+        payload.append('name', name);
+        payload.append('google_query', googleQuery);
+        const file = row.querySelector('.ff-file').files[0];
+        if (file) payload.append('font_file', file);
+        fetch('../api/fonts.php', { method: 'POST', body: payload })
             .then(r => r.json().then(data => ({ ok: r.ok, data })))
             .then(({ ok, data }) => {
                 if (!ok) { showToast(data.error || 'Erro ao salvar fonte.'); return; }
                 const idx = state.fonts.findIndex(x => x.id === font.id);
                 if (idx >= 0) state.fonts[idx] = data.font;
-                showToast('✅ Fonte salva! Recarregue a página para ver a prévia atualizada.');
+                location.reload();
             })
             .catch(() => showToast('Erro de conexão.'));
     }
@@ -439,5 +441,69 @@
                 }
             })();
         }
+    });
+
+    async function integrationRequest(path, options = {}) {
+        const response = await fetch(`../api/${path}`, { ...options, headers: { 'X-CSRF-Token': boot.integrationCsrf, ...options.headers } });
+        if (!response.ok) {
+            const data = await response.json();
+            throw new Error(data.error || 'Falha na requisição.');
+        }
+        return response;
+    }
+    async function loadIntegrationTokens() {
+        try {
+            const data = await (await integrationRequest('integration-tokens.php')).json();
+            const list = document.getElementById('integration-token-list');
+            list.innerHTML = data.tokens.map(t => `<div class="integration-token-row"><div><strong>${escapeHtml(t.name)}</strong><small>${escapeHtml(t.prefix)}… · ${t.revoked_at ? 'Revogado' : 'Ativo'} · Último uso (UTC): ${escapeHtml(t.last_used_at || 'nunca')}</small></div>${t.revoked_at ? '' : `<button class="dash-btn dash-btn-danger" data-revoke="${t.id}">Revogar</button>`}</div>`).join('') || '<p>Nenhum token cadastrado.</p>';
+        } catch (error) { showToast(error.message); }
+    }
+    document.getElementById('integration-token-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const button = e.currentTarget.querySelector('button');
+        button.disabled = true;
+        try {
+            const data = await (await integrationRequest('integration-tokens.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({name: document.getElementById('integration-token-name').value}) })).json();
+            document.getElementById('integration-secret-value').value = data.token;
+            document.getElementById('integration-secret').hidden = false;
+            await loadIntegrationTokens();
+            await loadIntegrationLogs();
+        } catch (error) { showToast(error.message); }
+        finally { button.disabled = false; }
+    });
+    document.getElementById('integration-copy').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(document.getElementById('integration-secret-value').value); showToast('Token copiado.'); }
+        catch { showToast('Selecione o token e copie manualmente.'); }
+    });
+    document.getElementById('integration-token-list').addEventListener('click', async e => {
+        const button = e.target.closest('[data-revoke]');
+        if (!button || !confirm('Revogar este token? A integração deixará de criar novos links.')) return;
+        try {
+            await integrationRequest(`integration-tokens.php?id=${button.dataset.revoke}`, {method: 'DELETE'});
+            document.getElementById('integration-secret-value').value = '';
+            document.getElementById('integration-secret').hidden = true;
+            await loadIntegrationTokens(); await loadIntegrationLogs();
+        } catch (error) { showToast(error.message); }
+    });
+    async function loadIntegrationLogs(file = '') {
+        try {
+            const data = await (await integrationRequest(`logs.php${file ? '?file=' + encodeURIComponent(file) : ''}`)).json();
+            document.getElementById('integration-log-files').innerHTML = data.files.map(name => `<option ${name === data.file ? 'selected' : ''}>${escapeHtml(name)}</option>`).join('');
+            document.getElementById('integration-log-content').textContent = data.content || 'Nenhum registro.';
+            document.getElementById('integration-download-log').disabled = !data.file;
+        } catch (error) { showToast(error.message); }
+    }
+    document.getElementById('integration-log-files').addEventListener('change', e => loadIntegrationLogs(e.target.value));
+    document.getElementById('integration-refresh-logs').addEventListener('click', () => loadIntegrationLogs());
+    document.getElementById('integration-download-log').addEventListener('click', async () => {
+        const file = document.getElementById('integration-log-files').value;
+        if (!file) return;
+        try {
+            const response = await integrationRequest(`logs.php?download=1&file=${encodeURIComponent(file)}`);
+            const url = URL.createObjectURL(await response.blob());
+            const link = document.createElement('a'); link.href = url; link.download = file;
+            document.body.appendChild(link); link.click(); link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+        } catch (error) { showToast(error.message); }
     });
 })();

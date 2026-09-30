@@ -24,11 +24,14 @@ if ($method === 'GET') {
 }
 
 if ($method === 'POST') {
-    $body = json_decode(file_get_contents('php://input'), true);
+    $body = $integrationPayload ?? json_decode(file_get_contents('php://input'), true);
     if (!is_array($body)) {
         json_error('JSON inválido.');
     }
 
+    foreach (['name', 'order_id', 'order_source', 'notes'] as $field) {
+        if (isset($body[$field]) && !is_string($body[$field])) json_error('Campo inválido: ' . $field);
+    }
     $name = trim((string) ($body['name'] ?? ''));
     $orderId = trim((string) ($body['order_id'] ?? ''));
     $orderSource = trim((string) ($body['order_source'] ?? ''));
@@ -45,13 +48,15 @@ if ($method === 'POST') {
     }
 
     $cleanFormats = [];
+    if (count($formats) > 50 || strlen($name) > 200) json_error('Limite de dados excedido.');
     foreach ($formats as $f) {
+        if (!is_array($f)) json_error('Formato inválido.');
         $templateId = (int) ($f['format_template_id'] ?? 0);
         $qty = (int) ($f['quantity'] ?? 0);
         if (!get_format_template($pdo, $templateId)) {
             json_error('Formato inválido.');
         }
-        if ($qty < 1) {
+        if ($qty < 1 || $qty > 1000) {
             json_error('Quantidade inválida.');
         }
         $cleanFormats[] = ['format_template_id' => $templateId, 'quantity' => $qty];
