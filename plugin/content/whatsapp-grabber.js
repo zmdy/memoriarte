@@ -21,7 +21,7 @@
   let enabled = true;
   let panel = null;
   let chatTitle = '';
-  let capture = { images: [], docKeys: [] }; // persisted accumulator for the active chat
+  let capture = { images: [], docKeys: [], expandedAlbumIds: [] }; // persisted accumulator for the active chat
   let visibleDocByKey = new Map(); // key -> live element, rebuilt every scan (not persisted)
   let panelObserver = null;
   let syncTimer = null;
@@ -56,7 +56,10 @@
   function loadCapture(title) {
     return new Promise((resolve) => {
       chrome.storage.local.get({ [STORAGE_KEY]: {} }, (items) => {
-        resolve(items[STORAGE_KEY][title] || { images: [], docKeys: [] });
+        const saved = items[STORAGE_KEY][title];
+        resolve(saved
+          ? { images: saved.images || [], docKeys: saved.docKeys || [], expandedAlbumIds: saved.expandedAlbumIds || [] }
+          : { images: [], docKeys: [], expandedAlbumIds: [] });
       });
     });
   }
@@ -98,6 +101,79 @@
       if (!knownDocs.has(key)) { knownDocs.add(key); capture.docKeys.push(key); changed = true; }
     });
 
+    return changed;
+  }
+
+  /**
+   * Finds image-thumb tiles inside an album that are the last visible one
+   * and carry a "+N" overlay (collapsed items WhatsApp didn't render
+   * individually, e.g. "+11" over a 14-photo album). Each is keyed by the
+   * stable conv-msg id of its message so an album is only ever expanded
+   * once, even though the overlay stays in the DOM after expansion.
+   */
+  function findOverflowThumbs(root) {
+    const found = [];
+    root.querySelectorAll('[data-testid="media-album"]').forEach((album) => {
+      const overlay = Array.from(album.querySelectorAll('span')).find((s) => /^\+\d+$/.test((s.textContent || '').trim()));
+      if (!overlay) return;
+      const thumb = overlay.closest('div')?.querySelector('[data-testid="image-thumb"]')
+        || overlay.parentElement?.querySelector('[data-testid="image-thumb"]');
+      if (!thumb) return;
+      const wrapper = album.closest('[data-testid^="conv-msg-"]');
+      const msgId = wrapper ? wrapper.getAttribute('data-testid') : null;
+      if (!msgId || capture.expandedAlbumIds.includes(msgId)) return;
+      found.push({ thumb, msgId });
+    });
+    return found;
+  }
+
+  /**
+   * Assumes a media-viewer-modal is already open (positioned on the last
+   * photo of the album, which is what clicking the "+N" overlay opens).
+   * Walks backward via "Anterior" capturing every frame's blob src until
+   * that button is disabled (meaning we're at photo 1), then closes the
+   * modal via "Fechar".
+   */
+  async function collectFromOpenViewer() {
+    await delay(500); // let the first frame load
+    let added = 0;
+    for (let i = 0; i < 100; i++) {
+      const modal = document.querySelector('[data-testid="media-viewer-modal"]');
+      if (!modal) break;
+      const img = modal.querySelector('[data-testid="media-image"] img[src^="blob:"]');
+      if (img && img.src && !capture.images.includes(img.src)) {
+        capture.images.push(img.src);
+        added++;
+      }
+      const prevBtn = modal.querySelector('button[aria-label="Anterior"]');
+      if (!prevBtn || prevBtn.getAttribute('aria-disabled') === 'true' || prevBtn.disabled) break;
+      prevBtn.click();
+      await delay(550);
+    }
+    const closeBtn = document.querySelector('[data-testid="media-viewer-modal"] button[aria-label="Fechar"]');
+    if (closeBtn) closeBtn.click();
+    await delay(300);
+    return added;
+  }
+
+  /** Opens and walks every not-yet-expanded "+N" album overflow currently on screen. */
+  async function expandOverflowAlbums() {
+    const root = getMessagesRoot();
+    if (!root) return false;
+    let changed = false;
+    let overflow = findOverflowThumbs(root);
+    while (overflow.length) {
+      const { thumb, msgId } = overflow[0];
+      thumb.click();
+      await delay(600);
+      if (document.querySelector('[data-testid="media-viewer-modal"]')) {
+        const added = await collectFromOpenViewer();
+        if (added) changed = true;
+      }
+      capture.expandedAlbumIds.push(msgId);
+      changed = true;
+      overflow = findOverflowThumbs(root);
+    }
     return changed;
   }
 
@@ -243,7 +319,9 @@
 
       let stable = 0;
       for (let step = 0; step < 120; step++) {
-        const changed = mergeVisibleIntoCapture();
+        let changed = mergeVisibleIntoCapture();
+        const albumChanged = await expandOverflowAlbums();
+        if (albumChanged) changed = true;
         if (changed) await saveCapture(chatTitle, capture);
         if (onDocument) {
           // visibleDocByKey only ever holds this tick's on-screen elements —
@@ -378,7 +456,7 @@
     if (!chatTitle) return;
     if (!confirm('Esquecer as fotos e arquivos já capturados nesta conversa? Role a conversa de novo para recapturar.')) return;
     await clearCapture(chatTitle);
-    capture = { images: [], docKeys: [] };
+    capture = { images: [], docKeys: [], expandedAlbumIds: [] };
     updatePanel();
     setStatus('Captura desta conversa reiniciada.');
   }
@@ -388,7 +466,7 @@
     const title = getChatTitle();
     if (title !== chatTitle) {
       chatTitle = title;
-      capture = chatTitle ? await loadCapture(chatTitle) : { images: [], docKeys: [] };
+      capture = chatTitle ? await loadCapture(chatTitle) : { images: [], docKeys: [], expandedAlbumIds: [] };
       ensurePanel().querySelector('.mm-wa-link-row').style.display = 'none';
     }
     scanConversation();

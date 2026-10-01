@@ -8,7 +8,7 @@ importScripts('shared.js');
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type !== 'MM_IMPORT_PHOTOS') return false;
-  memoriarteImportPhotos(message.clientToken, message.urls)
+  memoriarteImportPhotos(message.clientToken, message.urls, message.items)
     .then((data) => sendResponse({ ok: true, data }))
     .catch((err) => sendResponse({ ok: false, error: err?.message || String(err) }));
   return true; // keep the message channel open for the async response

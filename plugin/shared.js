@@ -64,13 +64,14 @@ async function memoriarteCreateClient(payload) {
 }
 
 /**
- * Downloads a batch of photo URLs server-side and saves them as uploads for
- * an already-registered client (see api/importar-fotos.php). Only called
- * from the background service worker — content scripts relay through it via
+ * Downloads a batch of photo URLs (Shopee) and/or uploads base64 photo items
+ * (WhatsApp) server-side, saving them as uploads for an already-registered
+ * client (see api/importar-fotos.php). Only called from the background
+ * service worker — content scripts relay through it via
  * chrome.runtime.sendMessage so the request reliably gets the extension's
  * cross-origin privileges instead of the page's own (CORS-restricted) ones.
  */
-async function memoriarteImportPhotos(clientToken, urls) {
+async function memoriarteImportPhotos(clientToken, urls, items) {
   const settings = await memoriarteGetSettings();
   if (!settings.apiBaseUrl) throw new Error('Configure a URL da API nas opções da extensão.');
   if (!settings.apiToken) throw new Error('Configure o token de integração nas opções da extensão.');
@@ -82,7 +83,7 @@ async function memoriarteImportPhotos(clientToken, urls) {
       'Content-Type': 'application/json',
       'Authorization': 'Bearer ' + settings.apiToken,
     },
-    body: JSON.stringify({ token: clientToken, urls }),
+    body: JSON.stringify({ token: clientToken, urls, items }),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || `Erro ${response.status} ao importar fotos.`);

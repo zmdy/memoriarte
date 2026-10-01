@@ -25,7 +25,10 @@ Extensão para Chrome (Manifest V3) que integra [seller.shopee.com.br](https://s
    base64 para a API — o servidor não baixa nenhuma URL externa aqui.
    Arquivos anexados (PDF, etc.) só têm download local em lote, clicando
    em cada um em sequência: o WhatsApp Web só decripta esse tipo de anexo
-   no clique, então não há bytes para capturar antes disso.
+   no clique, então não há bytes para capturar antes disso. Álbuns com mais
+   fotos do que cabem na grade (overlay "+N") são abertos automaticamente
+   durante "Rolar conversa e carregar tudo", percorrendo cada foto do álbum
+   até capturar todas.
 4. **Resposta automática de avaliações da Shopee** — na página de
    avaliações da loja, ao abrir o modal "Responder", a extensão já
    preenche a resposta com uma mensagem (sorteada de um banco por nota,
