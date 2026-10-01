@@ -1,17 +1,23 @@
 <?php
 /**
- * api/importar-fotos.php — Bearer-authenticated endpoint that downloads a
- * list of photo URLs (e.g. captured from the Shopee chat by the browser
- * extension) and saves them as uploads for an existing client, instead of
- * requiring the seller to save each photo locally and upload it by hand.
+ * api/importar-fotos.php — Bearer-authenticated endpoint that saves a batch
+ * of photos as uploads for an existing client, instead of requiring the
+ * seller to save each one locally and upload it by hand. Each item can be
+ * either:
+ *   - a remote URL the server downloads itself (Shopee chat images, which
+ *     are plain HTTP(S) CDN links), or
+ *   - raw base64 image data the caller already has in hand (WhatsApp Web's
+ *     photos only exist as in-tab blob: URLs, which a server can't fetch —
+ *     the browser extension reads the blob itself and sends the bytes).
  *
  * POST JSON body: { "token": "<client token>", "urls": ["https://...", ...] }
+ * and/or         { "items": [{"url": "..."}, {"filename": "foto.jpg", "data": "<base64>"}, ...] }
  * ("client_id" also accepted in place of "token".)
  *
  * Photos are placed into the client's format groups in order, filling each
  * group's remaining slots before moving to the next — the same order the
- * client's own upload wizard fills them in. Extra URLs beyond the client's
- * total remaining capacity are reported as skipped, not silently dropped.
+ * client's own upload wizard fills them in. Items beyond the client's total
+ * remaining capacity are reported as skipped, not silently dropped.
  */
 
 declare(strict_types=1);
@@ -27,20 +33,39 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $tokenId = integration_bearer_guard();
 
-$body = json_decode(file_get_contents('php://input', false, null, 0, 65537), true);
+$raw = file_get_contents('php://input');
+if ($raw === false) {
+    json_error('Não foi possível ler o corpo da requisição.');
+}
+if (strlen($raw) > 35 * 1024 * 1024) {
+    json_error('Payload muito grande (máx. ~35 MB por chamada).', 413);
+}
+$body = json_decode($raw, true);
 if (!is_array($body)) {
     json_error('JSON inválido.');
 }
 
 $clientToken = trim((string) ($body['token'] ?? ''));
 $clientId = (int) ($body['client_id'] ?? 0);
-$urls = $body['urls'] ?? [];
+
+$items = [];
+foreach ((array) ($body['urls'] ?? []) as $url) {
+    if (is_string($url) && $url !== '') $items[] = ['url' => $url];
+}
+foreach ((array) ($body['items'] ?? []) as $item) {
+    if (!is_array($item)) continue;
+    if (isset($item['url']) && is_string($item['url']) && $item['url'] !== '') {
+        $items[] = ['url' => $item['url']];
+    } elseif (isset($item['data']) && is_string($item['data']) && $item['data'] !== '') {
+        $items[] = ['data' => $item['data'], 'filename' => is_string($item['filename'] ?? null) ? $item['filename'] : 'foto.jpg'];
+    }
+}
 
 if ($clientToken === '' && $clientId <= 0) {
     json_error('Informe "token" ou "client_id" do cliente.');
 }
-if (!is_array($urls) || !$urls || count($urls) > 60) {
-    json_error('Envie uma lista "urls" com 1 a 60 endereços.');
+if (!$items || count($items) > 60) {
+    json_error('Envie de 1 a 60 itens em "urls" e/ou "items".');
 }
 
 $pdo = criador_db();
@@ -116,27 +141,49 @@ function importar_fotos_download(string $url, int $maxBytes): array
     return [$data, null];
 }
 
+function importar_fotos_decode_base64(string $base64, int $maxBytes): array
+{
+    // Accept both a bare base64 string and a "data:image/jpeg;base64,...." URI.
+    if (preg_match('#^data:[a-z0-9.+-]+/[a-z0-9.+-]+;base64,(.+)$#is', $base64, $m)) {
+        $base64 = $m[1];
+    }
+    if (strlen($base64) > (int) ceil($maxBytes * 4 / 3) + 1024) {
+        return [null, 'Foto maior que 10 MB.'];
+    }
+    $data = base64_decode($base64, true);
+    if ($data === false) {
+        return [null, 'Dados da foto inválidos (base64 malformado).'];
+    }
+    if (strlen($data) > $maxBytes) {
+        return [null, 'Foto maior que 10 MB.'];
+    }
+    return [$data, null];
+}
+
 $results = [];
 $imported = 0;
 $groupIndex = 0;
 
-foreach ($urls as $url) {
-    if (!is_string($url) || $url === '') {
-        $results[] = ['url' => $url, 'status' => 'error', 'error' => 'URL vazia.'];
-        continue;
-    }
+foreach ($items as $item) {
+    $label = $item['url'] ?? $item['filename'];
 
     while ($groupIndex < count($groups) && $groups[$groupIndex]['uploaded'] >= (int) $groups[$groupIndex]['quantity']) {
         $groupIndex++;
     }
     if ($groupIndex >= count($groups)) {
-        $results[] = ['url' => $url, 'status' => 'skipped', 'error' => 'Todas as fotos deste cliente já foram enviadas.'];
+        $results[] = ['source' => $label, 'status' => 'skipped', 'error' => 'Todas as fotos deste cliente já foram enviadas.'];
         continue;
     }
 
-    [$data, $downloadError] = importar_fotos_download($url, $maxBytes);
-    if ($downloadError) {
-        $results[] = ['url' => $url, 'status' => 'error', 'error' => $downloadError];
+    if (isset($item['url'])) {
+        [$data, $itemError] = importar_fotos_download($item['url'], $maxBytes);
+        $originalName = basename(parse_url($item['url'], PHP_URL_PATH) ?: 'foto.jpg');
+    } else {
+        [$data, $itemError] = importar_fotos_decode_base64($item['data'], $maxBytes);
+        $originalName = $item['filename'];
+    }
+    if ($itemError) {
+        $results[] = ['source' => $label, 'status' => 'error', 'error' => $itemError];
         continue;
     }
 
@@ -145,7 +192,7 @@ foreach ($urls as $url) {
     $imageInfo = @getimagesize($tmpFile);
     if ($imageInfo === false || !isset($allowedMimes[$imageInfo['mime']])) {
         @unlink($tmpFile);
-        $results[] = ['url' => $url, 'status' => 'error', 'error' => 'Não é uma imagem JPG, PNG ou WEBP válida.'];
+        $results[] = ['source' => $label, 'status' => 'error', 'error' => 'Não é uma imagem JPG, PNG ou WEBP válida.'];
         continue;
     }
 
@@ -156,7 +203,7 @@ foreach ($urls as $url) {
 
     if (!rename($tmpFile, $destination)) {
         @unlink($tmpFile);
-        $results[] = ['url' => $url, 'status' => 'error', 'error' => 'Falha ao salvar a foto.'];
+        $results[] = ['source' => $label, 'status' => 'error', 'error' => 'Falha ao salvar a foto.'];
         continue;
     }
 
@@ -169,14 +216,14 @@ foreach ($urls as $url) {
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
     $stmt->execute([
-        (int) $client['id'], (int) $format['id'], $filename, basename(parse_url($url, PHP_URL_PATH) ?: 'foto.jpg'),
+        (int) $client['id'], (int) $format['id'], $filename, $originalName,
         $pxWidth, $pxHeight, $dpi, $quality['tier'], DEFAULT_CAPTION_COLOR,
     ]);
 
     $groups[$groupIndex]['uploaded']++;
     $imported++;
     $results[] = [
-        'url' => $url, 'status' => 'ok', 'photo_id' => (int) $pdo->lastInsertId(),
+        'source' => $label, 'status' => 'ok', 'photo_id' => (int) $pdo->lastInsertId(),
         'format_id' => (int) $format['id'],
         'local_url' => criador_base_url() . '/uploads/' . $clientToken . '/' . $filename,
     ];
@@ -184,7 +231,7 @@ foreach ($urls as $url) {
 
 integration_log('photos.imported', [
     'token_id' => $tokenId, 'client_id' => (int) $client['id'],
-    'imported' => $imported, 'total' => count($urls),
+    'imported' => $imported, 'total' => count($items),
 ]);
 
 json_response([

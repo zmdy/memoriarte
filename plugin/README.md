@@ -1,6 +1,6 @@
-# Memoriarte — Shopee Seller Helper
+# Memoriarte — Shopee & WhatsApp Helper
 
-Extensão para Chrome (Manifest V3) que integra o [seller.shopee.com.br](https://seller.shopee.com.br) com o painel do Memoriarte.
+Extensão para Chrome (Manifest V3) que integra [seller.shopee.com.br](https://seller.shopee.com.br) e [web.whatsapp.com](https://web.whatsapp.com) com o painel do Memoriarte.
 
 ## O que faz
 
@@ -10,17 +10,43 @@ Extensão para Chrome (Manifest V3) que integra o [seller.shopee.com.br](https:/
    Clique em "Cadastrar cliente" em qualquer pedido, escolha os formatos e
    quantidades, e a extensão chama `POST {API}/api/criar` para criar o
    cliente e o link de envio — pronto para copiar e mandar por mensagem.
-2. **Captura de fotos do chat** — enquanto a conversa com o cliente estiver
-   aberta, a extensão observa as imagens trocadas no chat (inclusive no
-   preview em tela cheia) e mostra um botão flutuante para baixar tudo em
-   alta resolução, um arquivo por foto.
-3. **Resposta automática de avaliações** — na página de avaliações da loja,
-   ao abrir o modal "Responder", a extensão já preenche a resposta com uma
-   mensagem (sorteada de um banco por nota, sempre citando o nome do
-   cliente).
+2. **Captura de fotos do chat da Shopee** — enquanto a conversa com o
+   cliente estiver aberta, a extensão observa as imagens trocadas no chat
+   (inclusive no preview em tela cheia) e mostra um painel flutuante com
+   duas opções: baixar tudo localmente, ou **enviar direto para o
+   sistema** (o servidor baixa as fotos pelas URLs e já salva nos formatos
+   do cliente, na ordem configurada).
+3. **Captura de fotos e arquivos no WhatsApp Web** — com uma conversa
+   aberta em `web.whatsapp.com`, um painel semelhante aparece listando as
+   fotos e os arquivos anexados visíveis na tela, com opções para baixar
+   tudo localmente ou enviar as fotos direto para o sistema. Como as fotos
+   do WhatsApp só existem como `blob:` dentro da aba (não são links
+   públicos), a extensão lê os bytes no navegador e envia o conteúdo em
+   base64 para a API — o servidor não baixa nenhuma URL externa aqui.
+   Arquivos anexados (PDF, etc.) só têm download local em lote, clicando
+   em cada um em sequência: o WhatsApp Web só decripta esse tipo de anexo
+   no clique, então não há bytes para capturar antes disso.
+4. **Resposta automática de avaliações da Shopee** — na página de
+   avaliações da loja, ao abrir o modal "Responder", a extensão já
+   preenche a resposta com uma mensagem (sorteada de um banco por nota,
+   sempre citando o nome do cliente).
 
-Os dois scripts de automação (2 e 3) podem ser desligados individualmente
-nas configurações da extensão.
+Os scripts de automação (2, 3 e 4) usam a mesma chave de configuração
+("captura de fotos do chat" / "resposta automática") e podem ser
+desligados nas configurações da extensão.
+
+### Vinculando uma conversa a um cliente
+
+O envio de fotos para o sistema (Shopee ou WhatsApp) precisa saber qual
+cliente cadastrado corresponde à conversa aberta:
+
+- Na Shopee, isso acontece automaticamente — o popup lembra o cliente
+  pelo nome de usuário do comprador assim que você o cadastra.
+- No WhatsApp, o nome/telefone da conversa raramente é igual ao nome
+  cadastrado na Shopee. Se a extensão não encontrar automaticamente, o
+  painel mostra um campo para colar o **token do link** do cliente (a
+  parte final do link de envio, ex.: `cdb7216e` em
+  `.../enviar-fotos/cdb7216e`) e vincular manualmente essa conversa a ele.
 
 ## Instalação (modo desenvolvedor)
 
@@ -37,22 +63,25 @@ Clique com o botão direito no ícone da extensão → "Opções" (ou clique no
 - **URL base da API**: em desenvolvimento, `http://127.0.0.1/site_memoriarte/criador`.
 - **Token de integração**: crie um na aba "Integrações e logs" do dashboard
   (`/criador/dashboard/`) e cole aqui.
-- **Formatos disponíveis**: cadastre aqui os mesmos IDs que aparecem na aba
-  "Formatos" do dashboard, com um nome amigável — são eles que aparecem no
-  popup ao registrar um pedido.
-- Ligue/desligue a captura de fotos do chat e a resposta automática de
-  avaliações conforme necessário.
+- **Formatos disponíveis**: busque automaticamente (botão "Buscar formatos
+  automaticamente") ou cadastre manualmente os IDs que aparecem na aba
+  "Formatos" do dashboard — são eles que aparecem no popup ao registrar
+  um pedido.
+- Ligue/desligue a captura de fotos do chat (Shopee + WhatsApp) e a
+  resposta automática de avaliações conforme necessário.
 
 ## Estrutura
 
 ```
 plugin/
-  manifest.json           Configuração da extensão (MV3)
-  popup.html / .css / .js Popup de pedidos (ação da extensão)
-  options.html / .js      Página de configurações
-  shared.js                Helpers de storage e chamada à API, usados no popup e nas opções
+  manifest.json              Configuração da extensão (MV3)
+  background.js               Service worker — faz as chamadas à API por trás dos content scripts
+  popup.html / .css / .js     Popup de pedidos da Shopee (ação da extensão)
+  options.html / .js          Página de configurações
+  shared.js                    Helpers de storage e chamada à API, compartilhados entre popup/opções/content scripts
   content/
-    chat-image-grabber.js Captura/baixa fotos do chat (liga/desliga via configurações)
-    auto-reply.js          Preenche respostas de avaliação (liga/desliga via configurações)
-  icons/                   Ícones da extensão
+    chat-image-grabber.js     Captura/baixa/envia fotos do chat da Shopee
+    auto-reply.js              Preenche respostas de avaliação da Shopee
+    whatsapp-grabber.js        Captura/baixa/envia fotos e lista arquivos do WhatsApp Web
+  icons/                       Ícones da extensão
 ```
