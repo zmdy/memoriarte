@@ -93,7 +93,7 @@
     if (images.length === 0) { el.style.display = 'none'; return; }
     el.style.display = 'flex';
     el.querySelector('.mm-badge-count').textContent =
-      `📸 ${images.length} foto${images.length > 1 ? 's' : ''} capturada${images.length > 1 ? 's' : ''} no chat`;
+      `📸 ${images.length} foto${images.length > 1 ? 's' : ''}${clientName ? ' - ' + clientName : ''}`;
   }
 
   function addImagesToList(imgElements) {
