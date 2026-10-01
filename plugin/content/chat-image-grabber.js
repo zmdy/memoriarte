@@ -21,6 +21,9 @@
   let processedImageUrls = new Set();
   let badge = null;
   let initTimer = null;
+  let msgObserver = null;
+  let observedMsgSection = null;
+  let syncTimer = null;
 
   function getElementByXpath(path) {
     return document.evaluate(path, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
@@ -102,13 +105,7 @@
     observer.observe(targetNode, { attributes: true, childList: true, subtree: true, attributeFilter: ['src'] });
   }
 
-  function startChatObservers() {
-    if (chatElement) {
-      const msgSection = chatElement.querySelector(messageSectionSelector);
-      if (msgSection) {
-        new MutationObserver(() => fullScan()).observe(msgSection, { childList: true, subtree: true });
-      }
-    }
+  function startFaqObserver() {
     new MutationObserver(() => {
       const currentFaq = document.querySelector(`#${faqId}`);
       if (currentFaq && currentFaq !== faqElement) {
@@ -116,6 +113,48 @@
         fullScan();
       }
     }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  function bindMsgSectionObserver(msgSection) {
+    if (msgObserver) msgObserver.disconnect();
+    msgObserver = new MutationObserver(() => fullScan());
+    msgObserver.observe(msgSection, { childList: true, subtree: true });
+    observedMsgSection = msgSection;
+  }
+
+  function getCurrentChatName() {
+    const nameEl = document.querySelector('._1Koxjpjhfs .UcYjICexD_') || chatElement?.querySelectorAll('div')[8];
+    return nameEl ? (nameEl.innerText || nameEl.innerHTML).trim() : '';
+  }
+
+  /**
+   * Re-checks which conversation is open. Switching chats in Shopee's SPA
+   * doesn't reliably re-fire the existing observers (the chat widget often
+   * reuses/replaces nodes instead of emitting the mutations we watch for),
+   * so this polls instead of relying only on MutationObserver callbacks —
+   * it resets captured images when the buyer name changes, and rebinds the
+   * observer whenever the #messageSection node itself gets swapped out.
+   */
+  function syncActiveChat() {
+    if (!enabled) return;
+    const el = getElementByXpath('//*[@id="sidebar-minichat-list"]/div[3]');
+    if (!el) return;
+    chatElement = el;
+
+    const name = getCurrentChatName();
+    if (name && name !== clientName) {
+      clientName = name;
+      images = [];
+      processedImageUrls = new Set();
+      updateBadge();
+    }
+
+    const msgSection = chatElement.querySelector(messageSectionSelector);
+    if (msgSection && msgSection !== observedMsgSection) {
+      bindMsgSectionObserver(msgSection);
+    }
+
+    fullScan();
   }
 
   function tryInitialize() {
@@ -127,12 +166,16 @@
       initTimer = setTimeout(tryInitialize, 3000);
       return;
     }
-    const nameEl = document.querySelector('._1Koxjpjhfs .UcYjICexD_') || chatElement.querySelectorAll('div')[8];
-    clientName = nameEl ? (nameEl.innerText || nameEl.innerHTML).trim() : 'Pedido_Shopee';
+    clientName = getCurrentChatName() || 'Pedido_Shopee';
 
-    startChatObservers();
+    const msgSection = chatElement.querySelector(messageSectionSelector);
+    if (msgSection) bindMsgSectionObserver(msgSection);
+    startFaqObserver();
     startPopperObserver();
     fullScan();
+
+    clearInterval(syncTimer);
+    syncTimer = setInterval(syncActiveChat, 1500);
   }
 
   async function startDownload() {
@@ -162,10 +205,16 @@
     enabled = nextEnabled;
     if (!enabled) {
       clearTimeout(initTimer);
+      clearInterval(syncTimer);
       if (badge) badge.style.display = 'none';
       return;
     }
-    if (!chatElement) tryInitialize();
+    if (!chatElement) {
+      tryInitialize();
+      return;
+    }
+    clearInterval(syncTimer);
+    syncTimer = setInterval(syncActiveChat, 1500);
   }
 
   chrome.storage.local.get({ chatGrabberEnabled: true }, (items) => applyEnabled(items.chatGrabberEnabled));
