@@ -168,7 +168,8 @@ ul { list-style: none; }
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  font-weight: 700;
+  font-family: var(--font-accent);
+  font-weight: 600;
   letter-spacing: .04em;
   text-transform: uppercase;
   color: var(--accent);
@@ -422,7 +423,8 @@ nav ul li a.active {
 
 .hero-kicker {
   font-size: 13px;
-  font-weight: 700;
+  font-family: var(--font-accent);
+  font-weight: 600;
   letter-spacing: .08em;
   text-transform: uppercase;
   color: var(--accent);
