@@ -2,6 +2,9 @@
   RewriteEngine On
   RewriteBase /site_memoriarte/site/
 
+  # Mantém os assets relativos corretos nas páginas acessadas com barra final.
+  RewriteRule ^(blog|post|produtos)/+$ $1 [R=302,L]
+
   # 1. Redirecionar /index ou /index.html para a raiz /
   RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/site_memoriarte/site/index(\.html)? [NC]
   RewriteRule ^index(\.html)?$ ./ [R=301,L]
@@ -25,4 +28,11 @@
   # 6. Mapeamento de URLs amigáveis para os arquivos HTML em dist/
   RewriteCond %{DOCUMENT_ROOT}/site_memoriarte/site/dist/$1.html -f
   RewriteRule ^([^/]+)/?$ dist/$1.html [L]
+</IfModule>
+
+# O HTML precisa revalidar os nomes dos bundles após cada build.
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
 </IfModule>
