@@ -39,7 +39,9 @@
   <input type="password" id="api-token" placeholder="mem_...">
 
   <h2>Formatos disponíveis</h2>
-  <p class="hint">Copie os IDs dos formatos cadastrados no dashboard (aba Formatos) para poder escolhê-los rapidamente ao cadastrar um pedido.</p>
+  <p class="hint">Busque os formatos direto do sistema (usando a URL e o token acima) ou cadastre os IDs manualmente — são eles que aparecem no popup ao registrar um pedido.</p>
+  <p><button type="button" class="btn-primary" id="btn-fetch-formats">⟳ Buscar formatos automaticamente</button></p>
+  <p id="format-fetch-status" style="font-size:12.5px;display:none;"></p>
   <div id="format-rows"></div>
   <button type="button" class="btn-ghost" id="btn-add-format">+ Adicionar formato</button>
 

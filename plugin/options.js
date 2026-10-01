@@ -21,6 +21,34 @@ function escapeHtml(str) {
 
 document.getElementById('btn-add-format').addEventListener('click', () => addFormatRow('', ''));
 
+document.getElementById('btn-fetch-formats').addEventListener('click', async () => {
+  const button = document.getElementById('btn-fetch-formats');
+  const status = document.getElementById('format-fetch-status');
+  const apiBaseUrl = document.getElementById('api-base-url').value.trim().replace(/\/+$/, '');
+  const apiToken = document.getElementById('api-token').value.trim();
+
+  button.disabled = true;
+  const originalLabel = button.textContent;
+  button.textContent = 'Buscando…';
+  status.style.display = 'none';
+  try {
+    const formats = await memoriarteFetchFormats(apiBaseUrl, apiToken);
+    if (!formats.length) throw new Error('Nenhum formato cadastrado no dashboard ainda.');
+    formatRowsEl.innerHTML = '';
+    formats.forEach((f) => addFormatRow(f.id, f.name));
+    status.style.color = '#2e7d32';
+    status.textContent = `✅ ${formats.length} formato(s) importado(s). Clique em "Salvar configurações" para manter.`;
+    status.style.display = 'block';
+  } catch (err) {
+    status.style.color = '#c62828';
+    status.textContent = err.message || 'Erro ao buscar formatos.';
+    status.style.display = 'block';
+  } finally {
+    button.disabled = false;
+    button.textContent = originalLabel;
+  }
+});
+
 document.getElementById('btn-save').addEventListener('click', async () => {
   const apiBaseUrl = document.getElementById('api-base-url').value.trim().replace(/\/+$/, '');
   const apiToken = document.getElementById('api-token').value.trim();

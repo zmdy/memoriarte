@@ -31,6 +31,19 @@ function memoriarteBase64Url(obj) {
   return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
+async function memoriarteFetchFormats(apiBaseUrl, apiToken) {
+  if (!apiBaseUrl) throw new Error('Informe a URL da API.');
+  if (!apiToken) throw new Error('Informe o token de integração.');
+
+  const url = apiBaseUrl.replace(/\/+$/, '') + '/api/formatos.php';
+  const response = await fetch(url, {
+    headers: { 'Authorization': 'Bearer ' + apiToken },
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || `Erro ${response.status} ao buscar formatos.`);
+  return data.formats || [];
+}
+
 async function memoriarteCreateClient(payload) {
   const settings = await memoriarteGetSettings();
   if (!settings.apiBaseUrl) throw new Error('Configure a URL da API nas opções da extensão.');
