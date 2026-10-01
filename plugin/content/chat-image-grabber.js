@@ -36,25 +36,64 @@
 
   function ensureBadge() {
     if (badge) return badge;
-    badge = document.createElement('button');
+    badge = document.createElement('div');
     badge.id = 'mm-chat-grabber-badge';
-    badge.type = 'button';
     Object.assign(badge.style, {
       position: 'fixed', right: '16px', bottom: '16px', zIndex: 999999,
-      background: '#b3673e', color: '#fff', border: 'none', borderRadius: '999px',
-      padding: '10px 16px', fontSize: '13px', fontFamily: 'system-ui, sans-serif',
-      fontWeight: '600', boxShadow: '0 4px 14px rgba(0,0,0,.25)', cursor: 'pointer', display: 'none',
+      display: 'none', flexDirection: 'column', gap: '6px',
+      fontFamily: 'system-ui, sans-serif', fontSize: '13px',
+      background: '#fff', border: '1px solid #ece3d8', borderRadius: '12px',
+      padding: '10px', boxShadow: '0 4px 14px rgba(0,0,0,.2)', width: '230px',
     });
-    badge.addEventListener('click', startDownload);
+
+    const count = document.createElement('div');
+    count.className = 'mm-badge-count';
+    Object.assign(count.style, { fontWeight: '600', color: '#2b2118' });
+
+    const btnSend = document.createElement('button');
+    btnSend.type = 'button';
+    btnSend.className = 'mm-badge-send';
+    btnSend.textContent = '⬆ Enviar para o sistema';
+    styleBadgeButton(btnSend, '#b3673e', '#fff');
+    btnSend.addEventListener('click', sendToSystem);
+
+    const btnDownload = document.createElement('button');
+    btnDownload.type = 'button';
+    btnDownload.className = 'mm-badge-download';
+    btnDownload.textContent = '⬇ Baixar localmente';
+    styleBadgeButton(btnDownload, '#fff', '#6b5744', '#ddcdb9');
+    btnDownload.addEventListener('click', startDownload);
+
+    const status = document.createElement('div');
+    status.className = 'mm-badge-status';
+    Object.assign(status.style, { fontSize: '11px', color: '#8a7c6d', display: 'none' });
+
+    badge.append(count, btnSend, btnDownload, status);
     document.body.appendChild(badge);
     return badge;
+  }
+
+  function styleBadgeButton(el, bg, color, border) {
+    Object.assign(el.style, {
+      background: bg, color, border: border ? `1px solid ${border}` : 'none',
+      borderRadius: '7px', padding: '8px 10px', fontSize: '12.5px', fontWeight: '600',
+      cursor: 'pointer', fontFamily: 'inherit',
+    });
+  }
+
+  function setBadgeStatus(message, isError) {
+    const el = ensureBadge().querySelector('.mm-badge-status');
+    el.textContent = message;
+    el.style.color = isError ? '#c62828' : '#2e7d32';
+    el.style.display = message ? 'block' : 'none';
   }
 
   function updateBadge() {
     const el = ensureBadge();
     if (images.length === 0) { el.style.display = 'none'; return; }
-    el.style.display = 'block';
-    el.textContent = `📸 Baixar ${images.length} foto${images.length > 1 ? 's' : ''} do chat`;
+    el.style.display = 'flex';
+    el.querySelector('.mm-badge-count').textContent =
+      `📸 ${images.length} foto${images.length > 1 ? 's' : ''} capturada${images.length > 1 ? 's' : ''} no chat`;
   }
 
   function addImagesToList(imgElements) {
@@ -180,12 +219,11 @@
 
   async function startDownload() {
     if (images.length === 0) return;
-    const el = ensureBadge();
-    const originalText = el.textContent;
-    el.disabled = true;
+    const btn = ensureBadge().querySelector('.mm-badge-download');
+    btn.disabled = true;
     for (let i = 0; i < images.length; i++) {
       const fileName = `${clientName.replace(/\s+/g, '_')}_${i + 1}.jpg`;
-      el.textContent = `Baixando ${i + 1}/${images.length}…`;
+      setBadgeStatus(`Baixando ${i + 1}/${images.length}…`);
       try {
         const response = await fetch(images[i].url);
         const blob = await response.blob();
@@ -197,8 +235,46 @@
         await delay(800);
       } catch (e) { /* keep going — one failed image shouldn't stop the batch */ }
     }
-    el.disabled = false;
-    el.textContent = originalText;
+    setBadgeStatus(`✅ ${images.length} foto(s) baixada(s).`);
+    btn.disabled = false;
+  }
+
+  /**
+   * Sends every captured chat image URL to the Memoriarte API, which
+   * downloads and saves them against the client registered (via the
+   * popup) for this chat's buyer username — no local save/upload needed.
+   */
+  function sendToSystem() {
+    if (images.length === 0) return;
+    const btn = ensureBadge().querySelector('.mm-badge-send');
+
+    memoriarteFindRegisteredClient(clientName).then((match) => {
+      if (!match) {
+        setBadgeStatus('Cadastre este cliente pelo popup da extensão primeiro.', true);
+        return;
+      }
+      btn.disabled = true;
+      setBadgeStatus(`Enviando ${images.length} foto(s)…`);
+      chrome.runtime.sendMessage(
+        { type: 'MM_IMPORT_PHOTOS', clientToken: match.token, urls: images.map((i) => i.url) },
+        (response) => {
+          btn.disabled = false;
+          if (chrome.runtime.lastError) {
+            setBadgeStatus(chrome.runtime.lastError.message, true);
+            return;
+          }
+          if (!response?.ok) {
+            setBadgeStatus(response?.error || 'Erro ao enviar fotos.', true);
+            return;
+          }
+          const { imported, results } = response.data;
+          const skipped = results.filter((r) => r.status !== 'ok').length;
+          setBadgeStatus(
+            `✅ ${imported} foto(s) enviada(s) para ${match.name}.` + (skipped ? ` ${skipped} não enviada(s).` : ''),
+          );
+        },
+      );
+    });
   }
 
   function applyEnabled(nextEnabled) {

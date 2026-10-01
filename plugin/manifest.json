@@ -18,6 +18,7 @@
     }
   },
   "options_page": "options.html",
+  "background": { "service_worker": "background.js" },
   "permissions": ["storage", "activeTab", "scripting", "clipboardWrite"],
   "host_permissions": [
     "https://seller.shopee.com.br/*",
@@ -27,7 +28,7 @@
   "content_scripts": [
     {
       "matches": ["https://seller.shopee.com.br/*"],
-      "js": ["content/chat-image-grabber.js"],
+      "js": ["shared.js", "content/chat-image-grabber.js"],
       "run_at": "document_idle"
     },
     {

@@ -132,6 +132,9 @@ function renderOrder(order, settings) {
       const data = await memoriarteCreateClient({
         name, order_id: orderIdValue, order_source: 'Shopee', formats,
       });
+      // Remembered by Shopee buyer username, so the chat-image-grabber
+      // content script knows which client to send captured photos to.
+      await memoriarteRememberClient(order.buyerName, data.client);
       form.hidden = true;
       btnCopy.hidden = false;
       btnCopy.dataset.link = data.client.link;
