@@ -3,7 +3,6 @@
   "name": "Memoriarte — Shopee Seller Helper",
   "version": "1.0.0",
   "description": "Cadastra clientes do Memoriarte a partir dos pedidos da Shopee, com captura de fotos do chat e resposta automática de avaliações.",
-  "default_locale": "pt_BR",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
