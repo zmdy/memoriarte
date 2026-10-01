@@ -6,16 +6,26 @@
 // data-testid attributes WhatsApp itself uses for automated testing —
 // matched with plain CSS attribute selectors, which do the same job as an
 // XPath here without the extra verbosity.
+//
+// WhatsApp virtualizes the message list: only messages currently scrolled
+// into view exist in the DOM at all, older ones are unmounted completely.
+// A plain querySelectorAll() scan therefore only ever sees a handful of
+// messages and loses track of earlier ones as you scroll — what's captured
+// is persisted per-conversation (chrome.storage.local) so the count only
+// grows and survives reloads, instead of flickering with scroll position.
 (function () {
   'use strict';
+
+  const STORAGE_KEY = 'mmWaCapture';
 
   let enabled = true;
   let panel = null;
   let chatTitle = '';
-  let images = []; // [{ src }]
-  let documents = []; // [{ element, filename }]
+  let capture = { images: [], docKeys: [] }; // persisted accumulator for the active chat
+  let visibleDocByKey = new Map(); // key -> live element, rebuilt every scan (not persisted)
   let panelObserver = null;
   let syncTimer = null;
+  let busy = false; // true while an auto-scroll action is running
 
   function getChatTitle() {
     const el = document.querySelector('[data-testid="conversation-info-header-chat-title"]');
@@ -32,16 +42,68 @@
     return m ? m[1] : 'arquivo';
   }
 
-  function scanConversation() {
+  function getDocKey(el) {
+    const wrapper = el.closest('[data-testid^="conv-msg-"]');
+    if (wrapper) return wrapper.getAttribute('data-testid');
+    // Fallback for markup without a conv-msg wrapper: filename + on-screen
+    // position is stable enough to dedupe within a single scan pass.
+    return parseDocumentFilename(el) + '|' + Math.round(el.getBoundingClientRect().top);
+  }
+
+  // ---------------------------------------------------------------------
+  // Persistence (per chat title)
+  // ---------------------------------------------------------------------
+  function loadCapture(title) {
+    return new Promise((resolve) => {
+      chrome.storage.local.get({ [STORAGE_KEY]: {} }, (items) => {
+        resolve(items[STORAGE_KEY][title] || { images: [], docKeys: [] });
+      });
+    });
+  }
+  function saveCapture(title, data) {
+    return new Promise((resolve) => {
+      chrome.storage.local.get({ [STORAGE_KEY]: {} }, (items) => {
+        const all = items[STORAGE_KEY];
+        all[title] = data;
+        chrome.storage.local.set({ [STORAGE_KEY]: all }, resolve);
+      });
+    });
+  }
+  function clearCapture(title) {
+    return new Promise((resolve) => {
+      chrome.storage.local.get({ [STORAGE_KEY]: {} }, (items) => {
+        const all = items[STORAGE_KEY];
+        delete all[title];
+        chrome.storage.local.set({ [STORAGE_KEY]: all }, resolve);
+      });
+    });
+  }
+
+  /** Merges whatever's currently rendered into the persisted accumulator. Returns true if anything new was found. */
+  function mergeVisibleIntoCapture() {
     const root = getMessagesRoot();
-    if (!root) { images = []; documents = []; updatePanel(); return; }
+    if (!root) return false;
+    let changed = false;
 
-    images = Array.from(root.querySelectorAll('[data-testid="image-thumb"] img[src^="blob:"]'))
-      .map((img) => ({ src: img.src }));
+    const knownImages = new Set(capture.images);
+    root.querySelectorAll('[data-testid="image-thumb"] img[src^="blob:"]').forEach((img) => {
+      if (!knownImages.has(img.src)) { knownImages.add(img.src); capture.images.push(img.src); changed = true; }
+    });
 
-    documents = Array.from(root.querySelectorAll('[data-testid="document-thumb"]'))
-      .map((el) => ({ element: el, filename: parseDocumentFilename(el) }));
+    visibleDocByKey = new Map();
+    const knownDocs = new Set(capture.docKeys);
+    root.querySelectorAll('[data-testid="document-thumb"]').forEach((el) => {
+      const key = getDocKey(el);
+      visibleDocByKey.set(key, el);
+      if (!knownDocs.has(key)) { knownDocs.add(key); capture.docKeys.push(key); changed = true; }
+    });
 
+    return changed;
+  }
+
+  function scanConversation() {
+    if (busy) return; // an auto-scroll action already owns the scroll position
+    if (mergeVisibleIntoCapture()) saveCapture(chatTitle, capture);
     updatePanel();
   }
 
@@ -79,12 +141,27 @@
     styleButton(btnDownloadPhotos, '#fff', '#6b5744', '#ddcdb9');
     btnDownloadPhotos.addEventListener('click', downloadPhotosLocally);
 
+    const btnScroll = document.createElement('button');
+    btnScroll.type = 'button';
+    btnScroll.className = 'mm-wa-scroll-load';
+    btnScroll.textContent = '⟳ Rolar conversa e carregar tudo';
+    styleButton(btnScroll, '#fff', '#6b5744', '#ddcdb9');
+    btnScroll.addEventListener('click', () => runScrollPass());
+
     const btnDownloadDocs = document.createElement('button');
     btnDownloadDocs.type = 'button';
     btnDownloadDocs.className = 'mm-wa-download-docs';
     btnDownloadDocs.textContent = '⬇ Baixar arquivos anexados';
     styleButton(btnDownloadDocs, '#fff', '#6b5744', '#ddcdb9');
     btnDownloadDocs.addEventListener('click', downloadDocumentsLocally);
+
+    const btnClear = document.createElement('button');
+    btnClear.type = 'button';
+    btnClear.className = 'mm-wa-clear';
+    btnClear.textContent = '🗑 Esquecer capturados desta conversa';
+    styleButton(btnClear, '#fff', '#a06a3a', '#ece3d8');
+    btnClear.style.fontSize = '11px';
+    btnClear.addEventListener('click', clearThisChatCapture);
 
     const linkRow = document.createElement('div');
     linkRow.className = 'mm-wa-link-row';
@@ -109,7 +186,7 @@
     status.className = 'mm-wa-status';
     Object.assign(status.style, { fontSize: '11px', color: '#8a7c6d', display: 'none' });
 
-    panel.append(title, counts, btnSend, btnDownloadPhotos, btnDownloadDocs, linkRow, status);
+    panel.append(title, counts, btnSend, btnDownloadPhotos, btnScroll, btnDownloadDocs, btnClear, linkRow, status);
     document.body.appendChild(panel);
     return panel;
   }
@@ -131,29 +208,77 @@
 
   function updatePanel() {
     const el = ensurePanel();
-    if (!chatTitle || (images.length === 0 && documents.length === 0)) {
+    if (!chatTitle || (capture.images.length === 0 && capture.docKeys.length === 0)) {
       el.style.display = 'none';
       return;
     }
     el.style.display = 'flex';
     el.querySelector('.mm-wa-title').textContent = `💬 ${chatTitle}`;
     el.querySelector('.mm-wa-counts').textContent =
-      `${images.length} foto(s) · ${documents.length} arquivo(s) visíveis na conversa`;
-    el.querySelector('.mm-wa-send').style.display = images.length ? 'block' : 'none';
-    el.querySelector('.mm-wa-download-photos').style.display = images.length ? 'block' : 'none';
-    el.querySelector('.mm-wa-download-docs').style.display = documents.length ? 'block' : 'none';
+      `${capture.images.length} foto(s) · ${capture.docKeys.length} arquivo(s) capturados até agora`;
+    el.querySelector('.mm-wa-send').style.display = capture.images.length ? 'block' : 'none';
+    el.querySelector('.mm-wa-download-photos').style.display = capture.images.length ? 'block' : 'none';
+    el.querySelector('.mm-wa-download-docs').style.display = capture.docKeys.length ? 'block' : 'none';
   }
 
   function delay(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
 
+  /**
+   * Scrolls the conversation from the newest message all the way up to the
+   * top, merging newly-rendered messages into the persisted accumulator at
+   * every step — this is what actually finds messages beyond whatever
+   * happened to be on screen when the panel opened. `onDocument`, if given,
+   * is awaited on every new document-thumb found (used to click-download
+   * attachments as they appear, since WhatsApp only decrypts those on click
+   * and we can't hold onto a reference from an earlier, now-unmounted scan).
+   */
+  async function runScrollPass(onDocument) {
+    const root = getMessagesRoot();
+    if (!root) return;
+    busy = true;
+    setStatus('Rolando a conversa para carregar o histórico…');
+    try {
+      root.scrollTop = root.scrollHeight;
+      await delay(400);
+
+      let stable = 0;
+      for (let step = 0; step < 120; step++) {
+        const changed = mergeVisibleIntoCapture();
+        if (changed) await saveCapture(chatTitle, capture);
+        if (onDocument) {
+          // visibleDocByKey only ever holds this tick's on-screen elements —
+          // dedupe by key (not by DOM node identity: WhatsApp's virtualized
+          // list can recycle the same node for a different file as you
+          // scroll, so a flag stored on the element would be unreliable).
+          for (const [key, el] of visibleDocByKey) {
+            await onDocument(key, el);
+          }
+        }
+        updatePanel();
+        setStatus(`Rolando… ${capture.images.length} foto(s), ${capture.docKeys.length} arquivo(s) encontrados.`);
+
+        if (root.scrollTop <= 0) { stable++; if (stable >= 2) break; } else { stable = 0; }
+        const before = root.scrollTop;
+        root.scrollTop = Math.max(0, root.scrollTop - 1100);
+        await delay(550);
+        if (root.scrollTop === before) { stable++; if (stable >= 3) break; }
+      }
+      mergeVisibleIntoCapture();
+      await saveCapture(chatTitle, capture);
+      updatePanel();
+    } finally {
+      busy = false;
+    }
+  }
+
   async function downloadPhotosLocally() {
-    if (images.length === 0) return;
+    if (capture.images.length === 0) return;
     const btn = ensurePanel().querySelector('.mm-wa-download-photos');
     btn.disabled = true;
-    for (let i = 0; i < images.length; i++) {
-      setStatus(`Baixando foto ${i + 1}/${images.length}…`);
+    for (let i = 0; i < capture.images.length; i++) {
+      setStatus(`Baixando foto ${i + 1}/${capture.images.length}…`);
       try {
-        const blob = await (await fetch(images[i].src)).blob();
+        const blob = await (await fetch(capture.images[i])).blob();
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url; a.download = `${safeName(chatTitle)}_${i + 1}.jpg`;
@@ -162,27 +287,31 @@
         await delay(500);
       } catch (e) { /* keep going */ }
     }
-    setStatus(`✅ ${images.length} foto(s) baixada(s).`);
+    setStatus(`✅ ${capture.images.length} foto(s) baixada(s).`);
     btn.disabled = false;
   }
 
   /**
    * document-thumb is WhatsApp's own "click to decrypt and download" button
    * — there's no blob URL available ahead of time like with images, so bulk
-   * download here just triggers that native flow for each file in sequence
-   * instead of reading the bytes ourselves (which WhatsApp never exposes to
-   * the page for these attachments until the moment you click to save one).
+   * download here scrolls the whole history, clicking each new attachment
+   * the moment it's found (we can't store the element for later: it gets
+   * unmounted again as soon as you scroll past it).
    */
   async function downloadDocumentsLocally() {
-    if (documents.length === 0) return;
     const btn = ensurePanel().querySelector('.mm-wa-download-docs');
     btn.disabled = true;
-    for (let i = 0; i < documents.length; i++) {
-      setStatus(`Baixando arquivo ${i + 1}/${documents.length}: ${documents[i].filename}…`);
-      documents[i].element.click();
+    const clicked = new Set();
+    let count = 0;
+    await runScrollPass(async (key, el) => {
+      if (clicked.has(key)) return;
+      clicked.add(key);
+      count++;
+      setStatus(`Baixando arquivo ${count}: ${parseDocumentFilename(el)}…`);
+      el.click();
       await delay(1200);
-    }
-    setStatus(`✅ ${documents.length} arquivo(s) enviado(s) para a pasta de downloads do navegador.`);
+    });
+    setStatus(`✅ ${count} arquivo(s) enviado(s) para a pasta de downloads do navegador.`);
     btn.disabled = false;
   }
 
@@ -200,7 +329,7 @@
   }
 
   async function sendPhotosToSystem() {
-    if (images.length === 0) return;
+    if (capture.images.length === 0) return;
     const btn = ensurePanel().querySelector('.mm-wa-send');
 
     const match = await memoriarteFindRegisteredClient(chatTitle);
@@ -211,12 +340,12 @@
     }
 
     btn.disabled = true;
-    setStatus(`Preparando ${images.length} foto(s)…`);
+    setStatus(`Preparando ${capture.images.length} foto(s)…`);
     try {
       const items = [];
-      for (let i = 0; i < images.length; i++) {
-        setStatus(`Lendo foto ${i + 1}/${images.length}…`);
-        const blob = await (await fetch(images[i].src)).blob();
+      for (let i = 0; i < capture.images.length; i++) {
+        setStatus(`Lendo foto ${i + 1}/${capture.images.length}…`);
+        const blob = await (await fetch(capture.images[i])).blob();
         const dataUri = await blobToBase64(blob);
         items.push({ filename: `${safeName(chatTitle)}_${i + 1}.jpg`, data: dataUri });
       }
@@ -245,11 +374,21 @@
     setStatus('Cliente vinculado a esta conversa. Clique em "Enviar fotos" novamente.');
   }
 
-  function syncChat() {
-    if (!enabled) return;
+  async function clearThisChatCapture() {
+    if (!chatTitle) return;
+    if (!confirm('Esquecer as fotos e arquivos já capturados nesta conversa? Role a conversa de novo para recapturar.')) return;
+    await clearCapture(chatTitle);
+    capture = { images: [], docKeys: [] };
+    updatePanel();
+    setStatus('Captura desta conversa reiniciada.');
+  }
+
+  async function syncChat() {
+    if (!enabled || busy) return;
     const title = getChatTitle();
     if (title !== chatTitle) {
       chatTitle = title;
+      capture = chatTitle ? await loadCapture(chatTitle) : { images: [], docKeys: [] };
       ensurePanel().querySelector('.mm-wa-link-row').style.display = 'none';
     }
     scanConversation();
