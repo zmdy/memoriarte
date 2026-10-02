@@ -10,7 +10,7 @@ import {
   initActiveNav,
   initReveal
 } from './core.js';
-import { renderPosts } from './blog.js';
+import { initBlogArchive } from './blog.js';
 import {
   updateCartBadge,
   bindCartTriggers,
@@ -26,6 +26,6 @@ updateCartBadge();
 bindCartTriggers();
 updateHeaderWhatsAppLinks();
 
-renderPosts('#blog-grid');
+initBlogArchive();
 
 requestAnimationFrame(() => initReveal());

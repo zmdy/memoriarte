@@ -37,15 +37,28 @@
     </section>
 
     <!-- ══════════════════════════════════════════════════════
-         GRADE DE POSTS DO BLOG
+         FILTROS, DESTAQUES E ARQUIVO (pré-renderizados no build, filtrados via JS)
     ══════════════════════════════════════════════════════ -->
     <section class="blog-section" aria-label="Artigos publicados">
       <div class="container">
 
-        <!-- Grade de Posts: pré-renderizada no build e hidratada via JS -->
-        <div id="blog-grid" class="blog-grid" aria-live="polite">
-          <!-- Posts inseridos no build e JS -->
+        <div class="blog-toolbar">
+          <div id="blog-filters" class="blog-filters" role="group" aria-label="Filtrar por categoria"></div>
+          <label class="blog-search">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" id="blog-search" placeholder="Buscar artigos..." aria-label="Buscar artigos">
+          </label>
         </div>
+
+        <div id="blog-featured"></div>
+
+        <div id="blog-more-head" class="blog-more-head">
+          <p class="blog-eyebrow">Explorar o Blog</p>
+          <h2 class="section-title">Mais histórias para você <span class="accent-text">se inspirar</span></h2>
+        </div>
+
+        <div id="blog-grid" class="blog-grid blog-grid--masonry" aria-live="polite"></div>
+        <p id="blog-empty" class="blog-empty" hidden>Nenhum artigo encontrado. Tente outra categoria ou busca.</p>
 
       </div>
     </section>

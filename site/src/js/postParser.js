@@ -1,0 +1,84 @@
+/**
+ * Memoriarte — Parser dos posts do blog (blog/<slug>.md)
+ * Módulo puro: usado pelo build (Node) e pelo navegador (blog.js).
+ *
+ * Formato do arquivo:
+ *   ---
+ *   titulo: ...
+ *   resumo: ...
+ *   categoria: ...
+ *   imagem: assets/foto.jpg
+ *   tags: a, b, c
+ *   data: 2026-09-15
+ *   leitura_min: 5
+ *   destaque: true
+ *   ---
+ *   Parágrafos separados por linha em branco.
+ */
+
+const MESES = [
+  'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
+  'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'
+];
+
+export function formatDate(iso) {
+  const [ano, mes, dia] = iso.split('-').map(Number);
+  return `${dia} de ${MESES[mes - 1]} de ${ano}`;
+}
+
+export function parsePost(raw, slug) {
+  const text = raw.replace(/^﻿/, '').replace(/\r\n/g, '\n');
+  const match = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  if (!match) throw new Error(`Post "${slug}": front-matter ausente`);
+
+  const meta = {};
+  for (const line of match[1].split('\n')) {
+    const i = line.indexOf(':');
+    if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+  }
+
+  for (const campo of ['titulo', 'resumo', 'categoria', 'data']) {
+    if (!meta[campo]) throw new Error(`Post "${slug}": campo "${campo}" obrigatório`);
+  }
+
+  const conteudo = match[2].trim();
+  const palavras = conteudo.split(/\s+/).length;
+
+  return {
+    slug,
+    titulo: meta.titulo,
+    resumo: meta.resumo,
+    conteudo,
+    categoria: meta.categoria,
+    imagem: meta.imagem || '',
+    tags: (meta.tags || '').split(',').map(t => t.trim()).filter(Boolean),
+    data: meta.data,
+    data_formatada: formatDate(meta.data),
+    leitura_min: Number(meta.leitura_min) || Math.max(1, Math.ceil(palavras / 200)),
+    destaque: meta.destaque === 'true'
+  };
+}
+
+export function sortPosts(posts) {
+  return [...posts].sort((a, b) => b.data.localeCompare(a.data));
+}
+
+/** Converte o corpo do post em HTML: parágrafos, listas (1. / -) e subtítulos (##). */
+export function renderPostBody(conteudo) {
+  return conteudo
+    .split(/\n{2,}/)
+    .map(bloco => bloco.trim())
+    .filter(Boolean)
+    .map(bloco => {
+      const linhas = bloco.split('\n').map(l => l.trim());
+      if (linhas.every(l => /^\d+\.\s+/.test(l))) {
+        return `<ol>${linhas.map(l => `<li>${l.replace(/^\d+\.\s+/, '')}</li>`).join('')}</ol>`;
+      }
+      if (linhas.every(l => /^[-*]\s+/.test(l))) {
+        return `<ul>${linhas.map(l => `<li>${l.replace(/^[-*]\s+/, '')}</li>`).join('')}</ul>`;
+      }
+      if (/^##\s+/.test(bloco)) return `<h2>${bloco.replace(/^##\s+/, '')}</h2>`;
+      return `<p>${bloco}</p>`;
+    })
+    .join('\n');
+}

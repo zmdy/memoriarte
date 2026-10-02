@@ -2,6 +2,11 @@ import { defineConfig } from 'vite';
 import { resolve } from 'path';
 import fs from 'fs';
 import { htmlPartialsPlugin } from './build/html-partials.js';
+import { loadPosts, renderPostPage } from './build/posts.js';
+import { buildFeatured, buildBlogCard, buildFilters } from './src/js/postCards.js';
+
+const POSTS_DIR = resolve(__dirname, 'blog');
+const POST_TEMPLATE = resolve(__dirname, 'post-template.html');
 
 // Função auxiliar que gera o HTML do card de produto idêntico ao JS do cliente
 function generateProductCardHtml(p) {
@@ -51,10 +56,10 @@ function generatePostCardHtml(post) {
           <time datetime="${post.data}">${post.data_formatada}</time>
         </div>
         <h3 class="post-card-title">
-          <a href="post?slug=${post.slug}">${post.titulo}</a>
+          <a href="blog/${post.slug}">${post.titulo}</a>
         </h3>
         <p class="post-card-excerpt">${post.resumo}</p>
-        <a href="post?slug=${post.slug}" class="post-card-link">
+        <a href="blog/${post.slug}" class="post-card-link">
           Ler artigo <i class="fa-solid fa-arrow-right"></i>
         </a>
       </div>
@@ -67,10 +72,9 @@ function memoriarteStaticBuildPlugin() {
     name: 'memoriarte-static-build',
     transformIndexHtml(html) {
       const produtosPath = resolve(__dirname, 'src/data/produtos.json');
-      const postsPath = resolve(__dirname, 'src/data/posts.json');
 
       const produtos = JSON.parse(fs.readFileSync(produtosPath, 'utf-8'));
-      const posts = JSON.parse(fs.readFileSync(postsPath, 'utf-8'));
+      const posts = loadPosts(POSTS_DIR);
 
       let output = html;
 
@@ -101,22 +105,17 @@ function memoriarteStaticBuildPlugin() {
         );
       }
 
-      // 4. Renderiza posts na página Blog
+      // 4. Renderiza o arquivo do blog (filtros, destaques e masonry)
       if (output.includes('id="blog-grid"')) {
-        const allPosts = posts.map(generatePostCardHtml).join('\n');
-        output = output.replace(
-          /(<div id="blog-grid"[^>]*>)[\s\S]*?(<\/div>)/,
-          `$1\n${allPosts}\n$2`
-        );
-      }
-
-      // 5. Renderiza posts relacionados na página Post
-      if (output.includes('id="related-posts"')) {
-        const related = posts.slice(0, 3).map(generatePostCardHtml).join('\n');
-        output = output.replace(
-          /(<div id="related-posts"[^>]*>)[\s\S]*?(<\/div>)/,
-          `$1\n${related}\n$2`
-        );
+        const slot = (id, content) => {
+          output = output.replace(
+            new RegExp(`(<div id="${id}"[^>]*>)[\\s\\S]*?(</div>)`),
+            (match, open, close) => `${open}\n${content}\n${close}`
+          );
+        };
+        slot('blog-filters', buildFilters(posts));
+        slot('blog-featured', buildFeatured(posts));
+        slot('blog-grid', posts.slice(3).map(buildBlogCard).join('\n'));
       }
 
       return output;
@@ -124,10 +123,65 @@ function memoriarteStaticBuildPlugin() {
   };
 }
 
+
+// Gera uma página estática por post (dist/blog/<slug>.html) a partir de post-template.html + blog/*.md
+function memoriartePostsPlugin() {
+  let config;
+  const relatedFor = (post, posts) =>
+    posts.filter(p => p.slug !== post.slug).slice(0, 3).map(generatePostCardHtml).join('\n');
+
+  return {
+    name: 'memoriarte-posts',
+    configResolved(resolved) {
+      config = resolved;
+    },
+    buildStart() {
+      this.addWatchFile(POST_TEMPLATE);
+      for (const name of fs.readdirSync(POSTS_DIR)) this.addWatchFile(resolve(POSTS_DIR, name));
+    },
+    // Dev: /blog/<slug> renderiza o template na hora
+    configureServer(server) {
+      server.watcher.add(POSTS_DIR);
+      const reload = file => {
+        if (file.startsWith(POSTS_DIR) || file === POST_TEMPLATE) server.ws.send({ type: 'full-reload', path: '*' });
+      };
+      server.watcher.on('change', reload);
+      server.watcher.on('add', reload);
+      server.middlewares.use(async (req, res, next) => {
+        const match = (req.url || '').split('?')[0].match(/^\/blog\/([a-z0-9-]+)\/?$/);
+        if (!match) return next();
+        try {
+          const posts = loadPosts(POSTS_DIR);
+          const post = posts.find(p => p.slug === match[1]);
+          if (!post) return next();
+          const html = renderPostPage(fs.readFileSync(POST_TEMPLATE, 'utf8'), post, relatedFor(post, posts));
+          res.setHeader('Content-Type', 'text/html');
+          res.end(await server.transformIndexHtml(req.url, html));
+        } catch (error) {
+          next(error);
+        }
+      });
+    },
+    closeBundle() {
+      if (config.command !== 'build') return;
+      const outDir = resolve(config.root, config.build.outDir);
+      const builtTemplate = resolve(outDir, 'post-template.html');
+      const template = fs.readFileSync(builtTemplate, 'utf8');
+      const posts = loadPosts(POSTS_DIR);
+      fs.mkdirSync(resolve(outDir, 'blog'), { recursive: true });
+      for (const post of posts) {
+        fs.writeFileSync(resolve(outDir, 'blog', post.slug + '.html'), renderPostPage(template, post, relatedFor(post, posts)));
+      }
+      fs.rmSync(builtTemplate);
+      console.log('[memoriarte-posts] ' + posts.length + ' postagens geradas em dist/blog/');
+    },
+  };
+}
+
 export default defineConfig({
   root: '.',
   base: './',
-  plugins: [htmlPartialsPlugin(resolve(__dirname, 'src/partials')), memoriarteStaticBuildPlugin()],
+  plugins: [htmlPartialsPlugin(resolve(__dirname, 'src/partials')), memoriarteStaticBuildPlugin(), memoriartePostsPlugin()],
   build: {
     outDir: 'dist',
     rollupOptions: {
@@ -135,7 +189,7 @@ export default defineConfig({
         main: resolve(__dirname, 'index.html'),
         produtos: resolve(__dirname, 'produtos.html'),
         blog: resolve(__dirname, 'blog.html'),
-        post: resolve(__dirname, 'post.html'),
+        'post-template': POST_TEMPLATE,
       },
     },
   },

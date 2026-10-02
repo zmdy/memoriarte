@@ -3,7 +3,16 @@
  * Renderiza cards de posts a partir do JSON com URLs amigáveis
  */
 
-import postsData from '../data/posts.json';
+import { parsePost, sortPosts } from './postParser.js';
+import { buildFeatured, buildBlogCard, buildFilters } from './postCards.js';
+
+// Um arquivo por post em /blog/<slug>.md
+const arquivos = import.meta.glob('../../blog/*.md', { query: '?raw', import: 'default', eager: true });
+const postsData = sortPosts(
+  Object.entries(arquivos).map(([caminho, raw]) =>
+    parsePost(raw, caminho.split('/').pop().replace(/\.md$/, ''))
+  )
+);
 
 // ─── Renderizar grid de posts ─────────────────────────────────────────────────
 export function renderPosts(containerSelector, options = {}) {
@@ -40,10 +49,10 @@ function buildPostCard(post) {
           <time datetime="${post.data}">${post.data_formatada}</time>
         </div>
         <h3 class="post-card-title">
-          <a href="post?slug=${post.slug}">${post.titulo}</a>
+          <a href="blog/${post.slug}">${post.titulo}</a>
         </h3>
         <p class="post-card-excerpt">${post.resumo}</p>
-        <a href="post?slug=${post.slug}" class="post-card-link">
+        <a href="blog/${post.slug}" class="post-card-link">
           Ler artigo <i class="fa-solid fa-arrow-right"></i>
         </a>
       </div>
@@ -51,41 +60,49 @@ function buildPostCard(post) {
   `;
 }
 
-// ─── Renderizar single post ───────────────────────────────────────────────────
-export function renderSinglePost(slug) {
-  const post = postsData.find(p => p.slug === slug) || postsData[0];
-  if (!post) return;
+// ─── Arquivo do blog: destaques + masonry com filtro por categoria e busca ───────
+const normalizar = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-  // Atualiza título da aba
-  document.title = `${post.titulo} — Blog Memoriarte`;
+export function initBlogArchive() {
+  const filtros = document.querySelector('#blog-filters');
+  const busca = document.querySelector('#blog-search');
+  const destaque = document.querySelector('#blog-featured');
+  const grid = document.querySelector('#blog-grid');
+  const cabecalho = document.querySelector('#blog-more-head');
+  const vazio = document.querySelector('#blog-empty');
+  if (!grid) return;
 
-  // Hero do Post
-  const heroMeta = document.querySelector('.post-hero-meta');
-  const heroTitle = document.querySelector('.post-hero-title');
+  const estado = { categoria: 'Todos', termo: '' };
 
-  if (heroMeta) {
-    heroMeta.innerHTML = `
-      <span class="tag-pill">${post.categoria}</span>
-      <span>${post.leitura_min} min de leitura</span>
-      <span>·</span>
-      <time datetime="${post.data}">${post.data_formatada}</time>
-    `;
+  function render() {
+    const filtrando = estado.categoria !== 'Todos' || estado.termo !== '';
+    const termo = normalizar(estado.termo);
+    const lista = !filtrando ? postsData.slice(3) : postsData.filter(p =>
+      (estado.categoria === 'Todos' || p.categoria === estado.categoria) &&
+      (!termo || normalizar([p.titulo, p.resumo, p.categoria, ...p.tags].join(' ')).includes(termo))
+    );
+
+    // Sem filtro: 3 posts em destaque e o restante no masonry. Com filtro: só os resultados.
+    destaque.innerHTML = filtrando ? '' : buildFeatured(postsData);
+    destaque.hidden = filtrando;
+    grid.innerHTML = lista.map(buildBlogCard).join('');
+    cabecalho.hidden = filtrando || lista.length === 0;
+    vazio.hidden = lista.length > 0 || !filtrando;
+    filtros.innerHTML = buildFilters(postsData, estado.categoria);
   }
 
-  if (heroTitle) {
-    heroTitle.textContent = post.titulo;
-  }
+  filtros.addEventListener('click', e => {
+    const botao = e.target.closest('[data-categoria]');
+    if (!botao) return;
+    estado.categoria = botao.dataset.categoria;
+    render();
+  });
+  busca.addEventListener('input', () => {
+    estado.termo = busca.value.trim();
+    render();
+  });
 
-  // Conteúdo do Post
-  const bodyEl = document.querySelector('.post-body-content');
-  if (bodyEl) {
-    const paragraphs = post.conteudo
-      .split('\n\n')
-      .filter(p => p.trim())
-      .map(p => `<p>${p.trim()}</p>`)
-      .join('\n');
-    bodyEl.innerHTML = paragraphs;
-  }
+  render();
 }
 
 export { postsData };

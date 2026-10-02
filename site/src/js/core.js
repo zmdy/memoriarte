@@ -72,7 +72,8 @@ export function initMobileNav() {
 export function initActiveNav() {
   const links = document.querySelectorAll('nav ul li a, .nav-menu li a');
   const pathname = window.location.pathname.replace(/\/$/, '');
-  const page = pathname.split('/').pop() || '';
+  // /blog/<slug> mantém o item "Blog" ativo
+  const page = /\/blog\/[^/]+$/.test(pathname) ? 'blog' : (pathname.split('/').pop() || '');
 
   links.forEach(link => {
     const href = (link.getAttribute('href') || '').replace(/\/$/, '').replace('.html', '');

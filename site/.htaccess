@@ -1,9 +1,18 @@
+# A pasta fonte /blog existe fisicamente: sem isto o Apache redireciona /blog para /blog/.
+DirectorySlash Off
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /site_memoriarte/site/
 
   # Mantém os assets relativos corretos nas páginas acessadas com barra final.
   RewriteRule ^(blog|post|produtos)/+$ $1 [R=302,L]
+  RewriteRule ^blog/([^/]+)/+$ blog/$1 [R=302,L]
+
+  # Links antigos post?slug=x → /blog/x
+  RewriteCond %{QUERY_STRING} (?:^|&)slug=([a-z0-9-]+)
+  RewriteRule ^post$ blog/%1? [R=301,L]
+  RewriteRule ^post$ blog [R=301,L]
 
   # 1. Redirecionar /index ou /index.html para a raiz /
   RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/site_memoriarte/site/index(\.html)? [NC]
@@ -15,6 +24,13 @@
 
   # 3. Servir a raiz a partir de dist/index.html
   RewriteRule ^$ dist/index.html [L]
+
+  # 3.1 Blog: a pasta fonte /blog (posts .md) existe fisicamente, então
+  #     o arquivo e as postagens /blog/<slug> são mapeados antes da regra 4.
+  RewriteRule ^blog/.+\.md$ - [F,L]
+  RewriteRule ^blog$ dist/blog.html [L]
+  RewriteCond %{DOCUMENT_ROOT}/site_memoriarte/site/dist/blog/$1.html -f
+  RewriteRule ^blog/([^/]+)$ dist/blog/$1.html [L]
 
   # 4. Se o arquivo ou pasta física existir diretamente, serve normalmente
   RewriteCond %{REQUEST_FILENAME} -f [OR]

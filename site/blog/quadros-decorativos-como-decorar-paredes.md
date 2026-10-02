@@ -1,0 +1,16 @@
+---
+titulo: Quadros decorativos: como criar uma parede galeria cheia de alma
+resumo: Transforme paredes frias e espaços vazios em galerias de boas lembranças que contam a história da sua família.
+categoria: Decoração
+imagem: assets/sunset.jpg
+tags: quadros, decoração, parede, galeria, casa
+data: 2026-09-01
+leitura_min: 6
+destaque: false
+---
+
+Sua casa deve refletir quem você é e os caminhos que você já percorreu. Criar uma parede galeria com fotos reais traz aconchego instantâneo e personalidade que nenhum objeto genérico de decoração consegue entregar.
+
+Para compor sua parede, você pode misturar quadros com molduras em tons naturais de madeira com foto-ímãs em superfícies metálicas próximas ou murais afetivos.
+
+No Ateliê Memoriarte, nossos quadros contam com impressão fine art profissional e proteção especial para que as cores permaneçam vivas e radiantes por décadas, sem desbotar com a luz natural.

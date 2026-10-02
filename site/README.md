@@ -18,7 +18,7 @@ Site institucional e e-commerce de decorações afetivas do **Ateliê Memoriarte
 
 2. **Cadastro Centralizado em JSON (Produtos & Blog):**
    - Arquivo de produtos: `src/data/produtos.json`
-   - Arquivo do blog: `src/data/posts.json`
+   - Blog: um arquivo por postagem em `blog/<slug>.md` (front-matter + texto; veja abaixo)
 
 3. **Dupla Renderização (SSG Estático no Build + Reativo via JS):**
    - **No `npm run build`:** O plugin do Vite (`memoriarteStaticBuildPlugin`) pré-renderiza todos os cards de produtos e posts diretamente no HTML de saída (`dist/`), ideal para SEO e carregamento instantâneo.
@@ -32,8 +32,8 @@ Site institucional e e-commerce de decorações afetivas do **Ateliê Memoriarte
 5. **Páginas Criadas:**
    - **Home (`index.html`):** Hero com rotador dinâmico de palavras (*quadros, ímãs, álbuns, artes, memórias, presentes*), polaroids ilustrativas com fotos reais de BH, destaques rápidos, seção Sobre o Ateliê com Missão/Visão/Valores, catálogo de coleções, métricas com contadores animados, seção para gráficas/papelarias e preview do blog.
    - **Produtos (`produtos.html`):** Catálogo completo com filtro dinâmico por categoria e seção B2B para gráficas.
-   - **Blog (`blog.html`):** Grid de artigos sobre organização fotográfica, presentes afetivos e dicas de produção.
-   - **Single Post (`post.html`):** Leitura de artigo com barra de progresso, formatação editorial, suporte ao parâmetro `?slug=...` e artigos relacionados.
+   - **Blog (`blog.html`):** Arquivo de artigos em layout masonry (colunas CSS).
+   - **Postagem (`/blog/<slug>`):** Página estática gerada no build a partir de `post-template.html` + `blog/<slug>.md`, com artigos relacionados.
 
 ---
 
@@ -62,8 +62,8 @@ npm run preview
 O site está pronto para ser acessado diretamente pelo navegador através do servidor Apache:
 - **Página Inicial:** [http://127.0.0.1/site_memoriarte/site/](http://127.0.0.1/site_memoriarte/site/)
 - **Produtos:** [http://127.0.0.1/site_memoriarte/site/produtos.html](http://127.0.0.1/site_memoriarte/site/produtos.html)
-- **Blog:** [http://127.0.0.1/site_memoriarte/site/blog.html](http://127.0.0.1/site_memoriarte/site/blog.html)
-- **Post:** [http://127.0.0.1/site_memoriarte/site/post.html?slug=como-criar-album-de-fotos-personalizado](http://127.0.0.1/site_memoriarte/site/post.html?slug=como-criar-album-de-fotos-personalizado)
+- **Blog:** [http://127.0.0.1/site_memoriarte/site/blog](http://127.0.0.1/site_memoriarte/site/blog)
+- **Post:** [http://127.0.0.1/site_memoriarte/site/blog/como-criar-album-de-fotos-personalizado](http://127.0.0.1/site_memoriarte/site/blog/como-criar-album-de-fotos-personalizado)
 
 ---
 
@@ -94,3 +94,33 @@ as quatro páginas completas em `dist/`, servidas pelo Apache. Inclusões ausent
 ou circulares interrompem o build com erro. Títulos e descrições SEO continuam
 nos HTMLs de cada página. Os backgrounds são importados pelo CSS a partir de
 `../assets` (pasta do repositório) e recebem nomes versionados no build.
+
+
+## Postagens do blog
+
+Cada postagem é um arquivo em `blog/<slug>.md`; o nome do arquivo vira a URL (`/blog/<slug>`):
+
+```
+---
+titulo: Título do artigo
+resumo: Resumo exibido nos cards e na meta description
+categoria: Tutoriais
+imagem: assets/friends.jpg
+tags: álbum, fotos
+data: 2026-09-15
+leitura_min: 5
+destaque: true
+---
+
+Parágrafos separados por linha em branco.
+
+1. Linhas iniciadas por "1." viram lista numerada
+- Linhas iniciadas por "-" viram lista com marcadores
+
+## Linha iniciada por ## vira subtítulo
+```
+
+- Template: `post-template.html` (placeholders documentados no topo do arquivo).
+- `npm run build` gera `dist/blog/<slug>.html` para cada post (plugin `memoriarte-posts` em `vite.config.js`); o archive, a home e os relacionados leem os mesmos arquivos.
+- Posts são ordenados por `data` (mais recente primeiro); `data_formatada` é calculada.
+- `.htaccess`: `/blog/<slug>` serve `dist/blog/<slug>.html`; links antigos `post?slug=x` redirecionam (301) para `/blog/x`; os `.md` não são servidos.
