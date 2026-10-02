@@ -7,6 +7,12 @@ tags: gráficas, templates, arquivos digitais, papelaria, negócios
 data: 2026-08-25
 leitura_min: 4
 destaque: false
+cta_eyebrow: Ateliê Memoriarte
+cta_titulo: Sua produção *mais rápida* e profissional.
+cta_texto: Conheça nossa linha completa de templates, gabaritos e artes prontas para gráficas e ateliês.
+cta_botao: Ver nossos produtos
+cta_link: produtos
+cta_icone: fa-regular fa-images
 ---
 
 Quem trabalha com personalizados e papelaria sabe o quanto o tempo de preparação de arquivos e gabaritos pode pesar na rotina produtiva.

@@ -12,6 +12,7 @@
  *   data: 2026-09-15
  *   leitura_min: 5
  *   destaque: true
+ *   cta_eyebrow / cta_titulo (use *destaque*) / cta_texto / cta_botao / cta_link / cta_icone (opcionais)
  *   ---
  *   Parágrafos separados por linha em branco.
  */
@@ -55,13 +56,25 @@ export function parsePost(raw, slug) {
     data: meta.data,
     data_formatada: formatDate(meta.data),
     leitura_min: Number(meta.leitura_min) || Math.max(1, Math.ceil(palavras / 200)),
-    destaque: meta.destaque === 'true'
+    destaque: meta.destaque === 'true',
+    cta: {
+      eyebrow: meta.cta_eyebrow || 'Ateliê Memoriarte',
+      titulo: meta.cta_titulo || 'Suas memórias merecem um *lugar especial.*',
+      texto: meta.cta_texto || 'Dê vida às fotografias do seu celular com peças artesanais feitas para a sua casa.',
+      botao: meta.cta_botao || 'Ver nossos produtos',
+      link: meta.cta_link || 'produtos',
+      icone: meta.cta_icone || 'fa-regular fa-images'
+    }
   };
 }
 
 export function sortPosts(posts) {
   return [...posts].sort((a, b) => b.data.localeCompare(a.data));
 }
+
+const inline = t => t
+  .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+  .replace(/\*(.+?)\*/g, '<em>$1</em>');
 
 /** Converte o corpo do post em HTML: parágrafos, listas (1. / -) e subtítulos (##). */
 export function renderPostBody(conteudo) {
@@ -72,13 +85,13 @@ export function renderPostBody(conteudo) {
     .map(bloco => {
       const linhas = bloco.split('\n').map(l => l.trim());
       if (linhas.every(l => /^\d+\.\s+/.test(l))) {
-        return `<ol>${linhas.map(l => `<li>${l.replace(/^\d+\.\s+/, '')}</li>`).join('')}</ol>`;
+        return `<ol>${linhas.map(l => `<li>${inline(l.replace(/^\d+\.\s+/, ''))}</li>`).join('')}</ol>`;
       }
       if (linhas.every(l => /^[-*]\s+/.test(l))) {
-        return `<ul>${linhas.map(l => `<li>${l.replace(/^[-*]\s+/, '')}</li>`).join('')}</ul>`;
+        return `<ul>${linhas.map(l => `<li>${inline(l.replace(/^[-*]\s+/, ''))}</li>`).join('')}</ul>`;
       }
-      if (/^##\s+/.test(bloco)) return `<h2>${bloco.replace(/^##\s+/, '')}</h2>`;
-      return `<p>${bloco}</p>`;
+      if (/^##\s+/.test(bloco)) return `<h2>${inline(bloco.replace(/^##\s+/, ''))}</h2>`;
+      return `<p>${inline(bloco)}</p>`;
     })
     .join('\n');
 }

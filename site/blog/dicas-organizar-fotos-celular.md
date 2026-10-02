@@ -7,6 +7,12 @@ tags: organização, fotos, celular, dicas, revelação
 data: 2026-09-08
 leitura_min: 4
 destaque: true
+cta_eyebrow: Ateliê Memoriarte
+cta_titulo: Fotos organizadas, *prontas para revelar.*
+cta_texto: Separou suas favoritas? Revelamos em laboratório profissional e entregamos com todo o cuidado.
+cta_botao: Revelar minhas fotos
+cta_link: produtos
+cta_icone: fa-solid fa-camera-retro
 ---
 
 Você abre a galeria do celular e se depara com milhares de fotos, entre screenshots, comprovantes e fotos repetidas do mesmo momento. A vontade de imprimir é grande, mas a preguiça da triagem parece vencer.
