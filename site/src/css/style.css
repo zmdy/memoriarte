@@ -1802,6 +1802,34 @@ nav ul li a.active {
   line-height: 1.2;
 }
 
+/* A imagem de destaque do post vem inline (background-image) para resolver relativa ao documento */
+.post-hero--image {
+  background-color: var(--text-main);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  border-bottom: 0;
+  min-height: 420px;
+  display: flex;
+  align-items: flex-end;
+  padding-block: calc(72px + var(--header-height)) 56px;
+}
+
+.post-hero--image .container { width: 100%; }
+
+.post-hero--image .post-back,
+.post-hero--image .post-hero-meta,
+.post-hero--image .post-hero-title {
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.post-hero--image .tag-pill {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--accent);
+  text-shadow: none;
+}
+
 .post-body {
   max-width: 760px;
   margin: 0 auto;
