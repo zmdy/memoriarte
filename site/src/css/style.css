@@ -1606,10 +1606,7 @@ nav ul li a.active {
 ───────────────────────────────────────────────────────── */
 .site-footer {
   background-color: var(--bg-card);
-  background-image: linear-gradient(90deg,
-    color-mix(in srgb, var(--bg-light) 88%, transparent),
-    color-mix(in srgb, var(--bg-light) 62%, transparent)),
-    url("../../../assets/bg_footer.webp");
+  background-image: url("../../../assets/bg_footer.webp");
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
