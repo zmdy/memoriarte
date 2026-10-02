@@ -6,7 +6,7 @@ Site institucional e e-commerce de decorações afetivas do **Ateliê Memoriarte
 
 ## 🎨 Tipografia & Identidade Visual
 - **Títulos e Destaques:** [Fraunces](https://fonts.google.com/specimen/Fraunces) (Google Fonts)
-- **Textos, Botões e UI:** [Parkinsans](https://fonts.google.com/specimen/Parkinsans) (Google Fonts)
+- **Textos, Botões e UI:** [Outfit](https://fonts.google.com/specimen/Outfit) (Google Fonts)
 - **Paleta Oficial:** Terracota (`#c97c54`), Areia (`#f5efe6`), Grafite (`#26282a`), Petróleo (`#0a8fa8`), Verde WhatsApp (`#25D366`).
 
 ---
@@ -76,3 +76,21 @@ Para alterar o número de atendimento do WhatsApp:
    const WHATSAPP_NUMBER = '5531999999999'; // Seu DDI + DDD + Número
    ```
 3. Execute `npm run build` para atualizar os arquivos de produção.
+
+## Componentes HTML compartilhados
+
+As quatro páginas usam `<!-- partial:nome -->`, expandido pelo plugin local
+`build/html-partials.js` antes do processamento de assets do Vite. Não há fetch
+no navegador: o HTML final já contém os componentes.
+
+Edite em `src/partials/`:
+- `head-assets.html`: fontes, favicons e ícones.
+- `header.html`: logo, navegação e ações do menu (o JS comum marca a página ativa).
+- `footer.html`: rodapé único para todas as páginas.
+- `scroll-progress.html`: barra de progresso.
+
+`npm run dev` recarrega as páginas ao alterar um partial. `npm run build` gera
+as quatro páginas completas em `dist/`, servidas pelo Apache. Inclusões ausentes
+ou circulares interrompem o build com erro. Títulos e descrições SEO continuam
+nos HTMLs de cada página. Os backgrounds são importados pelo CSS a partir de
+`../assets` (pasta do repositório) e recebem nomes versionados no build.

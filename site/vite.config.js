@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'path';
 import fs from 'fs';
+import { htmlPartialsPlugin } from './build/html-partials.js';
 
 // Função auxiliar que gera o HTML do card de produto idêntico ao JS do cliente
 function generateProductCardHtml(p) {
@@ -126,7 +127,7 @@ function memoriarteStaticBuildPlugin() {
 export default defineConfig({
   root: '.',
   base: './',
-  plugins: [memoriarteStaticBuildPlugin()],
+  plugins: [htmlPartialsPlugin(resolve(__dirname, 'src/partials')), memoriarteStaticBuildPlugin()],
   build: {
     outDir: 'dist',
     rollupOptions: {

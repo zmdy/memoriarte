@@ -403,14 +403,6 @@ nav ul li a.active {
   padding-block: calc(60px + var(--header-height)) 60px;
 }
 
-.hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--bg-light);
-  opacity: .58;
-  pointer-events: none;
-}
 
 .hero-inner {
   display: grid;
@@ -1413,7 +1405,7 @@ nav ul li a.active {
    Stats Strip
 ───────────────────────────────────────────────────────── */
 .stats-strip {
-  background: var(--text-main);
+  background: var(--text-main) url("../../../assets/bg_counter_section.webp") center / cover no-repeat;
   color: #ffffff;
   padding-block: 68px;
 }
@@ -1595,10 +1587,18 @@ nav ul li a.active {
 /* ────────────────────────────────────────────────────────
    Páginas Internas Hero
 ───────────────────────────────────────────────────────── */
+.page-hero--blog { --page-hero-image: url("../../../assets/header/header_blog.webp"); }
+.page-hero--produtos { --page-hero-image: url("../../../assets/header/header_produtos.webp"); }
+
 .page-hero {
   padding-block: calc(72px + var(--header-height)) 52px;
-  background: linear-gradient(135deg, var(--bg-light) 0%, var(--bg-card) 100%);
-  border-bottom: 1px solid var(--border-color);
+  background-color: var(--bg-card);
+  background-image: linear-gradient(135deg,
+    color-mix(in srgb, var(--bg-card) 90%, transparent),
+    color-mix(in srgb, var(--bg-card) 90%, transparent)), var(--page-hero-image, none);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
 }
 
 /* ────────────────────────────────────────────────────────
@@ -1704,6 +1704,10 @@ nav ul li a.active {
 }
 
 @media (max-width: 600px) {
+  .site-footer {
+    background-image: url("../../../assets/bg_footer_mobile.webp");
+    background-position: center;
+  }
   .footer-grid { grid-template-columns: 1fr; }
   .footer-bottom { flex-direction: column; gap: 10px; text-align: center; }
 }
