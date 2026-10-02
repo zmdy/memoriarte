@@ -128,7 +128,7 @@ function memoriarteStaticBuildPlugin() {
 function memoriartePostsPlugin() {
   let config;
   const relatedFor = (post, posts) =>
-    posts.filter(p => p.slug !== post.slug).slice(0, 3).map(generatePostCardHtml).join('\n');
+    posts.filter(p => p.slug !== post.slug).slice(0, 3).map(buildBlogCard).join('\n');
 
   return {
     name: 'memoriarte-posts',
