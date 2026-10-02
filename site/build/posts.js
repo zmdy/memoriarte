@@ -16,14 +16,10 @@ const escapeHtml = value => String(value)
 /**
  * Preenche post-template.html com os dados de um post.
  * Placeholders: {{titulo}} {{resumo}} {{categoria}} {{data}} {{data_formatada}}
- * {{leitura_min}} {{slug}} {{imagem}} (escapados) e {{capa}} {{conteudo}} {{relacionados}} (HTML).
+ * {{leitura_min}} {{slug}} {{imagem}} (escapados) e {{conteudo}} {{relacionados}} (HTML).
  */
 export function renderPostPage(template, post, relatedHtml) {
-  const capa = post.imagem
-    ? `<figure class="post-cover"><img src="${escapeHtml(post.imagem)}" alt="${escapeHtml(post.titulo)}"></figure>`
-    : '';
   const html = {
-    capa,
     conteudo: renderPostBody(post.conteudo),
     relacionados: relatedHtml,
   };

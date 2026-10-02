@@ -22,7 +22,7 @@
     Não é uma página publicada: no `npm run build`, o plugin memoriarte-posts
     gera dist/blog/<slug>.html para cada arquivo de /blog/*.md usando este modelo.
     Placeholders (chaves duplas): titulo, resumo, categoria, data, data_formatada,
-    leitura_min, slug, imagem, capa, conteudo e relacionados.
+    leitura_min, slug, imagem, conteudo e relacionados.
   -->
 
   <!-- partial:scroll-progress -->
@@ -31,7 +31,7 @@
 
   <main>
 
-    <section class="post-hero" aria-label="Título do artigo">
+    <section class="page-hero post-hero" style="--page-hero-image: url('{{imagem}}')" aria-label="Título do artigo">
       <div class="container">
 
         <a href="blog" class="post-back" aria-label="Voltar para a página do blog">
@@ -51,8 +51,6 @@
     </section>
 
     <article class="container post-body" aria-label="Conteúdo do artigo">
-
-      {{capa}}
 
       <div class="post-body-content">
 {{conteudo}}
