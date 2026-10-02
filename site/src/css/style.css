@@ -173,7 +173,7 @@ ul { list-style: none; }
   letter-spacing: .04em;
   text-transform: uppercase;
   color: var(--accent-hover);
-  background: rgba(201, 124, 84, .10);
+  background: var(--bg-card-deep);
   padding: 6px 14px;
   border-radius: var(--radius-pill);
 }
