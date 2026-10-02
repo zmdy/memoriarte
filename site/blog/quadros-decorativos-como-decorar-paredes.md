@@ -1,5 +1,6 @@
 ---
 titulo: Quadros decorativos: como criar uma parede galeria cheia de alma
+titulo_destaque: cheia de alma
 resumo: Transforme paredes frias e espaços vazios em galerias de boas lembranças que contam a história da sua família.
 categoria: Decoração
 imagem: assets/sunset.jpg

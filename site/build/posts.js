@@ -37,7 +37,10 @@ export function renderPostPage(template, post, relatedHtml) {
   const capa = post.imagem
     ? `<figure class="post-cover"><img src="${escapeHtml(post.imagem)}" alt="${escapeHtml(post.titulo)}"></figure>`
     : '';
+  const destaque = post.titulo_destaque ? escapeHtml(post.titulo_destaque) : escapeHtml(post.titulo.split(' ').slice(-1)[0]);
+  const tituloHtml = escapeHtml(post.titulo).replace(destaque, `<span class="accent-text">${destaque}</span>`);
   const html = {
+    titulo_html: tituloHtml,
     capa,
     cta: renderCta(post.cta),
     conteudo: renderPostBody(post.conteudo),

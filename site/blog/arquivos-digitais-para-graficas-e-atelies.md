@@ -1,5 +1,6 @@
 ---
 titulo: Para gráficas e ateliês: como acelerar sua produção com templates prontos
+titulo_destaque: templates prontos
 resumo: Dê mais agilidade ao seu negócio criativo com arquivos digitais, gabaritos e ilustrações em alta resolução desenvolvidos pelo Ateliê.
 categoria: Negócios
 imagem: assets/pet.jpg

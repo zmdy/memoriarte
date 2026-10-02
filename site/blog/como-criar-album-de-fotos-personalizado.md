@@ -1,5 +1,6 @@
 ---
 titulo: Como criar um álbum de fotos personalizado que conta a sua história
+titulo_destaque: conta a sua história
 resumo: Descubra como transformar suas fotos digitais em um álbum físico cheio de significado, afeto e memórias palpáveis.
 categoria: Tutoriais
 imagem: assets/friends.jpg

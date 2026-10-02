@@ -1,5 +1,6 @@
 ---
 titulo: 5 passos para organizar as fotos do celular antes de imprimir
+titulo_destaque: organizar as fotos
 resumo: Chega de ter 10 mil fotos perdidas na galeria. Veja como fazer uma triagem afetiva sem estresse e mandar revelar com rapidez.
 categoria: Organização
 imagem: assets/couple.jpg
