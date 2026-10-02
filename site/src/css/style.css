@@ -178,7 +178,7 @@ ul { list-style: none; }
   border-radius: var(--radius-pill);
 }
 
-/* Ícones Streamline Freehand (iconify) — herdam a cor do texto via máscara */
+/* Ícones Streamline Sharp (iconify) — herdam a cor do texto via máscara */
 .fh {
   display: inline-block;
   flex: none;
@@ -188,12 +188,12 @@ ul { list-style: none; }
   -webkit-mask: center / contain no-repeat;
   mask: center / contain no-repeat;
 }
-.fh-image-file-favorite-heart { -webkit-mask-image: url("../icons/image-file-favorite-heart.svg"); mask-image: url("../icons/image-file-favorite-heart.svg"); }
-.fh-picture-stack-landscape { -webkit-mask-image: url("../icons/picture-stack-landscape.svg"); mask-image: url("../icons/picture-stack-landscape.svg"); }
-.fh-business-deal-handshake { -webkit-mask-image: url("../icons/business-deal-handshake.svg"); mask-image: url("../icons/business-deal-handshake.svg"); }
-.fh-office-photocopy-machine-2 { -webkit-mask-image: url("../icons/office-photocopy-machine-2.svg"); mask-image: url("../icons/office-photocopy-machine-2.svg"); }
-.fh-notes-quill { -webkit-mask-image: url("../icons/notes-quill.svg"); mask-image: url("../icons/notes-quill.svg"); }
-.fh-wealth-crystal-shine { -webkit-mask-image: url("../icons/wealth-crystal-shine.svg"); mask-image: url("../icons/wealth-crystal-shine.svg"); }
+.fh-polaroid { -webkit-mask-image: url("../icons/polaroid.svg"); mask-image: url("../icons/polaroid.svg"); }
+.fh-pictures-folder-memories { -webkit-mask-image: url("../icons/pictures-folder-memories.svg"); mask-image: url("../icons/pictures-folder-memories.svg"); }
+.fh-startup { -webkit-mask-image: url("../icons/startup.svg"); mask-image: url("../icons/startup.svg"); }
+.fh-store-factory { -webkit-mask-image: url("../icons/store-factory.svg"); mask-image: url("../icons/store-factory.svg"); }
+.fh-feather-pen { -webkit-mask-image: url("../icons/feather-pen.svg"); mask-image: url("../icons/feather-pen.svg"); }
+.fh-magic-wand-2 { -webkit-mask-image: url("../icons/magic-wand-2.svg"); mask-image: url("../icons/magic-wand-2.svg"); }
 
 .section-title {
   font-size: clamp(2rem, 3.8vw, 2.9rem);
