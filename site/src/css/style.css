@@ -18,6 +18,10 @@
   --text-muted:     #696d71;
   --accent:         #c97c54;        /* terracota */
   --accent-hover:   #b86b43;
+  --accent-light:   #e9cbbb;
+  --accent-lighter: #faf2ee;
+  --accent-dark:    #653e2a;
+  --accent-darker:  #281911;
   --accent-teal:    #0a8fa8;
   --accent-wa:      #25D366;        /* whatsapp */
   --border-color:   rgba(38, 40, 42, 0.12);
@@ -194,6 +198,22 @@ ul { list-style: none; }
 .fh-store-factory { -webkit-mask-image: url("../icons/store-factory.svg"); mask-image: url("../icons/store-factory.svg"); }
 .fh-feather-pen { -webkit-mask-image: url("../icons/feather-pen.svg"); mask-image: url("../icons/feather-pen.svg"); }
 .fh-magic-wand-2 { -webkit-mask-image: url("../icons/magic-wand-2.svg"); mask-image: url("../icons/magic-wand-2.svg"); }
+
+/* Variante da pill usada nos headers (heros) das páginas. Uso: class="tag-pill tag-pill-header" */
+.tag-pill-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-family: var(--font-accent);
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--accent-dark);
+  background: var(--accent-light);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+}
 
 .section-title {
   font-size: clamp(2rem, 3.8vw, 2.9rem);
