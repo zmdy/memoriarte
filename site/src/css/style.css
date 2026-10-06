@@ -1704,6 +1704,14 @@ nav ul li a.active {
 
 .related-grid .blog-card-img { aspect-ratio: 16/10; }
 
+.modal-unit-price,
+.cart-item-unit {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
 .blog-empty { text-align: center; color: var(--text-muted); padding: 48px 0; }
 
 @media (max-width: 800px) {

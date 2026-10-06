@@ -241,9 +241,10 @@ export function openProductModal(produto) {
 
             <div class="modal-price-display">
               <span class="modal-current-price" id="modal-display-price">${produto.preco_formatado}</span>
-              ${produto.preco_original_formatado ? `<span class="modal-original-price">${produto.preco_original_formatado}</span>` : ''}
+              ${produto.preco_original_formatado ? `<span class="modal-original-price" id="modal-display-original">${produto.preco_original_formatado}</span>` : ''}
               ${produto.desconto_badge ? `<span class="modal-discount">${produto.desconto_badge}</span>` : ''}
             </div>
+            <small class="modal-unit-price" id="modal-unit-price" hidden></small>
           </div>
 
           <div class="modal-qty-group">
@@ -324,20 +325,34 @@ export function openProductModal(produto) {
     buyWppBtn.setAttribute('href', buildWhatsAppCartUrl(extraItem));
   };
 
+  // Preço exibido acompanha a quantidade (preço unitário × quantidade)
+  const priceEl = modal.querySelector('#modal-display-price');
+  const originalEl = modal.querySelector('#modal-display-original');
+  const unitEl = modal.querySelector('#modal-unit-price');
+  const brl = valor => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const unidade = produto.unidade_label || 'un.';
+
+  const refreshQty = () => {
+    qtyInput.value = `${selectedQty} ${produto.unidade_label ? produto.unidade_label + (selectedQty > 1 ? 's' : '') : 'un.'}`;
+    priceEl.textContent = brl(produto.preco * selectedQty);
+    if (originalEl && produto.preco_original) originalEl.textContent = brl(produto.preco_original * selectedQty);
+    unitEl.hidden = selectedQty < 2;
+    unitEl.textContent = `${selectedQty} × ${brl(produto.preco)} (cada ${unidade})`;
+    refreshWppLink();
+  };
+
   refreshWppLink();
 
   btnMinus.addEventListener('click', () => {
     if (selectedQty > 1) {
       selectedQty--;
-      qtyInput.value = `${selectedQty} ${produto.unidade_label ? produto.unidade_label + (selectedQty > 1 ? 's' : '') : 'un.'}`;
-      refreshWppLink();
+      refreshQty();
     }
   });
 
   btnPlus.addEventListener('click', () => {
     selectedQty++;
-    qtyInput.value = `${selectedQty} ${produto.unidade_label ? produto.unidade_label + (selectedQty > 1 ? 's' : '') : 'un.'}`;
-    refreshWppLink();
+    refreshQty();
   });
 
   // Fechamento
@@ -438,6 +453,7 @@ export function openCartModal() {
             <h4>${item.nome}</h4>
             <p class="cart-item-description">${produtosData.find(p => p.id === item.id)?.detalhe_carrinho || "Personalizado com suas fotos"}</p>
             <div class="cart-item-price">${(item.preco * item.qty).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</div>
+            ${item.qty > 1 ? `<small class="cart-item-unit">${item.qty} × ${item.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</small>` : ''}
           </div>
           <div class="cart-item-actions">
             <div class="cart-item-qty">
