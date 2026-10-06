@@ -82,26 +82,31 @@ export function buildWhatsAppCartUrl(extraItem = null) {
   }
 
   if (cart.length === 0) {
-    const defaultMsg = encodeURIComponent(
+    return buildWhatsAppUrl([
       'Olá Ateliê Memoriarte! Gostaria de tirar dúvidas sobre os produtos e saber como enviar minhas fotos.'
-    );
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${defaultMsg}`;
+    ]);
   }
 
-  let text = 'Olá Ateliê Memoriarte! Gostaria de fazer meu pedido com os itens do meu carrinho:\n\n';
   const resumo = calcularCarrinho(cart);
+  const linhas = [
+    'Olá Ateliê Memoriarte! Gostaria de fazer meu pedido com os itens do meu carrinho:',
+    '',
+    ...cart.map((item, index) => `${index + 1}. *${item.qty}x ${item.nome}* — ${brl(resumo.linhas[index].total)}`),
+    ''
+  ];
+  if (resumo.cupom) linhas.push(`🏷️ Cupom ${resumo.cupom.codigo}: -${brl(resumo.desconto)}`);
+  linhas.push(
+    `💰 *Total do Pedido: ${brl(resumo.total)}*`,
+    '',
+    'Poderia me orientar sobre o envio das fotos e formas de pagamento?'
+  );
 
-  cart.forEach((item, index) => {
-    text += `${index + 1}. *${item.qty}x ${item.nome}* — ${brl(resumo.linhas[index].total)}\n`;
-  });
+  return buildWhatsAppUrl(linhas);
+}
 
-  if (resumo.cupom) {
-    text += `\n🏷️ Cupom ${resumo.cupom.codigo}: -${brl(resumo.desconto)}`;
-  }
-  const totalFormatado = brl(resumo.total);
-  text += `\n💰 *Total do Pedido: ${totalFormatado}*\n\nPoderia me orientar sobre o envio das fotos e formas de pagamento?`;
-
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+// Cada linha vira um parágrafo: %0A = quebra de linha; linha vazia ('') gera %0A%0A (linha em branco).
+function buildWhatsAppUrl(linhas) {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${linhas.map(encodeURIComponent).join('%0A')}`;
 }
 
 // Atualiza o link do botão de WhatsApp no header para sempre enviar os itens do carrinho
