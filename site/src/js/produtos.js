@@ -4,7 +4,12 @@
  * Modal de carrinho interativo e checkout completo via WhatsApp
  */
 
-import produtosData from '../data/produtos.json';
+import produtosBrutos from '../data/produtos.json';
+import cupons from '../data/cupons.json';
+import { brl, calcularTotal, prepararProduto, faixasParaExibir, aplicarCupom } from './pricing.js';
+
+// Preço unitário, preço original e selo de desconto são calculados a partir de `precos`
+const produtosData = produtosBrutos.map(prepararProduto);
 
 // WhatsApp oficial de atendimento do Ateliê Memoriarte (Belo Horizonte - MG)
 export const WHATSAPP_NUMBER = '5531999999999';
@@ -34,6 +39,34 @@ export function updateCartBadge() {
   });
 }
 
+// ─── Totais do carrinho (preço por quantidade + cupom) ──────────────────────────
+const COUPON_KEY = 'memoriarte_coupon';
+export const getCouponCode = () => { try { return localStorage.getItem(COUPON_KEY) || ''; } catch { return ''; } };
+export const setCouponCode = codigo => {
+  try { codigo ? localStorage.setItem(COUPON_KEY, codigo) : localStorage.removeItem(COUPON_KEY); } catch { /* sem storage */ }
+};
+
+export function linhaTotal(item) {
+  const produto = produtosData.find(p => p.id === item.id);
+  return produto ? calcularTotal(produto, item.qty).total : item.preco * item.qty;
+}
+
+export function calcularCarrinho(cart) {
+  const linhas = cart.map(item => ({ id: item.id, total: linhaTotal(item) }));
+  const subtotal = linhas.reduce((acc, l) => acc + l.total, 0);
+  const codigo = getCouponCode();
+  const resultado = codigo ? aplicarCupom(cupons, codigo, linhas) : null;
+  const desconto = resultado?.ok ? resultado.desconto : 0;
+  return {
+    linhas,
+    subtotal,
+    desconto,
+    total: Math.max(0, subtotal - desconto),
+    cupom: resultado?.ok ? resultado.cupom : null,
+    erroCupom: resultado && !resultado.ok ? resultado.erro : ''
+  };
+}
+
 // ─── Gerador da Mensagem de WhatsApp com TODO o Carrinho ────────────────────────
 export function buildWhatsAppCartUrl(extraItem = null) {
   let cart = getCart().map(item => ({ ...item }));
@@ -56,16 +89,16 @@ export function buildWhatsAppCartUrl(extraItem = null) {
   }
 
   let text = 'Olá Ateliê Memoriarte! Gostaria de fazer meu pedido com os itens do meu carrinho:\n\n';
-  let total = 0;
+  const resumo = calcularCarrinho(cart);
 
   cart.forEach((item, index) => {
-    const subtotal = item.preco * item.qty;
-    total += subtotal;
-    const precoFormatado = subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    text += `${index + 1}. *${item.qty}x ${item.nome}* — ${precoFormatado}\n`;
+    text += `${index + 1}. *${item.qty}x ${item.nome}* — ${brl(resumo.linhas[index].total)}\n`;
   });
 
-  const totalFormatado = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  if (resumo.cupom) {
+    text += `\n🏷️ Cupom ${resumo.cupom.codigo}: -${brl(resumo.desconto)}`;
+  }
+  const totalFormatado = brl(resumo.total);
   text += `\n💰 *Total do Pedido: ${totalFormatado}*\n\nPoderia me orientar sobre o envio das fotos e formas de pagamento?`;
 
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
@@ -242,9 +275,10 @@ export function openProductModal(produto) {
             <div class="modal-price-display">
               <span class="modal-current-price" id="modal-display-price">${produto.preco_formatado}</span>
               ${produto.preco_original_formatado ? `<span class="modal-original-price" id="modal-display-original">${produto.preco_original_formatado}</span>` : ''}
-              ${produto.desconto_badge ? `<span class="modal-discount">${produto.desconto_badge}</span>` : ''}
+              ${produto.desconto_badge ? `<span class="modal-discount" id="modal-display-discount">${produto.desconto_badge}</span>` : ''}
             </div>
             <small class="modal-unit-price" id="modal-unit-price" hidden></small>
+            ${faixasParaExibir(produto).length > 1 ? `<small class="modal-tiers">${faixasParaExibir(produto).map(f => `${f.rotulo}: <strong>${f.valor}</strong>`).join(' · ')}</small>` : ''}
           </div>
 
           <div class="modal-qty-group">
@@ -329,19 +363,24 @@ export function openProductModal(produto) {
   const priceEl = modal.querySelector('#modal-display-price');
   const originalEl = modal.querySelector('#modal-display-original');
   const unitEl = modal.querySelector('#modal-unit-price');
-  const brl = valor => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const discountEl = modal.querySelector('#modal-display-discount');
   const unidade = produto.unidade_label || 'un.';
 
   const refreshQty = () => {
     qtyInput.value = `${selectedQty} ${produto.unidade_label ? produto.unidade_label + (selectedQty > 1 ? 's' : '') : 'un.'}`;
-    priceEl.textContent = brl(produto.preco * selectedQty);
-    if (originalEl && produto.preco_original) originalEl.textContent = brl(produto.preco_original * selectedQty);
+    const calculo = calcularTotal(produto, selectedQty);
+    priceEl.textContent = brl(calculo.total);
+    if (originalEl && calculo.original) originalEl.textContent = brl(calculo.original);
+    if (discountEl) {
+      discountEl.textContent = `${calculo.desconto_pct}% OFF`;
+      discountEl.hidden = !calculo.desconto_pct;
+    }
     unitEl.hidden = selectedQty < 2;
-    unitEl.textContent = `${selectedQty} × ${brl(produto.preco)} (cada ${unidade})`;
+    unitEl.textContent = `${brl(calculo.porUnidade)} por ${unidade}`;
     refreshWppLink();
   };
 
-  refreshWppLink();
+  refreshQty();
 
   btnMinus.addEventListener('click', () => {
     if (selectedQty > 1) {
@@ -413,6 +452,7 @@ function addItemToCart(produto, qty = 1) {
 
 // ─── POPUP MODAL DO CARRINHO (DRAWER COMPLETO) ─────────────────────────────────
 let activeCartModal = null;
+let cartCouponMessage = '';
 
 export function openCartModal() {
   if (activeCartModal) {
@@ -427,8 +467,11 @@ export function openCartModal() {
   modal.setAttribute('aria-modal', 'true');
   modal.setAttribute('aria-label', 'Carrinho de Memórias');
 
-  const total = cart.reduce((acc, item) => acc + (item.preco * item.qty), 0);
-  const totalFormatado = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const resumo = calcularCarrinho(cart);
+  const totalFormatado = brl(resumo.total);
+  const subtotalFormatado = brl(resumo.subtotal);
+  const erroCupom = cartCouponMessage || resumo.erroCupom;
+  cartCouponMessage = '';
   const wppUrl = buildWhatsAppCartUrl();
 
   const emptyHtml = `
@@ -444,7 +487,7 @@ export function openCartModal() {
 
   const itemsHtml = `
     <div class="cart-items-list">
-      ${cart.map(item => `
+      ${cart.map((item, i) => `
         <div class="cart-item-row" data-id="${item.id}">
           <div class="cart-item-img">
             <img src="${item.imagem || 'assets/couple.jpg'}" alt="${item.nome}">
@@ -452,8 +495,8 @@ export function openCartModal() {
           <div class="cart-item-details">
             <h4>${item.nome}</h4>
             <p class="cart-item-description">${produtosData.find(p => p.id === item.id)?.detalhe_carrinho || "Personalizado com suas fotos"}</p>
-            <div class="cart-item-price">${(item.preco * item.qty).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</div>
-            ${item.qty > 1 ? `<small class="cart-item-unit">${item.qty} × ${item.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</small>` : ''}
+            <div class="cart-item-price">${brl(resumo.linhas[i].total)}</div>
+            ${item.qty > 1 ? `<small class="cart-item-unit">${brl(resumo.linhas[i].total / item.qty)} cada</small>` : ''}
           </div>
           <div class="cart-item-actions">
             <div class="cart-item-qty">
@@ -475,11 +518,18 @@ export function openCartModal() {
         <span><strong>Frete calculado pelo seu CEP</strong><small>Confirmamos a melhor opção de envio pelo WhatsApp.</small></span>
         <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
       </a>
+    <div class="cart-coupon">
+      ${resumo.cupom ? `
+        <div class="cart-coupon-applied"><span><i class="fa-solid fa-ticket" aria-hidden="true"></i> Cupom <strong>${resumo.cupom.codigo}</strong> aplicado</span><button type="button" id="btn-remove-coupon">Remover</button></div>` : `
+        <form id="cart-coupon-form" class="cart-coupon-form"><input type="text" id="cart-coupon-input" placeholder="Cupom de desconto" value="${getCouponCode()}" autocomplete="off" aria-label="Cupom de desconto"><button type="submit">Aplicar</button></form>`}
+      ${erroCupom ? `<p class="cart-coupon-error">${erroCupom}</p>` : ''}
+    </div>
     <div class="cart-summary">
       <div class="cart-summary-line">
         <span>Subtotal (${cart.reduce((acc, i) => acc + i.qty, 0)} produtos)</span>
-        <span>${totalFormatado}</span>
+        <span>${subtotalFormatado}</span>
       </div>
+      ${resumo.cupom ? `<div class="cart-summary-line cart-summary-discount"><span>Desconto (${resumo.cupom.codigo})</span><span>-${brl(resumo.desconto)}</span></div>` : ''}
       <div class="cart-summary-line">
         <span>Frete</span>
         <span>Calculado pelo seu CEP</span>
@@ -539,6 +589,25 @@ export function openCartModal() {
   modal.querySelector('#btn-continue-shopping')?.addEventListener('click', close);
   modal.addEventListener('click', (e) => {
     if (e.target === modal) close();
+  });
+
+  // Cupom de desconto
+  modal.querySelector('#cart-coupon-form')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const codigo = modal.querySelector('#cart-coupon-input').value.trim();
+    if (!codigo) return;
+    const teste = aplicarCupom(cupons, codigo, calcularCarrinho(getCart()).linhas);
+    if (teste.ok) {
+      setCouponCode(teste.cupom.codigo);
+    } else {
+      setCouponCode('');
+      cartCouponMessage = teste.erro;
+    }
+    openCartModal();
+  });
+  modal.querySelector('#btn-remove-coupon')?.addEventListener('click', () => {
+    setCouponCode('');
+    openCartModal();
   });
 
   // Ações nos itens do carrinho

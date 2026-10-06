@@ -3,6 +3,7 @@ import { resolve } from 'path';
 import fs from 'fs';
 import { htmlPartialsPlugin } from './build/html-partials.js';
 import { loadPosts, renderPostPage } from './build/posts.js';
+import { prepararProduto } from './src/js/pricing.js';
 import { buildFeatured, buildBlogCard, buildFilters } from './src/js/postCards.js';
 
 const POSTS_DIR = resolve(__dirname, 'blog');
@@ -73,7 +74,7 @@ function memoriarteStaticBuildPlugin() {
     transformIndexHtml(html) {
       const produtosPath = resolve(__dirname, 'src/data/produtos.json');
 
-      const produtos = JSON.parse(fs.readFileSync(produtosPath, 'utf-8'));
+      const produtos = JSON.parse(fs.readFileSync(produtosPath, 'utf-8')).map(prepararProduto);
       const posts = loadPosts(POSTS_DIR);
 
       let output = html;

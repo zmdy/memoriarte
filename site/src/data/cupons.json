@@ -1,0 +1,22 @@
+[
+  {
+    "codigo": "BEMVINDO10",
+    "descricao": "10% de desconto no pedido",
+    "tipo": "percentual",
+    "valor": 10,
+    "minimo": 0,
+    "validade": "2027-12-31",
+    "produtos": [],
+    "ativo": true
+  },
+  {
+    "codigo": "MEMORIA15",
+    "descricao": "R$ 15,00 de desconto em pedidos a partir de R$ 80,00",
+    "tipo": "fixo",
+    "valor": 15,
+    "minimo": 80,
+    "validade": "2027-12-31",
+    "produtos": [],
+    "ativo": true
+  }
+]
