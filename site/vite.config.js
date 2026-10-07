@@ -4,7 +4,8 @@ import fs from 'fs';
 import { htmlPartialsPlugin } from './build/html-partials.js';
 import { loadPosts, renderPostPage } from './build/posts.js';
 import { prepararProduto } from './src/js/pricing.js';
-import { headTags, organizationSchema, websiteSchema, breadcrumbSchema, productListSchema, blogSchema, sitemapXml, robotsTxt } from './build/seo.js';
+import { headTags, organizationSchema, websiteSchema, breadcrumbSchema, productListSchema, blogSchema, sitemapXml, robotsTxt, llmsTxt, loadPages } from './build/seo.js';
+import { aplicarTokens, DOCS_DIR } from './build/site-data.js';
 import { buildFeatured, buildBlogCard, buildFilters } from './src/js/postCards.js';
 
 const POSTS_DIR = resolve(__dirname, 'blog');
@@ -126,6 +127,56 @@ function memoriarteStaticBuildPlugin() {
 }
 
 
+// Substitui {{contato.*}} e {{site.*}} (src/docs/*.json) nos HTMLs, no build e no dev
+function memoriarteSiteDataPlugin() {
+  return {
+    name: 'memoriarte-site-data',
+    buildStart() {
+      for (const nome of fs.readdirSync(DOCS_DIR)) this.addWatchFile(resolve(DOCS_DIR, nome));
+    },
+    configureServer(server) {
+      server.watcher.add(DOCS_DIR);
+      server.watcher.on('change', file => {
+        if (file.startsWith(DOCS_DIR)) server.ws.send({ type: 'full-reload', path: '*' });
+      });
+    },
+    transformIndexHtml: { order: 'pre', handler: html => aplicarTokens(html) }
+  };
+}
+
+// sitemap.xml, robots.txt e llms.txt: gerados a partir das páginas (*.html), dos posts (blog/*.md) e dos produtos
+function memoriarteSiteFilesPlugin() {
+  const gerar = () => {
+    const pages = loadPages(__dirname);
+    const posts = loadPosts(POSTS_DIR);
+    const produtos = JSON.parse(fs.readFileSync(resolve(__dirname, 'src/data/produtos.json'), 'utf-8')).map(prepararProduto);
+    return {
+      'sitemap.xml': { type: 'application/xml', body: sitemapXml(pages, posts) },
+      'robots.txt': { type: 'text/plain', body: robotsTxt() },
+      'llms.txt': { type: 'text/plain', body: llmsTxt(pages, posts, produtos) }
+    };
+  };
+  let config;
+  return {
+    name: 'memoriarte-site-files',
+    configResolved(resolved) { config = resolved; },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const arquivo = gerar()[(req.url || '').split('?')[0].replace(/^\//, '')];
+        if (!arquivo) return next();
+        res.setHeader('Content-Type', arquivo.type + '; charset=utf-8');
+        res.end(arquivo.body);
+      });
+    },
+    closeBundle() {
+      if (config.command !== 'build') return;
+      const outDir = resolve(config.root, config.build.outDir);
+      for (const [nome, { body }] of Object.entries(gerar())) fs.writeFileSync(resolve(outDir, nome), body);
+      console.log('[memoriarte-site-files] sitemap.xml, robots.txt e llms.txt gerados');
+    }
+  };
+}
+
 // Injeta canonical, Open Graph, Twitter Cards e JSON-LD nas páginas principais (título e descrição vêm do próprio HTML)
 function memoriarteSeoPlugin() {
   const pegar = (html, re) => (re.exec(html)?.[1] || '').replace(/&amp;/g, '&');
@@ -205,8 +256,6 @@ function memoriartePostsPlugin() {
         fs.writeFileSync(resolve(outDir, 'blog', post.slug + '.html'), renderPostPage(template, post, relatedFor(post, posts)));
       }
       fs.rmSync(builtTemplate);
-      fs.writeFileSync(resolve(outDir, 'sitemap.xml'), sitemapXml(posts));
-      fs.writeFileSync(resolve(outDir, 'robots.txt'), robotsTxt());
       console.log('[memoriarte-posts] ' + posts.length + ' postagens geradas em dist/blog/');
     },
   };
@@ -215,7 +264,7 @@ function memoriartePostsPlugin() {
 export default defineConfig({
   root: '.',
   base: './',
-  plugins: [htmlPartialsPlugin(resolve(__dirname, 'src/partials')), memoriarteStaticBuildPlugin(), memoriarteSeoPlugin(), memoriartePostsPlugin()],
+  plugins: [htmlPartialsPlugin(resolve(__dirname, 'src/partials')), memoriarteSiteDataPlugin(), memoriarteStaticBuildPlugin(), memoriarteSeoPlugin(), memoriartePostsPlugin(), memoriarteSiteFilesPlugin()],
   build: {
     outDir: 'dist',
     rollupOptions: {

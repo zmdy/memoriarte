@@ -6,13 +6,14 @@
 
 import produtosBrutos from '../data/produtos.json';
 import cupons from '../data/cupons.json';
+import contato from '../docs/contato.json';
 import { brl, calcularTotal, prepararProduto, faixasParaExibir, aplicarCupom } from './pricing.js';
 
 // Preço unitário, preço original e selo de desconto são calculados a partir de `precos`
 const produtosData = produtosBrutos.map(prepararProduto);
 
-// WhatsApp oficial de atendimento do Ateliê Memoriarte (Belo Horizonte - MG)
-export const WHATSAPP_NUMBER = '5531999999999';
+// WhatsApp oficial de atendimento (editado em src/docs/contato.json)
+export const WHATSAPP_NUMBER = contato.whatsapp;
 
 // ─── Helpers do Carrinho no LocalStorage ────────────────────────────────────────
 export function getCart() {

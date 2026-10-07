@@ -6,13 +6,10 @@
           <a href="./" class="footer-brand-logo" aria-label="Ateliê Memoriarte — Início"><img src="logo-horizontal.svg" alt="Ateliê Memoriarte" width="705" height="83" loading="lazy"></a>
           <p class="footer-brand-desc">
             Transformamos fotografias e arquivos digitais em objetos que você pode tocar, sentir e reviver.
-            Produzido com cuidado e carinho em Belo Horizonte - MG.
+            Produzido com cuidado e carinho em {{contato.endereco}}.
           </p>
           <div class="footer-social" aria-label="Redes sociais do ateliê">
-            <a href="#" class="social-icon" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-            <a href="#" class="social-icon" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
-            <a href="#" class="social-icon" aria-label="Pinterest"><i class="fa-brands fa-pinterest"></i></a>
-            <a href="https://wa.me/5531999999999" class="social-icon" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i></a>
+            {{contato.redes_html}}
           </div>
         </div>
 
@@ -41,10 +38,11 @@
         <div class="footer-col">
           <h4>Atendimento</h4>
           <ul>
-            <li><a href="https://wa.me/5531999999999" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> Fale no WhatsApp</a></li>
+            <li><a href="{{contato.whatsapp_url}}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> Fale no WhatsApp</a></li>
             <li><a href="#">Prazos e Entregas</a></li>
             <li><a href="#">Garantia e Cuidados</a></li>
-            <li><a href="#">Belo Horizonte - MG</a></li>
+            {{contato.email_item}}
+            <li><span>{{contato.endereco}}</span></li>
           </ul>
         </div>
 

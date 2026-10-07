@@ -1,0 +1,23 @@
+{
+  "nome": "Ateliê Memoriarte",
+  "whatsapp": "5531999999999",
+  "whatsapp_mensagem": "Olá! Gostaria de falar com o Ateliê Memoriarte.",
+  "email": "",
+  "telefone": "",
+  "endereco": {
+    "rua": "",
+    "bairro": "",
+    "cidade": "Belo Horizonte",
+    "estado": "MG",
+    "cep": "",
+    "pais": "BR"
+  },
+  "horario_atendimento": "",
+  "redes": {
+    "instagram": "",
+    "tiktok": "",
+    "pinterest": "",
+    "facebook": "",
+    "youtube": ""
+  }
+}

@@ -70,11 +70,8 @@ O site está pronto para ser acessado diretamente pelo navegador através do ser
 ## 📱 Configuração do WhatsApp
 
 Para alterar o número de atendimento do WhatsApp:
-1. Abra `src/js/produtos.js`.
-2. Altere a constante `WHATSAPP_NUMBER`:
-   ```javascript
-   const WHATSAPP_NUMBER = '5531999999999'; // Seu DDI + DDD + Número
-   ```
+1. Abra `src/docs/contato.json`.
+2. Edite `whatsapp` em `src/docs/contato.json` (DDI + DDD + número, ex.: `5531999999999`).
 3. Execute `npm run build` para atualizar os arquivos de produção.
 
 ## Componentes HTML compartilhados
@@ -132,3 +129,17 @@ Parágrafos separados por linha em branco.
 - **Postagens:** `<title>`, descrição, canonical, Open Graph, `BlogPosting` e breadcrumb são gerados de cada `blog/<slug>.md`. Campos opcionais no front-matter: `seo_titulo`, `seo_descricao` e `atualizado` (AAAA-MM-DD, vira `dateModified`). Sem eles, usa título e resumo.
 - **Build:** gera `dist/sitemap.xml` (home, produtos, blog e cada post, com `lastmod`) e `dist/robots.txt` apontando para o sitemap.
 - **Boas práticas:** título com até ~60 caracteres, descrição entre 120 e 160, um único `<h1>` por página, `alt` nas imagens e a imagem de destaque do post usada no compartilhamento social.
+
+## Contato e dados do site (`src/docs/`)
+
+- `src/docs/contato.json`: WhatsApp, mensagem padrão, e-mail, telefone, endereço, horário e redes sociais (instagram, tiktok, pinterest, facebook, youtube). Campos vazios não aparecem no site (ex.: rede sem URL não gera ícone no rodapé).
+- `src/docs/site.json`: nome, domínio (`url`), descrição, idioma, imagem padrão e logo.
+- Os HTMLs usam tokens substituídos no `npm run build` e no `npm run dev`: `{{contato.whatsapp_url}}`, `{{contato.whatsapp_link}}` (com mensagem padrão), `{{contato.email}}`, `{{contato.endereco}}`, `{{contato.redes_html}}`, `{{site.url}}` etc. (lista em `build/site-data.js`). Nos posts, `cta_link: whatsapp` aponta para o WhatsApp do contato.
+- O mesmo JSON alimenta o JSON-LD (LocalBusiness) e o `llms.txt`.
+
+## sitemap.xml, robots.txt e llms.txt
+
+Gerados automaticamente a cada `npm run build` (em `dist/`) e servidos dinamicamente no `npm run dev`:
+- **Páginas:** todo `*.html` da raiz entra sozinho (título e descrição lidos do próprio HTML). Para tirar uma página, use `<meta name="robots" content="noindex">`.
+- **Posts:** todo `blog/*.md`. Front-matter opcional por post: `indexar: false` (noindex e fora do sitemap/llms), `sitemap_frequencia`, `sitemap_prioridade`, `atualizado` (lastmod) e `llms` (frase própria para o llms.txt).
+- **llms.txt:** resume o site (páginas, produtos com preço, posts e contatos).

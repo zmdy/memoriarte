@@ -13,6 +13,9 @@
  *   leitura_min: 5
  *   titulo_destaque: trecho do título realçado na hero
  *   seo_titulo / seo_descricao / atualizado (AAAA-MM-DD): opcionais, para <title>, meta description e dateModified
+ *   indexar: false → noindex e fora do sitemap/llms.txt
+ *   sitemap_frequencia (daily|weekly|monthly...) / sitemap_prioridade (0.1–1.0): opcionais
+ *   llms: frase própria para o llms.txt (padrão: resumo)
  *   destaque: true
  *   cta_eyebrow / cta_titulo (use *destaque*) / cta_texto / cta_botao / cta_link / cta_icone (opcionais)
  *   ---
@@ -62,6 +65,10 @@ export function parsePost(raw, slug) {
     seo_titulo: meta.seo_titulo || '',
     seo_descricao: meta.seo_descricao || '',
     atualizado: meta.atualizado || '',
+    indexar: meta.indexar !== 'false',
+    sitemap_frequencia: meta.sitemap_frequencia || '',
+    sitemap_prioridade: Number(meta.sitemap_prioridade) || 0,
+    llms: meta.llms || '',
     destaque: meta.destaque === 'true',
     cta: {
       eyebrow: meta.cta_eyebrow || 'Ateliê Memoriarte',

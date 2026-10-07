@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { resolve, basename } from 'node:path';
 import { parsePost, sortPosts, renderPostBody } from '../src/js/postParser.js';
+import { loadContato, whatsappUrl } from './site-data.js';
 import { headTags, postSchema, breadcrumbSchema, organizationSchema, truncate, escapeAttr, SITE_NAME } from './seo.js';
 
 /** Lê todos os blog/*.md (um arquivo por post) e devolve os posts do mais novo ao mais antigo. */
@@ -21,7 +22,8 @@ const escapeHtml = value => String(value)
  */
 /** Card final de CTA, vindo do front-matter do post (cta_*). */
 function renderCta(cta) {
-  const externo = /^https?:/.test(cta.link);
+  const link = cta.link === 'whatsapp' ? whatsappUrl(loadContato()) : cta.link;
+  const externo = /^https?:/.test(link);
   const titulo = escapeHtml(cta.titulo).replace(/\*(.+?)\*/g, '<span class="accent-text">$1</span>');
   return `<aside class="post-cta" aria-label="Chamada do Ateliê">
         <span class="post-cta-icon" aria-hidden="true"><i class="${escapeHtml(cta.icone)}"></i></span>
@@ -30,7 +32,7 @@ function renderCta(cta) {
           <h3 class="post-cta-title">${titulo}</h3>
           <p>${escapeHtml(cta.texto)}</p>
         </div>
-        <a href="${escapeHtml(cta.link)}" class="btn btn-primary"${externo ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escapeHtml(cta.botao)} <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="${escapeHtml(link)}" class="btn btn-primary"${externo ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escapeHtml(cta.botao)} <i class="fa-solid fa-arrow-right"></i></a>
       </aside>`;
 }
 
@@ -49,6 +51,7 @@ export function renderPostPage(template, post, relatedHtml) {
     image: post.imagem || undefined,
     imageAlt: post.titulo,
     type: 'article',
+    noindex: !post.indexar,
     extra: [
       `<meta property="article:published_time" content="${post.data}">`,
       `<meta property="article:modified_time" content="${post.atualizado || post.data}">`,
