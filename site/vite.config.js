@@ -4,6 +4,7 @@ import fs from 'fs';
 import { htmlPartialsPlugin } from './build/html-partials.js';
 import { loadPosts, renderPostPage } from './build/posts.js';
 import { prepararProduto } from './src/js/pricing.js';
+import { headTags, organizationSchema, websiteSchema, breadcrumbSchema, productListSchema, blogSchema, sitemapXml, robotsTxt } from './build/seo.js';
 import { buildFeatured, buildBlogCard, buildFilters } from './src/js/postCards.js';
 
 const POSTS_DIR = resolve(__dirname, 'blog');
@@ -125,6 +126,36 @@ function memoriarteStaticBuildPlugin() {
 }
 
 
+// Injeta canonical, Open Graph, Twitter Cards e JSON-LD nas páginas principais (título e descrição vêm do próprio HTML)
+function memoriarteSeoPlugin() {
+  const pegar = (html, re) => (re.exec(html)?.[1] || '').replace(/&amp;/g, '&');
+  return {
+    name: 'memoriarte-seo',
+    transformIndexHtml(html, ctx) {
+      const pagina = (ctx.filename || '').split(/[\\/]/).pop();
+      const title = pegar(html, /<title>([^<]*)<\/title>/);
+      const description = pegar(html, /<meta name="description" content="([^"]*)">/);
+      const posts = loadPosts(POSTS_DIR);
+      const produtos = JSON.parse(fs.readFileSync(resolve(__dirname, 'src/data/produtos.json'), 'utf-8')).map(prepararProduto);
+
+      const paginas = {
+        'index.html': { path: '', jsonLd: [organizationSchema(), websiteSchema()] },
+        'produtos.html': {
+          path: 'produtos',
+          jsonLd: [productListSchema(produtos), breadcrumbSchema([['Início', ''], ['Produtos', 'produtos']])]
+        },
+        'blog.html': {
+          path: 'blog',
+          jsonLd: [blogSchema(posts), breadcrumbSchema([['Início', ''], ['Blog', 'blog']])]
+        }
+      };
+      const cfg = paginas[pagina];
+      if (!cfg || !title) return html;
+      return html.replace('</head>', `  ${headTags({ title, description, ...cfg })}\n</head>`);
+    }
+  };
+}
+
 // Gera uma página estática por post (dist/blog/<slug>.html) a partir de post-template.html + blog/*.md
 function memoriartePostsPlugin() {
   let config;
@@ -174,6 +205,8 @@ function memoriartePostsPlugin() {
         fs.writeFileSync(resolve(outDir, 'blog', post.slug + '.html'), renderPostPage(template, post, relatedFor(post, posts)));
       }
       fs.rmSync(builtTemplate);
+      fs.writeFileSync(resolve(outDir, 'sitemap.xml'), sitemapXml(posts));
+      fs.writeFileSync(resolve(outDir, 'robots.txt'), robotsTxt());
       console.log('[memoriarte-posts] ' + posts.length + ' postagens geradas em dist/blog/');
     },
   };
@@ -182,7 +215,7 @@ function memoriartePostsPlugin() {
 export default defineConfig({
   root: '.',
   base: './',
-  plugins: [htmlPartialsPlugin(resolve(__dirname, 'src/partials')), memoriarteStaticBuildPlugin(), memoriartePostsPlugin()],
+  plugins: [htmlPartialsPlugin(resolve(__dirname, 'src/partials')), memoriarteStaticBuildPlugin(), memoriarteSeoPlugin(), memoriartePostsPlugin()],
   build: {
     outDir: 'dist',
     rollupOptions: {

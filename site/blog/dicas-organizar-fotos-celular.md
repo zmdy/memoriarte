@@ -1,5 +1,7 @@
 ---
 titulo: 5 passos para organizar as fotos do celular antes de imprimir
+seo_titulo: 5 Passos para Organizar as Fotos do Celular Antes de Imprimir
+seo_descricao: Aprenda a organizar as fotos do celular em 5 passos simples: triagem afetiva, pasta para revelar e rotina mensal para imprimir suas memórias sem estresse.
 titulo_destaque: organizar as fotos
 resumo: Chega de ter 10 mil fotos perdidas na galeria. Veja como fazer uma triagem afetiva sem estresse e mandar revelar com rapidez.
 categoria: Organização

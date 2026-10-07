@@ -1,5 +1,7 @@
 ---
 titulo: Para gráficas e ateliês: como acelerar sua produção com templates prontos
+seo_titulo: Templates para Gráficas e Ateliês | Ateliê Memoriarte
+seo_descricao: Kits e arquivos digitais, gabaritos de polaroids e ímãs e templates de alta resolução para gráficas rápidas, papelarias e ateliês produzirem mais rápido.
 titulo_destaque: templates prontos
 resumo: Dê mais agilidade ao seu negócio criativo com arquivos digitais, gabaritos e ilustrações em alta resolução desenvolvidos pelo Ateliê.
 categoria: Negócios

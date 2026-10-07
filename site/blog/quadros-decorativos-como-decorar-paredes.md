@@ -1,5 +1,7 @@
 ---
 titulo: Quadros decorativos: como criar uma parede galeria cheia de alma
+seo_titulo: Quadros Decorativos: Como Montar uma Parede Galeria | Memoriarte
+seo_descricao: Veja como montar uma parede galeria com quadros decorativos e fotos reais: molduras, composição e impressão fine art que não desbota com a luz.
 titulo_destaque: cheia de alma
 resumo: Transforme paredes frias e espaços vazios em galerias de boas lembranças que contam a história da sua família.
 categoria: Decoração

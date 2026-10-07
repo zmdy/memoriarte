@@ -5,13 +5,9 @@
   <!-- Páginas em /blog/<slug>: assets e links relativos partem da raiz do site -->
   <base href="../">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{titulo}} — Blog Memoriarte</title>
-  <meta name="description" content="{{resumo}}">
-  <meta property="og:type" content="article">
-  <meta property="og:title" content="{{titulo}}">
-  <meta property="og:description" content="{{resumo}}">
-  <meta property="article:published_time" content="{{data}}">
-  <meta property="article:section" content="{{categoria}}">
+  <title>{{seo_titulo}}</title>
+  <meta name="description" content="{{seo_descricao}}">
+  {{seo_head}}
 
   <!-- partial:head-assets -->
 </head>
@@ -22,7 +18,7 @@
     Não é uma página publicada: no `npm run build`, o plugin memoriarte-posts
     gera dist/blog/<slug>.html para cada arquivo de /blog/*.md usando este modelo.
     Placeholders (chaves duplas): titulo, resumo, categoria, data, data_formatada,
-    leitura_min, slug, titulo_html, imagem, capa, conteudo, cta e relacionados.
+    leitura_min, slug, titulo_html, seo_titulo, seo_descricao, seo_head, imagem, capa, conteudo, cta e relacionados.
   -->
 
   <!-- partial:scroll-progress -->

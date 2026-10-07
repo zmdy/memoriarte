@@ -12,6 +12,7 @@
  *   data: 2026-09-15
  *   leitura_min: 5
  *   titulo_destaque: trecho do título realçado na hero
+ *   seo_titulo / seo_descricao / atualizado (AAAA-MM-DD): opcionais, para <title>, meta description e dateModified
  *   destaque: true
  *   cta_eyebrow / cta_titulo (use *destaque*) / cta_texto / cta_botao / cta_link / cta_icone (opcionais)
  *   ---
@@ -58,6 +59,9 @@ export function parsePost(raw, slug) {
     data_formatada: formatDate(meta.data),
     leitura_min: Number(meta.leitura_min) || Math.max(1, Math.ceil(palavras / 200)),
     titulo_destaque: meta.titulo_destaque || '',
+    seo_titulo: meta.seo_titulo || '',
+    seo_descricao: meta.seo_descricao || '',
+    atualizado: meta.atualizado || '',
     destaque: meta.destaque === 'true',
     cta: {
       eyebrow: meta.cta_eyebrow || 'Ateliê Memoriarte',

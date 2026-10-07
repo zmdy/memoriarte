@@ -1,5 +1,7 @@
 ---
 titulo: Como criar um álbum de fotos personalizado que conta a sua história
+seo_titulo: Como Criar um Álbum de Fotos Personalizado | Ateliê Memoriarte
+seo_descricao: Passo a passo para criar um álbum de fotos personalizado: escolha a narrativa, selecione as melhores fotos e transforme memórias digitais em um álbum físico.
 titulo_destaque: conta a sua história
 resumo: Descubra como transformar suas fotos digitais em um álbum físico cheio de significado, afeto e memórias palpáveis.
 categoria: Tutoriais

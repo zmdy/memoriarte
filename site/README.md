@@ -124,3 +124,11 @@ Parágrafos separados por linha em branco.
 - `npm run build` gera `dist/blog/<slug>.html` para cada post (plugin `memoriarte-posts` em `vite.config.js`); o archive, a home e os relacionados leem os mesmos arquivos.
 - Posts são ordenados por `data` (mais recente primeiro); `data_formatada` é calculada.
 - `.htaccess`: `/blog/<slug>` serve `dist/blog/<slug>.html`; links antigos `post?slug=x` redirecionam (301) para `/blog/x`; os `.md` não são servidos.
+
+## SEO
+
+- **Domínio:** gere o build com o domínio real para canonicals, Open Graph e sitemap: `SITE_URL=https://www.seudominio.com.br npm run build` (padrão atual: `https://www.memoriarte.com.br`, definido em `build/seo.js`).
+- **Páginas principais:** `<title>` e `meta description` ficam no HTML de cada página; o plugin `memoriarte-seo` injeta canonical, robots, Open Graph, Twitter Cards e JSON-LD (LocalBusiness + WebSite na home, ItemList de Product em produtos, Blog no arquivo, BreadcrumbList).
+- **Postagens:** `<title>`, descrição, canonical, Open Graph, `BlogPosting` e breadcrumb são gerados de cada `blog/<slug>.md`. Campos opcionais no front-matter: `seo_titulo`, `seo_descricao` e `atualizado` (AAAA-MM-DD, vira `dateModified`). Sem eles, usa título e resumo.
+- **Build:** gera `dist/sitemap.xml` (home, produtos, blog e cada post, com `lastmod`) e `dist/robots.txt` apontando para o sitemap.
+- **Boas práticas:** título com até ~60 caracteres, descrição entre 120 e 160, um único `<h1>` por página, `alt` nas imagens e a imagem de destaque do post usada no compartilhamento social.

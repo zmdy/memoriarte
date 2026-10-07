@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { resolve, basename } from 'node:path';
 import { parsePost, sortPosts, renderPostBody } from '../src/js/postParser.js';
+import { headTags, postSchema, breadcrumbSchema, organizationSchema, truncate, escapeAttr, SITE_NAME } from './seo.js';
 
 /** Lê todos os blog/*.md (um arquivo por post) e devolve os posts do mais novo ao mais antigo. */
 export function loadPosts(directory) {
@@ -39,7 +40,30 @@ export function renderPostPage(template, post, relatedHtml) {
     : '';
   const destaque = post.titulo_destaque ? escapeHtml(post.titulo_destaque) : escapeHtml(post.titulo.split(' ').slice(-1)[0]);
   const tituloHtml = escapeHtml(post.titulo).replace(destaque, `<span class="accent-text">${destaque}</span>`);
+  const titulo = post.seo_titulo || (`${post.titulo} | ${SITE_NAME}`.length <= 65 ? `${post.titulo} | ${SITE_NAME}` : post.titulo);
+  const descricao = truncate(post.seo_descricao || post.resumo);
+  const seoHead = headTags({
+    title: titulo,
+    description: descricao,
+    path: `blog/${post.slug}`,
+    image: post.imagem || undefined,
+    imageAlt: post.titulo,
+    type: 'article',
+    extra: [
+      `<meta property="article:published_time" content="${post.data}">`,
+      `<meta property="article:modified_time" content="${post.atualizado || post.data}">`,
+      `<meta property="article:section" content="${escapeAttr(post.categoria)}">`,
+      ...post.tags.map(t => `<meta property="article:tag" content="${escapeAttr(t)}">`)
+    ].join('\n  '),
+    jsonLd: [
+      postSchema(post),
+      breadcrumbSchema([['Início', ''], ['Blog', 'blog'], [post.titulo, `blog/${post.slug}`]])
+    ]
+  });
   const html = {
+    seo_titulo: escapeHtml(titulo),
+    seo_descricao: escapeHtml(descricao),
+    seo_head: seoHead,
     titulo_html: tituloHtml,
     capa,
     cta: renderCta(post.cta),
