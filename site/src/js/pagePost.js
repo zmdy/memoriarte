@@ -4,6 +4,7 @@
  */
 
 import '../css/style.css';
+import { initAnimations } from './animations.js';
 import {
   initScrollProgress,
   initStickyHeader,
@@ -27,3 +28,4 @@ bindCartTriggers();
 updateHeaderWhatsAppLinks();
 
 requestAnimationFrame(() => initReveal());
+initAnimations();

@@ -3,6 +3,7 @@
  */
 
 import '../css/style.css';
+import { initAnimations } from './animations.js';
 import {
   initScrollProgress,
   initStickyHeader,
@@ -47,3 +48,4 @@ filterBtns.forEach(btn => {
 });
 
 requestAnimationFrame(() => initReveal());
+initAnimations();

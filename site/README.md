@@ -143,3 +143,11 @@ Gerados automaticamente a cada `npm run build` (em `dist/`) e servidos dinamicam
 - **Páginas:** todo `*.html` da raiz entra sozinho (título e descrição lidos do próprio HTML). Para tirar uma página, use `<meta name="robots" content="noindex">`.
 - **Posts:** todo `blog/*.md`. Front-matter opcional por post: `indexar: false` (noindex e fora do sitemap/llms), `sitemap_frequencia`, `sitemap_prioridade`, `atualizado` (lastmod) e `llms` (frase própria para o llms.txt).
 - **llms.txt:** resume o site (páginas, produtos com preço, posts e contatos).
+
+## Animações (Aurora)
+
+Usa o [Aurora](https://github.com/zmdy/aurora) (MIT; builds e licença em `src/vendor/aurora/`), iniciado por `src/js/animations.js` em todas as páginas:
+- **Hero da home:** Animated Headline do tipo `blur`. A palavra rotativa usa Fraunces e o texto antes/depois segue em Outfit. Para trocar as palavras, edite `data-headline-phrases` (uma por linha, separadas por `&#10;`) e `data-headline-before`/`data-headline-after` no `<span class="hero-headline">` do `index.html`.
+- **Títulos** (`.section-title`, `.post-hero-title`): Text `blur-reveal`, palavra a palavra. **Textos de apoio** (`.section-subtitle`, `.hero-desc`, `.post-hero-subtitle`): Text `clip-wrap`. Depois da animação o markup original é restaurado (SEO e acessibilidade).
+- **Seções, grades e rodapé:** Animate Children (`fade` com subida suave e entrada em sequência), ao rolar a página.
+- Ajustes (efeito, duração, stagger, seletores) ficam no topo de `src/js/animations.js`. Com `prefers-reduced-motion` as animações são desligadas.

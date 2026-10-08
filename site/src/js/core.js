@@ -86,20 +86,10 @@ export function initActiveNav() {
 }
 
 // ─── Animação de Entrada dos Elementos (Reveal) ────────────────────────────────
+// As entradas animadas ficam com o Aurora (src/js/animations.js); aqui os .reveal
+// apenas ficam visíveis (também é o fallback quando o JS de animação não carrega).
 export function initReveal() {
-  const els = document.querySelectorAll('.reveal');
-  if (!els.length) return;
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry, i) => {
-      if (entry.isIntersecting) {
-        setTimeout(() => entry.target.classList.add('visible'), i * 50);
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.1 });
-
-  els.forEach(el => observer.observe(el));
+  document.querySelectorAll('.reveal:not(.visible)').forEach(el => el.classList.add('visible'));
 }
 
 // ─── Rotador de Palavras na Hero ───────────────────────────────────────────────

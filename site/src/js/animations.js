@@ -1,0 +1,167 @@
+/**
+ * Memoriarte — Animações (Aurora, MIT: https://github.com/zmdy/aurora)
+ *
+ * - Hero da home: Animated Headline "blur" (palavra rotativa em Fraunces; texto ao redor em Outfit).
+ * - Títulos: Text "blur-reveal" (palavra a palavra, desfoque → nítido).
+ * - Textos de apoio (subtítulos e descrições): Text "clip-wrap" (palavras sobem de uma máscara).
+ * - Seções: Animate Children (fade + subida suave, em sequência) em cada bloco e card.
+ *
+ * Os módulos de texto quebram o conteúdo em <span>s; depois que a animação termina o markup
+ * original é restaurado, então o HTML final (SEO e leitores de tela) fica intacto.
+ */
+
+import './aurora-config.js';
+import '../vendor/aurora/aurora.core.min.js';
+import '../vendor/aurora/aurora.text.min.js';
+import '../vendor/aurora/aurora.children.min.js';
+import '../vendor/aurora/aurora.headline.min.js';
+import '../vendor/aurora/animated-headline.js';
+import '../vendor/aurora/animated-headline.css';
+
+const TITLE_SEL = '.section-title, .post-hero-title';
+const LEAD_SEL = '.section-subtitle, .hero-desc, .post-hero-subtitle';
+const TEXT_SEL = `${TITLE_SEL}, ${LEAD_SEL}, .hero-title`;
+const GRID_SEL = '.products-grid, .blog-grid, .related-grid, .highlights-grid, .stats-grid, .blog-featured, .blog-featured-side, .footer-grid';
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const palavras = el => el.textContent.trim().split(/\s+/).filter(Boolean).length;
+
+// ─── Hero: Animated Headline (blur) ────────────────────────────────────────────
+function initHeroHeadline() {
+  document.querySelectorAll('[data-headline-phrases]').forEach(el => {
+    window.Aurora.headline(el, {
+      effect: 'blur',
+      hold: 2600,
+      beforeText: el.dataset.headlineBefore || '',
+      afterText: el.dataset.headlineAfter || '',
+      phrases: el.dataset.headlinePhrases
+    });
+  });
+}
+
+// ─── Textos: blur-reveal (títulos) e clip-wrap (apoio) ─────────────────────────
+/**
+ * O módulo de texto "achata" o conteúdo do elemento (perderia o itálico Fraunces dos
+ * <span class="accent-text">). Por isso cada trecho do título é animado separadamente:
+ * nós de texto ganham um <span> próprio e os spans existentes são usados como estão.
+ */
+function segmentos(el) {
+  const criados = [];
+  const alvos = [];
+  Array.from(el.childNodes).forEach(no => {
+    if (no.nodeType === Node.TEXT_NODE && no.textContent.trim()) {
+      const [, ini, miolo, fim] = no.textContent.match(/^(\s*)([\s\S]*?)(\s*)$/);
+      const span = document.createElement('span');
+      span.textContent = miolo;
+      const frag = document.createDocumentFragment();
+      if (ini) frag.append(ini);
+      frag.append(span);
+      if (fim) frag.append(fim);
+      el.replaceChild(frag, no);
+      criados.push(span);
+      alvos.push(span);
+    } else if (no.nodeType === Node.ELEMENT_NODE && no.tagName !== 'BR') {
+      alvos.push(no);
+    }
+  });
+  return { alvos, criados };
+}
+
+function animarTexto(el, perfil) {
+  el.style.opacity = '0';
+  let rodou = false;
+
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(e => e.isIntersecting) || rodou) return;
+    rodou = true;
+    observer.disconnect();
+
+    const { alvos, criados } = segmentos(el);
+    const instancias = [];
+    let antes = 0;
+    try {
+      alvos.forEach(alvo => {
+        instancias.push(window.Aurora.text(alvo, {
+          ...perfil.opcoes,
+          split: 'words',
+          trigger: 'load',
+          delay: (perfil.opcoes.delay || 0) + antes * perfil.opcoes.stagger
+        }));
+        antes += palavras(alvo);
+      });
+    } catch (erro) {
+      console.warn('[animations] texto sem animação:', erro);
+    }
+    el.style.opacity = '';
+
+    // Restaura o markup original depois de terminar.
+    const total = perfil.opcoes.duration + (perfil.opcoes.delay || 0) + antes * perfil.opcoes.stagger + 400;
+    setTimeout(() => {
+      instancias.forEach(i => { try { i.destroy(); } catch { /* já restaurado */ } });
+      criados.forEach(span => span.replaceWith(...span.childNodes));
+      el.normalize();
+    }, total);
+  }, { threshold: 0.2, rootMargin: '0px 0px -30px 0px' });
+
+  observer.observe(el);
+}
+
+const PERFIL_TITULO = { opcoes: { effect: 'blur-reveal', duration: 900, stagger: 70 } };
+const PERFIL_APOIO = { opcoes: { effect: 'clip-wrap', direction: 'down', duration: 700, stagger: 22, delay: 150 } };
+
+function initTextos() {
+  document.querySelectorAll(TITLE_SEL).forEach(el => animarTexto(el, PERFIL_TITULO));
+  document.querySelectorAll(LEAD_SEL).forEach(el => animarTexto(el, PERFIL_APOIO));
+}
+
+// ─── Seções: Animate Children ──────────────────────────────────────────────────
+/**
+ * Anima os filhos diretos de `root`. Filhos que já têm animação de texto ficam de fora;
+ * grades e blocos que contêm títulos animam os próprios filhos (cards em sequência).
+ */
+function animarFilhos(root, { stagger = 110, distance = 28 } = {}) {
+  if (!root || root.dataset.animFilhos) return;
+  root.dataset.animFilhos = '1';
+
+  let temAlvo = false;
+  Array.from(root.children).forEach(filho => {
+    if (filho.matches(TEXT_SEL)) {
+      filho.classList.add('aurora-skip');
+    } else if (filho.matches(GRID_SEL)) {
+      filho.classList.add('aurora-skip');
+      animarFilhos(filho, { stagger: 120 });
+    } else if (filho.querySelector(TEXT_SEL)) {
+      filho.classList.add('aurora-skip');
+      animarFilhos(filho, { stagger: 100 });
+    } else {
+      temAlvo = true;
+    }
+  });
+  if (!temAlvo) return;
+
+  window.Aurora.children(root, {
+    animation: 'fade',
+    direction: 'up',
+    distance,
+    duration: 800,
+    stagger,
+    selector: ':scope > :not(.aurora-skip)',
+    threshold: 0.1,
+    trigger: 'scroll'
+  });
+}
+
+function initSecoes() {
+  document.querySelectorAll('main > section').forEach(secao => {
+    animarFilhos(secao.querySelector(':scope > .container') || secao);
+  });
+  document.querySelectorAll('.site-footer > .container').forEach(c => animarFilhos(c, { stagger: 90, distance: 20 }));
+}
+
+export function initAnimations() {
+  if (!window.Aurora) return;
+  initHeroHeadline();
+  if (prefersReducedMotion()) return;
+  initTextos();
+  initSecoes();
+}

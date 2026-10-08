@@ -276,6 +276,8 @@ export default defineConfig({
       },
     },
   },
+  // O CSS importa imagens de ../assets (pasta do repositório): libera no dev server
+  server: { fs: { allow: ['..'] } },
   resolve: {
     alias: {
       '@': resolve(__dirname, 'src'),

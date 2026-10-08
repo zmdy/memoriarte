@@ -479,6 +479,15 @@ nav ul li a.active {
   margin-bottom: 22px;
 }
 
+/* Hero: palavra rotativa (Animated Headline blur) em Fraunces; o texto ao redor segue em Outfit */
+.hero-headline via-animated-headline {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: normal;
+}
+
 .hero-desc {
   font-size: 17.5px;
   color: var(--text-muted);
