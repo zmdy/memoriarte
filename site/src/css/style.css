@@ -474,12 +474,22 @@ nav ul li a.active {
 
 .hero-title {
   font-size: clamp(2.4rem, 4.6vw, 3.6rem);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.18;
   margin-bottom: 22px;
 }
 
-/* Hero: palavra rotativa (Animated Headline blur) em Fraunces; o texto ao redor segue em Outfit */
+/* Hero (Animated Headline roll): o efeito usa <via-animated-stagger-headline> e anima cada letra (.letter).
+   Padrões do componente: entrada .55s e saída .55s. A pausa entre palavras é a opção `hold` e o intervalo entre
+   letras é `delay` (src/js/animations.js). */
+.hero-headline via-animated-stagger-headline[animation=roll] .letter:not([hidden]) {
+  animation-duration: .5s;
+}
+.hero-headline via-animated-stagger-headline[animation=roll] b[hidden].is-leaving .letter[hidden] {
+  animation-duration: .5s;
+}
+
+/* Hero: palavra rotativa (Animated Headline) em Fraunces; o texto ao redor segue em Outfit */
 .hero-headline via-animated-headline {
   font-family: var(--font-accent);
   font-style: italic;
@@ -487,6 +497,12 @@ nav ul li a.active {
   color: var(--accent);
   letter-spacing: normal;
 }
+
+/* As frases são <b>, que o navegador deixa em negrito: herdam o peso do headline */
+.hero-headline b { font-weight: inherit; }
+
+/* "para sempre." — a regra compartilhada dos destaques usa peso 500 */
+.hero-title .accent-text { font-weight: 400; }
 
 .hero-desc {
   font-size: 17.5px;

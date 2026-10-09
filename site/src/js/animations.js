@@ -30,8 +30,8 @@ const palavras = el => el.textContent.trim().split(/\s+/).filter(Boolean).length
 function initHeroHeadline() {
   document.querySelectorAll('[data-headline-phrases]').forEach(el => {
     window.Aurora.headline(el, {
-      effect: 'blur',
-      hold: 2600,
+      effect: 'roll',
+      hold: 3500,
       beforeText: el.dataset.headlineBefore || '',
       afterText: el.dataset.headlineAfter || '',
       phrases: el.dataset.headlinePhrases
@@ -45,7 +45,7 @@ function initHeroHeadline() {
  * <span class="accent-text">). Por isso cada trecho do título é animado separadamente:
  * nós de texto ganham um <span> próprio e os spans existentes são usados como estão.
  */
-function segmentos(el) {
+function segmentos(el, ignorar) {
   const criados = [];
   const alvos = [];
   Array.from(el.childNodes).forEach(no => {
@@ -62,25 +62,31 @@ function segmentos(el) {
       alvos.push(span);
     } else if (no.nodeType === Node.ELEMENT_NODE && no.tagName !== 'BR') {
       alvos.push(no);
+      // `ignorar` fica na ordem do texto, mas não passa pelo módulo de texto
+      if (ignorar && no.matches(ignorar)) no.dataset.animIgnorar = '1';
     }
   });
   return { alvos, criados };
 }
 
 function animarTexto(el, perfil) {
-  el.style.opacity = '0';
   let rodou = false;
 
-  const observer = new IntersectionObserver(entries => {
-    if (!entries.some(e => e.isIntersecting) || rodou) return;
+  const executar = () => {
+    if (rodou) return;
     rodou = true;
-    observer.disconnect();
 
-    const { alvos, criados } = segmentos(el);
+    const { alvos, criados } = segmentos(el, perfil.ignorar);
     const instancias = [];
     let antes = 0;
     try {
       alvos.forEach(alvo => {
+        if (alvo.dataset.animIgnorar) {
+          delete alvo.dataset.animIgnorar;
+          perfil.aoIgnorado?.(alvo, (perfil.opcoes.delay || 0) + antes * perfil.opcoes.stagger);
+          antes += 1;
+          return;
+        }
         instancias.push(window.Aurora.text(alvo, {
           ...perfil.opcoes,
           split: 'words',
@@ -101,6 +107,19 @@ function animarTexto(el, perfil) {
       criados.forEach(span => span.replaceWith(...span.childNodes));
       el.normalize();
     }, total);
+  };
+
+  // Hero: entra assim que a página carrega. Demais textos: ao rolar até eles.
+  if (perfil.imediato) {
+    executar();
+    return;
+  }
+
+  el.style.opacity = '0';
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(e => e.isIntersecting)) return;
+    observer.disconnect();
+    executar();
   }, { threshold: 0.2, rootMargin: '0px 0px -30px 0px' });
 
   observer.observe(el);
@@ -109,7 +128,32 @@ function animarTexto(el, perfil) {
 const PERFIL_TITULO = { opcoes: { effect: 'blur-reveal', duration: 900, stagger: 70 } };
 const PERFIL_APOIO = { opcoes: { effect: 'clip-wrap', direction: 'down', duration: 700, stagger: 22, delay: 150 } };
 
+/**
+ * <h1> da hero inteiro com a entrada Text "scale-in" (só na entrada). O texto fixo passa pelo módulo
+ * de texto; a frase rotativa (Animated Headline) não pode ser reescrita por ele, então recebe a mesma
+ * entrada (escala 0.2 → 1 com leve ultrapassagem) via Web Animations API, na mesma cadência.
+ */
+const PERFIL_HERO = {
+  imediato: true,
+  ignorar: '.hero-headline',
+  opcoes: { effect: 'scale-in', duration: 900, stagger: 90, delay: 100 },
+  aoIgnorado(frase, delay) {
+    frase.style.display = 'inline-block';
+    frase.animate(
+      [{ opacity: 0, transform: 'scale(0.2)' }, { opacity: 1, transform: 'scale(1)' }],
+      { duration: 900, delay, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', fill: 'backwards' }
+    );
+    setTimeout(() => { frase.style.display = ''; }, 900 + delay + 100);
+  }
+};
+
+function initTituloHero() {
+  const h1 = document.querySelector('.hero-title');
+  if (h1) animarTexto(h1, PERFIL_HERO);
+}
+
 function initTextos() {
+  initTituloHero();
   document.querySelectorAll(TITLE_SEL).forEach(el => animarTexto(el, PERFIL_TITULO));
   document.querySelectorAll(LEAD_SEL).forEach(el => animarTexto(el, PERFIL_APOIO));
 }
