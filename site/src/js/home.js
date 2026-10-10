@@ -9,8 +9,7 @@ import {
   initStickyHeader,
   initMobileNav,
   initActiveNav,
-  initReveal,
-  initCounters
+  initReveal
 } from './core.js';
 import {
   renderProdutos,
@@ -36,9 +35,6 @@ renderProdutos('#home-products-grid', { limite: 6 });
 
 // Renderiza ou hidrata 3 posts recentes no Blog
 renderPosts('#home-blog-grid', { limite: 3 });
-
-// Animação dos contadores (+1.500 clientes, +10 mil fotos)
-initCounters();
 
 // Revelação suave dos elementos no scroll
 requestAnimationFrame(() => initReveal());

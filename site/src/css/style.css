@@ -525,6 +525,10 @@ nav ul li a.active {
   border-top: 1px solid var(--border-color);
 }
 
+/* Contadores Aurora: o componente apara espaços dos prefixos/sufixos, então o espaçamento vem daqui */
+[data-counter-gap="suffix"] .ah-value + .ah-affix { margin-left: .25em; }
+[data-counter-gap="prefix"] .ah-affix:first-child { margin-right: .25em; }
+
 .hero-stat-num {
   font-size: 2.1rem;
   font-weight: 700;

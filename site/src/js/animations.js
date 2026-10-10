@@ -15,6 +15,7 @@ import '../vendor/aurora/aurora.core.min.js';
 import '../vendor/aurora/aurora.text.min.js';
 import '../vendor/aurora/aurora.children.min.js';
 import '../vendor/aurora/aurora.headline.min.js';
+import '../vendor/aurora/aurora.counter.min.js';
 import '../vendor/aurora/animated-headline.js';
 import '../vendor/aurora/animated-headline.css';
 
@@ -203,10 +204,34 @@ function initSecoes() {
   document.querySelectorAll('.site-footer > .container').forEach(c => animarFilhos(c, { stagger: 90, distance: 20 }));
 }
 
+// ─── Contadores: Aurora Counter (progress) com "roll the digits" ───────────────
+/**
+ * Números das métricas da home. O HTML já traz o valor final (SEO e sem JS); aqui cada um vira
+ * um contador que conta de 0 até o valor, girando os dígitos, quando entra na tela.
+ * Atributos: data-counter-to, data-counter-prefix, data-counter-suffix, data-counter-decimals, data-counter-locale.
+ */
+function initContadores() {
+  document.querySelectorAll('[data-counter-to]').forEach(el => {
+    window.Aurora.counter(el, {
+      kind: 'progress',
+      from: 0,
+      to: Number(el.dataset.counterTo),
+      decimals: Number(el.dataset.counterDecimals || 0),
+      prefix: el.dataset.counterPrefix || '',
+      suffix: el.dataset.counterSuffix || '',
+      locale: el.dataset.counterLocale || 'pt-BR',
+      roll: true,          // "Roll the digits": cada dígito gira até o seguinte
+      trigger: 'view',     // começa quando o número aparece na tela
+      duration: 1800
+    });
+  });
+}
+
 export function initAnimations() {
   if (!window.Aurora) return;
   initHeroHeadline();
   if (prefersReducedMotion()) return;
+  initContadores();
   initTextos();
   initSecoes();
 }
