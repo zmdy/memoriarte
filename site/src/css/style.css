@@ -479,15 +479,8 @@ nav ul li a.active {
   margin-bottom: 22px;
 }
 
-/* Hero (Animated Headline roll): o efeito usa <via-animated-stagger-headline> e anima cada letra (.letter).
-   Padrões do componente: entrada .55s e saída .55s. A pausa entre palavras é a opção `hold` e o intervalo entre
-   letras é `delay` (src/js/animations.js). */
-.hero-headline via-animated-stagger-headline[animation=roll] .letter:not([hidden]) {
-  animation-duration: .5s;
-}
-.hero-headline via-animated-stagger-headline[animation=roll] b[hidden].is-leaving .letter[hidden] {
-  animation-duration: .5s;
-}
+/* A velocidade da troca de frases do hero é a opção `transition` do Aurora (src/js/animations.js),
+   não precisa mais sobrescrever animation-duration aqui. */
 
 /* Hero: palavra rotativa (Animated Headline) em Fraunces; o texto ao redor segue em Outfit */
 .hero-headline via-animated-headline {

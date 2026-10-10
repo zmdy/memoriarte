@@ -151,3 +151,5 @@ Usa o [Aurora](https://github.com/zmdy/aurora) (MIT; builds e licença em `src/v
 - **Títulos** (`.section-title`, `.post-hero-title`): Text `blur-reveal`, palavra a palavra. **Textos de apoio** (`.section-subtitle`, `.hero-desc`, `.post-hero-subtitle`): Text `clip-wrap`. Depois da animação o markup original é restaurado (SEO e acessibilidade).
 - **Seções, grades e rodapé:** Animate Children (`fade` com subida suave e entrada em sequência), ao rolar a página.
 - Ajustes (efeito, duração, stagger, seletores) ficam no topo de `src/js/animations.js`. Com `prefers-reduced-motion` as animações são desligadas.
+
+> **Velocidade do headline da hero:** `hold` (tempo parada) e `transition` (duração da troca, em ms; `0` = ritmo padrão do efeito) em `initHeroHeadline`, `src/js/animations.js`. O Aurora é atualizado copiando de `docs/` do branch `dev` para `src/vendor/aurora/`.

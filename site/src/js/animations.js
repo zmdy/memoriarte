@@ -31,7 +31,8 @@ function initHeroHeadline() {
   document.querySelectorAll('[data-headline-phrases]').forEach(el => {
     window.Aurora.headline(el, {
       effect: 'roll',
-      hold: 3500,
+      hold: 3500,          // tempo com a frase parada (ms)
+      transition: 600,     // duração da troca de uma frase para a outra (ms); 0 = ritmo padrão do efeito
       beforeText: el.dataset.headlineBefore || '',
       afterText: el.dataset.headlineAfter || '',
       phrases: el.dataset.headlinePhrases
