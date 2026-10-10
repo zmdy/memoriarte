@@ -2,6 +2,19 @@
   "nome": "Ateliê Memoriarte",
   "whatsapp": "5531999999999",
   "whatsapp_mensagem": "Olá! Gostaria de falar com o Ateliê Memoriarte.",
+  "formulario_whatsapp": {
+    "interesse_carrinho": "Quero comprar esses itens",
+    "interesses": [
+      "Revelação de fotos",
+      "Foto-ímãs",
+      "Ímãs 3D",
+      "Álbuns de fotos",
+      "Quadros decorativos",
+      "Journals",
+      "Arquivos para gráficas e ateliês",
+      "Outro assunto"
+    ]
+  },
   "email": "",
   "telefone": "",
   "endereco": {

@@ -69,7 +69,7 @@ export function calcularCarrinho(cart) {
 }
 
 // ─── Gerador da Mensagem de WhatsApp com TODO o Carrinho ────────────────────────
-export function buildWhatsAppCartUrl(extraItem = null) {
+export function buildWhatsAppCartUrl(extraItem = null, lead = null) {
   let cart = getCart().map(item => ({ ...item }));
 
   // Se houver um item extra (ex: clicou em comprar direto no modal do produto)
@@ -90,7 +90,7 @@ export function buildWhatsAppCartUrl(extraItem = null) {
 
   const resumo = calcularCarrinho(cart);
   const linhas = [
-    'Olá Ateliê Memoriarte! Gostaria de fazer meu pedido com os itens do meu carrinho:',
+    ...(lead ? leadLinhas(lead) : ['Olá Ateliê Memoriarte! Gostaria de fazer meu pedido com os itens do meu carrinho:']),
     '',
     ...cart.map((item, index) => `${index + 1}. *${item.qty}x ${item.nome}* — ${brl(resumo.linhas[index].total)}`),
     ''
@@ -106,8 +106,145 @@ export function buildWhatsAppCartUrl(extraItem = null) {
 }
 
 // Cada linha vira um parágrafo: %0A = quebra de linha; linha vazia ('') gera %0A%0A (linha em branco).
-function buildWhatsAppUrl(linhas) {
+export function buildWhatsAppUrl(linhas) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${linhas.map(encodeURIComponent).join('%0A')}`;
+}
+
+// ─── Formulário de identificação antes de abrir o WhatsApp ─────────────────────
+const LEAD_KEY = 'memoriarte_lead';
+const formularioWpp = contato.formulario_whatsapp || {};
+const INTERESSES = formularioWpp.interesses || ['Outro assunto'];
+const INTERESSE_CARRINHO = formularioWpp.interesse_carrinho || 'Quero comprar esses itens';
+
+function leadLinhas(lead) {
+  return [
+    `Olá Ateliê Memoriarte! Meu nome é ${lead.nome}.`,
+    `Meu WhatsApp: ${lead.whatsapp}`,
+    `Tenho interesse em: ${lead.interesse}`
+  ];
+}
+
+function lerLeadSalvo() {
+  try { return JSON.parse(localStorage.getItem(LEAD_KEY) || '{}'); } catch { return {}; }
+}
+
+function mascaraTelefone(valor) {
+  const d = valor.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '').slice(0, 11);
+  if (d.length <= 2) return d ? `(${d}` : '';
+  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+
+let activeLeadModal = null;
+
+/**
+ * Popup com nome, WhatsApp e interesse. `contexto`:
+ *  - 'geral': botão flutuante / menu — o interesse é escolhido na lista;
+ *  - 'carrinho': "Continuar pedido" — já vem "Quero comprar esses itens" e a mensagem leva os itens.
+ */
+export function openLeadModal(contexto = 'geral') {
+  if (activeLeadModal) activeLeadModal.remove();
+  const salvo = lerLeadSalvo();
+  const doCarrinho = contexto === 'carrinho';
+  const opcoes = doCarrinho ? [INTERESSE_CARRINHO, ...INTERESSES] : INTERESSES;
+
+  const modal = document.createElement('div');
+  modal.className = 'modal-overlay';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'lead-title');
+  modal.innerHTML = `
+    <div class="modal-box-lead">
+      <button type="button" class="modal-close-corner" id="btn-close-lead" aria-label="Fechar">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <span class="lead-icon" aria-hidden="true"><i class="fa-brands fa-whatsapp"></i></span>
+      <h3 id="lead-title">${doCarrinho ? 'Quase lá! Quem é você?' : 'Vamos conversar?'}</h3>
+      <p class="lead-intro">${doCarrinho
+        ? 'Conte quem está fazendo o pedido e abriremos o WhatsApp já com os itens do seu carrinho.'
+        : 'Deixe seus dados e o tipo de produto que procura. Abrimos o WhatsApp com tudo pronto.'}</p>
+      <form id="lead-form" novalidate>
+        <label class="lead-field">
+          <span>Seu nome</span>
+          <input type="text" name="nome" autocomplete="name" placeholder="Como podemos te chamar?" required value="${(salvo.nome || '').replace(/"/g, '&quot;')}">
+        </label>
+        <label class="lead-field">
+          <span>Seu WhatsApp</span>
+          <input type="tel" name="whatsapp" inputmode="tel" autocomplete="tel" placeholder="(31) 99999-9999" required value="${salvo.whatsapp || ''}">
+        </label>
+        <label class="lead-field">
+          <span>${doCarrinho ? 'Sobre o quê?' : 'Que tipo de produto você procura?'}</span>
+          <select name="interesse" required>
+            ${doCarrinho ? '' : '<option value="" disabled selected>Selecione uma opção</option>'}
+            ${opcoes.map((o, i) => `<option value="${o}"${doCarrinho && i === 0 ? ' selected' : ''}>${o}</option>`).join('')}
+          </select>
+        </label>
+        <p class="lead-error" id="lead-error" hidden></p>
+        <button type="submit" class="btn-checkout-wpp lead-submit">
+          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Continuar no WhatsApp <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </button>
+        <p class="lead-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> Usamos seus dados só para o atendimento.</p>
+      </form>
+    </div>`;
+
+  document.body.appendChild(modal);
+  activeLeadModal = modal;
+  requestAnimationFrame(() => modal.classList.add('open'));
+
+  const form = modal.querySelector('#lead-form');
+  const erro = modal.querySelector('#lead-error');
+  const telefone = form.elements.whatsapp;
+  telefone.addEventListener('input', () => { telefone.value = mascaraTelefone(telefone.value); });
+  setTimeout(() => form.elements[salvo.nome ? 'interesse' : 'nome'].focus(), 120);
+
+  const close = () => {
+    document.removeEventListener('keydown', onKey);
+    modal.classList.remove('open');
+    setTimeout(() => { modal.remove(); if (activeLeadModal === modal) activeLeadModal = null; }, 300);
+  };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  modal.querySelector('#btn-close-lead').addEventListener('click', close);
+  modal.addEventListener('click', e => { if (e.target === modal) close(); });
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const lead = {
+      nome: form.elements.nome.value.trim().replace(/\s+/g, ' '),
+      whatsapp: mascaraTelefone(form.elements.whatsapp.value),
+      interesse: form.elements.interesse.value
+    };
+    const digitos = lead.whatsapp.replace(/\D/g, '');
+    let mensagem = '';
+    if (lead.nome.length < 2) mensagem = 'Informe seu nome.';
+    else if (digitos.length < 10) mensagem = 'Informe seu WhatsApp com DDD.';
+    else if (!lead.interesse) mensagem = 'Escolha o tipo de produto.';
+    if (mensagem) {
+      erro.textContent = mensagem;
+      erro.hidden = false;
+      return;
+    }
+
+    try { localStorage.setItem(LEAD_KEY, JSON.stringify({ nome: lead.nome, whatsapp: lead.whatsapp })); } catch { /* sem storage */ }
+
+    const url = doCarrinho
+      ? buildWhatsAppCartUrl(null, lead)
+      : buildWhatsAppUrl([...leadLinhas(lead), '', 'Poderia me ajudar?']);
+    window.open(url, '_blank', 'noopener');
+    close();
+  });
+}
+
+// Intercepta os botões de WhatsApp (flutuante, menu lateral, carrinho) e pede os dados antes.
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', e => {
+    const link = e.target.closest?.('a.header-wa-link, a.wa-float, a.btn-checkout-wpp, a.cart-shipping-note');
+    if (!link) return;
+    e.preventDefault();
+    const doCarrinho = link.matches('.btn-checkout-wpp, .cart-shipping-note') && getCart().length > 0;
+    openLeadModal(doCarrinho ? 'carrinho' : 'geral');
+  });
 }
 
 // Atualiza o link do botão de WhatsApp no header para sempre enviar os itens do carrinho

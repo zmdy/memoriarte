@@ -170,3 +170,9 @@ Página para gráficas e colegas do setor, no mesmo formato do blog: `arquivos.h
 - **Itens por página:** `paginacao.itens_por_pagina` em `src/docs/site.json` (padrão `10`). Vale para `/blog` e `/arquivos`; abaixo desse total a navegação não aparece.
 - No blog a paginação conta a lista do masonry (os 3 destaques aparecem só na página 1, sem filtro). Filtro e busca voltam para a página 1.
 - A página atual fica na URL (`?pagina=2`), então dá para compartilhar o link; o HTML gerado no build já traz a primeira página e a navegação.
+
+## Popup de identificação antes do WhatsApp
+
+Os botões de WhatsApp (flutuante, "Fale conosco" do menu lateral e "Continuar pedido" do carrinho) abrem primeiro um popup com **nome**, **WhatsApp** e **tipo de produto**; depois abrem o WhatsApp com a mensagem já preenchida.
+- As opções da lista ficam em `src/docs/contato.json` → `formulario_whatsapp.interesses`; `interesse_carrinho` é o texto pré-selecionado no fluxo do carrinho ("Quero comprar esses itens"), que também leva os itens e o total na mensagem.
+- Nome e WhatsApp ficam salvos no navegador do visitante para a próxima vez. O código está em `src/js/produtos.js` (`openLeadModal`).

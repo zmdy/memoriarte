@@ -1966,6 +1966,63 @@ a.pagination-link:hover { background: color-mix(in srgb, var(--accent) 18%, var(
 .pagination-link.is-disabled { opacity: .4; }
 .pagination-gap { padding: 0 4px; color: var(--text-muted); }
 
+/* Popup de identificação antes do WhatsApp */
+.modal-box-lead {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: 94vh;
+  overflow-y: auto;
+  padding: 34px 30px 28px;
+  border-radius: var(--radius-lg);
+  background: #faf7f3;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(16px) scale(.98);
+  transition: transform .3s var(--transition-smooth);
+}
+
+.modal-overlay.open .modal-box-lead { transform: none; }
+
+.lead-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: var(--accent-wa);
+  color: #fff;
+  font-size: 28px;
+}
+
+.modal-box-lead h3 { font-family: var(--font-accent); font-size: 1.6rem; font-weight: 500; margin-bottom: 6px; }
+.lead-intro { margin: 0 0 20px; font-size: 14.5px; line-height: 1.55; color: var(--text-muted); }
+
+.lead-field { display: block; margin-bottom: 14px; }
+.lead-field > span { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+
+.lead-field input,
+.lead-field select {
+  width: 100%;
+  padding: 13px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: #fff;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text-main);
+}
+
+.lead-field input:focus,
+.lead-field select:focus {
+  outline: 2px solid color-mix(in srgb, var(--accent-wa) 55%, transparent);
+  border-color: var(--accent-wa);
+}
+
+.lead-error { margin: 0 0 12px; font-size: 13px; color: #b3402a; }
+.lead-submit { width: 100%; justify-content: center; border: 0; cursor: pointer; font: inherit; }
+.lead-note { margin: 14px 0 0; text-align: center; font-size: 12px; color: var(--text-muted); }
+
 .blog-empty { text-align: center; color: var(--text-muted); padding: 48px 0; }
 
 @media (max-width: 800px) {
