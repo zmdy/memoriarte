@@ -4,5 +4,8 @@
   "idioma": "pt-BR",
   "descricao": "Ateliê de decorações afetivas em Belo Horizonte: revelação de fotos, polaroids, foto-ímãs, álbuns, quadros e journals personalizados.",
   "imagem_padrao": "assets/friends.jpg",
-  "logo": "logo-horizontal.svg"
+  "logo": "logo-horizontal.svg",
+  "paginacao": {
+    "itens_por_pagina": 10
+  }
 }

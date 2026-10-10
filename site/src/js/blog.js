@@ -5,6 +5,8 @@
 
 import { parsePost, sortPosts } from './postParser.js';
 import { buildFeatured, buildBlogCard, buildFilters } from './postCards.js';
+import site from '../docs/site.json';
+import { itensPorPagina, paginar, buildPagination, paginaDaUrl, atualizarUrl } from './pagination.js';
 
 // Um arquivo por post em /blog/<slug>.md
 const arquivos = import.meta.glob('../../blog/*.md', { query: '?raw', import: 'default', eager: true });
@@ -70,11 +72,13 @@ export function initBlogArchive() {
   const grid = document.querySelector('#blog-grid');
   const cabecalho = document.querySelector('#blog-more-head');
   const vazio = document.querySelector('#blog-empty');
+  const paginacao = document.querySelector('#blog-pagination');
   if (!grid) return;
 
-  const estado = { categoria: 'Todos', termo: '' };
+  const porPagina = itensPorPagina(site);
+  const estado = { categoria: 'Todos', termo: '', pagina: paginaDaUrl() };
 
-  function render() {
+  function render(rolar = false) {
     const filtrando = estado.categoria !== 'Todos' || estado.termo !== '';
     const termo = normalizar(estado.termo);
     const lista = !filtrando ? postsData.slice(3) : postsData.filter(p =>
@@ -82,10 +86,17 @@ export function initBlogArchive() {
       (!termo || normalizar([p.titulo, p.resumo, p.categoria, ...p.tags].join(' ')).includes(termo))
     );
 
-    // Sem filtro: 3 posts em destaque e o restante no masonry. Com filtro: só os resultados.
-    destaque.innerHTML = filtrando ? '' : buildFeatured(postsData);
-    destaque.hidden = filtrando;
-    grid.innerHTML = lista.map(buildBlogCard).join('');
+    // A paginação vale para a lista do masonry; os 3 destaques aparecem só na página 1 e sem filtro.
+    const pag = paginar(lista, estado.pagina, porPagina);
+    estado.pagina = pag.pagina;
+    const mostrarDestaque = !filtrando && pag.pagina === 1;
+
+    destaque.innerHTML = mostrarDestaque ? buildFeatured(postsData) : '';
+    destaque.hidden = !mostrarDestaque;
+    grid.innerHTML = pag.itens.map(buildBlogCard).join('');
+    if (paginacao) paginacao.innerHTML = buildPagination(pag.totalPaginas, pag.pagina);
+    atualizarUrl(pag.pagina);
+    if (rolar) (filtros.closest('.blog-toolbar') || grid).scrollIntoView({ behavior: 'smooth', block: 'start' });
     cabecalho.hidden = filtrando || lista.length === 0;
     vazio.hidden = lista.length > 0 || !filtrando;
     filtros.innerHTML = buildFilters(postsData, estado.categoria);
@@ -95,11 +106,20 @@ export function initBlogArchive() {
     const botao = e.target.closest('[data-categoria]');
     if (!botao) return;
     estado.categoria = botao.dataset.categoria;
+    estado.pagina = 1;
     render();
   });
   busca.addEventListener('input', () => {
     estado.termo = busca.value.trim();
+    estado.pagina = 1;
     render();
+  });
+  paginacao?.addEventListener('click', e => {
+    const link = e.target.closest('[data-pagina]');
+    if (!link) return;
+    e.preventDefault();
+    estado.pagina = Number(link.dataset.pagina);
+    render(true);
   });
 
   render();

@@ -5,7 +5,8 @@ import { htmlPartialsPlugin } from './build/html-partials.js';
 import { loadPosts, renderPostPage, BLOG_SECTION, ARQUIVOS_SECTION } from './build/posts.js';
 import { prepararProduto } from './src/js/pricing.js';
 import { headTags, organizationSchema, websiteSchema, breadcrumbSchema, productListSchema, blogSchema, arquivosSchema, sitemapXml, robotsTxt, llmsTxt, loadPages } from './build/seo.js';
-import { aplicarTokens, DOCS_DIR } from './build/site-data.js';
+import { aplicarTokens, DOCS_DIR, loadSite } from './build/site-data.js';
+import { itensPorPagina, paginar, buildPagination } from './src/js/pagination.js';
 import { buildFeatured, buildBlogCard, buildArquivoCard, buildFilters } from './src/js/postCards.js';
 
 const POSTS_DIR = resolve(__dirname, 'blog');
@@ -120,7 +121,9 @@ function memoriarteStaticBuildPlugin() {
         };
         slot('blog-filters', buildFilters(posts));
         slot('blog-featured', buildFeatured(posts));
-        slot('blog-grid', posts.slice(3).map(buildBlogCard).join('\n'));
+        const pagBlog = paginar(posts.slice(3), 1, itensPorPagina(loadSite()));
+        slot('blog-grid', pagBlog.itens.map(buildBlogCard).join('\n'));
+        slot('blog-pagination', buildPagination(pagBlog.totalPaginas, 1));
       }
 
       // 5. Renderiza o arquivo de downloads (filtros + masonry)
@@ -133,7 +136,9 @@ function memoriarteStaticBuildPlugin() {
           );
         };
         slot('arquivos-filters', buildFilters(arquivos));
-        slot('arquivos-grid', arquivos.map(buildArquivoCard).join('\n'));
+        const pagArq = paginar(arquivos, 1, itensPorPagina(loadSite()));
+        slot('arquivos-grid', pagArq.itens.map(buildArquivoCard).join('\n'));
+        slot('arquivos-pagination', buildPagination(pagArq.totalPaginas, 1));
       }
 
       return output;

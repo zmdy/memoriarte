@@ -26,18 +26,24 @@ export const enderecoTexto = c => [c.endereco.cidade, c.endereco.estado].filter(
 
 const REDES = {
   instagram: ['Instagram', 'fa-brands fa-instagram'],
+  facebook: ['Facebook', 'fa-brands fa-facebook'],
   tiktok: ['TikTok', 'fa-brands fa-tiktok'],
   pinterest: ['Pinterest', 'fa-brands fa-pinterest'],
-  facebook: ['Facebook', 'fa-brands fa-facebook'],
   youtube: ['YouTube', 'fa-brands fa-youtube']
 };
 
-/** Links de redes sociais preenchidas (+ WhatsApp), prontos para o rodapé. */
+// Sempre aparecem no rodapé (link "#" enquanto a URL em contato.json estiver vazia); as demais só se preenchidas.
+const REDES_FIXAS = ['instagram', 'facebook', 'tiktok', 'pinterest'];
+
+/** Ícones das redes sociais (+ WhatsApp) para o rodapé. */
 export function redesHtml(contato) {
   const links = Object.entries(REDES)
-    .filter(([chave]) => contato.redes?.[chave])
-    .map(([chave, [nome, icone]]) =>
-      `<a href="${esc(contato.redes[chave])}" class="social-icon" aria-label="${nome}" target="_blank" rel="noopener noreferrer"><i class="${icone}"></i></a>`);
+    .filter(([chave]) => REDES_FIXAS.includes(chave) || contato.redes?.[chave])
+    .map(([chave, [nome, icone]]) => {
+      const url = contato.redes?.[chave];
+      const alvo = url ? ` href="${esc(url)}" target="_blank" rel="noopener noreferrer"` : ' href="#"';
+      return `<a${alvo} class="social-icon" aria-label="${nome}"><i class="${icone}"></i></a>`;
+    });
   links.push(`<a href="${esc(whatsappUrl(contato))}" class="social-icon" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i></a>`);
   return links.join('\n            ');
 }

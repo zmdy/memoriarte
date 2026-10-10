@@ -1790,6 +1790,37 @@ nav ul li a.active {
 
 .post-download { margin: 28px 0; }
 
+/* Paginação (blog e arquivos gratuitos) */
+.pagination-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pagination-link {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 14px;
+  font-weight: 600;
+  transition: var(--transition-fast);
+}
+
+a.pagination-link:hover { background: color-mix(in srgb, var(--accent) 18%, var(--bg-card)); }
+.pagination-link.is-active { background: var(--accent); color: #fff; }
+.pagination-link.is-disabled { opacity: .4; }
+.pagination-gap { padding: 0 4px; color: var(--text-muted); }
+
 .blog-empty { text-align: center; color: var(--text-muted); padding: 48px 0; }
 
 @media (max-width: 800px) {

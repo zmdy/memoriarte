@@ -164,3 +164,9 @@ Página para gráficas e colegas do setor, no mesmo formato do blog: `arquivos.h
 - Sitemap, `llms.txt`, SEO e JSON-LD (`CreativeWork`) funcionam como no blog. `indexar: false` mantém o item fora do Google.
 - Os 3 arquivos que já estão em `arquivos/` são **exemplos** (com `indexar: false`): troque pelos seus e remova essa linha.
 - Menu e rodapé: o item agora é "Arquivos gratuitos" e aponta para `/arquivos`.
+
+## Paginação (blog e arquivos gratuitos)
+
+- **Itens por página:** `paginacao.itens_por_pagina` em `src/docs/site.json` (padrão `10`). Vale para `/blog` e `/arquivos`; abaixo desse total a navegação não aparece.
+- No blog a paginação conta a lista do masonry (os 3 destaques aparecem só na página 1, sem filtro). Filtro e busca voltam para a página 1.
+- A página atual fica na URL (`?pagina=2`), então dá para compartilhar o link; o HTML gerado no build já traz a primeira página e a navegação.
