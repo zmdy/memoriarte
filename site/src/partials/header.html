@@ -5,7 +5,14 @@
         <img src="logo-horizontal.svg" alt="Ateliê Memoriarte" width="705" height="83">
       </a>
 
-      <nav aria-label="Navegação principal">
+      <nav aria-label="Navegação principal" id="main-nav">
+        <!-- Cabeçalho do menu lateral (aparece só no mobile/tablet) -->
+        <div class="nav-drawer-head">
+          <span>Menu</span>
+          <button type="button" class="nav-drawer-close" id="btn-close-menu" aria-label="Fechar menu">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
         <ul>
           <li><a href="./">Início</a></li>
           <li><a href="./#sobre">Sobre o Ateliê</a></li>
@@ -20,10 +27,12 @@
           <i class="fa-solid fa-cart-shopping"></i>
           <span class="cart-badge" id="cart-counter">0</span>
         </a>
-        <button class="menu-trigger icon-btn" id="btn-mobile-menu" aria-label="Menu de navegação">
+        <button class="menu-trigger icon-btn" id="btn-mobile-menu" aria-label="Abrir menu" aria-controls="main-nav" aria-expanded="false">
           <i class="fa-solid fa-bars"></i>
         </button>
       </div>
+
+      <div class="nav-overlay" id="nav-overlay" aria-hidden="true"></div>
 
     </div>
   </header>

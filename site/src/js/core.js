@@ -34,37 +34,40 @@ export function initStickyHeader() {
 
 // ─── Menu Mobile com Ícone FontAwesome ─────────────────────────────────────────
 export function initMobileNav() {
-  const trigger = document.getElementById('btn-mobile-menu') || document.querySelector('.nav-toggle') || document.querySelector('.menu-trigger');
-  const navList = document.querySelector('nav ul') || document.querySelector('.nav-menu');
-  if (!trigger || !navList) return;
+  const trigger = document.getElementById('btn-mobile-menu');
+  const nav = document.getElementById('main-nav');
+  const overlay = document.getElementById('nav-overlay');
+  const closeBtn = document.getElementById('btn-close-menu');
+  if (!trigger || !nav) return;
+
+  const setOpen = (open) => {
+    nav.classList.toggle('open', open);
+    overlay?.classList.toggle('open', open);
+    document.body.classList.toggle('nav-locked', open);
+    trigger.setAttribute('aria-expanded', String(open));
+    trigger.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+    if (open) closeBtn?.focus();
+  };
 
   trigger.addEventListener('click', (e) => {
     e.stopPropagation();
-    const isOpen = navList.classList.toggle('open');
-    trigger.setAttribute('aria-expanded', isOpen);
+    setOpen(!nav.classList.contains('open'));
+  });
 
-    const icon = trigger.querySelector('i');
-    if (icon) {
-      if (isOpen) {
-        icon.classList.remove('fa-bars');
-        icon.classList.add('fa-xmark');
-      } else {
-        icon.classList.remove('fa-xmark');
-        icon.classList.add('fa-bars');
-      }
+  closeBtn?.addEventListener('click', () => { setOpen(false); trigger.focus(); });
+  overlay?.addEventListener('click', () => setOpen(false));
+  nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setOpen(false)));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) {
+      setOpen(false);
+      trigger.focus();
     }
   });
 
-  // Fechar ao clicar fora
-  document.addEventListener('click', (e) => {
-    if (!navList.contains(e.target) && !trigger.contains(e.target)) {
-      navList.classList.remove('open');
-      const icon = trigger.querySelector('i');
-      if (icon) {
-        icon.classList.remove('fa-xmark');
-        icon.classList.add('fa-bars');
-      }
-    }
+  // Voltou para a largura de desktop: garante o menu fechado e a rolagem liberada
+  window.matchMedia('(min-width: 861px)').addEventListener('change', (e) => {
+    if (e.matches) setOpen(false);
   });
 }
 
