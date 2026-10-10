@@ -8,7 +8,9 @@
       <nav aria-label="Navegação principal" id="main-nav">
         <!-- Cabeçalho do menu lateral (aparece só no mobile/tablet) -->
         <div class="nav-drawer-head">
-          <span>Menu</span>
+          <a href="./" class="nav-drawer-logo" aria-label="Ateliê Memoriarte — Início">
+            <img src="logo-horizontal.svg" alt="Ateliê Memoriarte" width="705" height="83">
+          </a>
           <button type="button" class="nav-drawer-close" id="btn-close-menu" aria-label="Fechar menu">
             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
           </button>
@@ -20,6 +22,17 @@
           <li><a href="arquivos">Arquivos gratuitos</a></li>
           <li><a href="blog">Blog</a></li>
         </ul>
+
+        <!-- Ações no final do menu lateral (só mobile/tablet) -->
+        <div class="nav-drawer-actions">
+          <a href="produtos" class="open-cart-trigger nav-drawer-btn nav-drawer-btn--cart">
+            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Carrinho
+          </a>
+          <a href="{{contato.whatsapp_link}}" class="header-wa-link nav-drawer-btn nav-drawer-btn--wa"
+             target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Fale conosco
+          </a>
+        </div>
       </nav>
 
       <div class="header-actions">

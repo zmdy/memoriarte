@@ -433,6 +433,7 @@ nav ul li a.active {
 
 .menu-trigger { display: none; }
 .nav-drawer-head,
+.nav-drawer-actions,
 .nav-overlay { display: none; }
 
 /* Mobile e tablet: MENU — LOGO — CARRINHO, com o menu abrindo em painel lateral à esquerda */
@@ -481,9 +482,38 @@ nav ul li a.active {
     justify-content: space-between;
     padding: 18px 24px;
     border-bottom: 1px solid var(--border-color);
-    font-family: var(--font-accent);
-    font-size: 1.25rem;
-    font-weight: 500;
+  }
+
+  .nav-drawer-logo { display: block; }
+  .nav-drawer-logo img { display: block; height: 22px; width: auto; max-width: 100%; }
+
+  .nav-drawer-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: auto;
+    padding: 24px;
+  }
+
+  .nav-drawer-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 20px;
+    border-radius: var(--radius-pill);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .nav-drawer-btn--cart {
+    background: var(--bg-card);
+    color: var(--text-main);
+  }
+
+  .nav-drawer-btn--wa {
+    background: var(--accent-wa);
+    color: #fff;
   }
 
   .nav-drawer-close {
@@ -522,15 +552,6 @@ nav ul li a.active {
     letter-spacing: .03em;
     text-transform: uppercase;
     border-bottom: 1px solid var(--border-color) !important;
-  }
-
-  nav ul li a::before {
-    content: "\f103";
-    font-family: "Font Awesome 6 Free";
-    font-weight: 900;
-    margin-right: 12px;
-    font-size: 12px;
-    color: var(--accent);
   }
 
   .nav-overlay {
