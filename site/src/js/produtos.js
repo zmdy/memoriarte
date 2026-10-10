@@ -160,31 +160,31 @@ export function openLeadModal(contexto = 'geral') {
         <i class="fa-solid fa-xmark"></i>
       </button>
       <span class="lead-icon" aria-hidden="true"><i class="fa-brands fa-whatsapp"></i></span>
-      <h3 id="lead-title">${doCarrinho ? 'Quase lá! Quem é você?' : 'Vamos conversar?'}</h3>
+      <h3 id="lead-title">${doCarrinho ? 'Seu pedido está quase pronto!' : 'Vamos criar algo especial juntos?'}</h3>
       <p class="lead-intro">${doCarrinho
-        ? 'Conte quem está fazendo o pedido e abriremos o WhatsApp já com os itens do seu carrinho.'
-        : 'Deixe seus dados e o tipo de produto que procura. Abrimos o WhatsApp com tudo pronto.'}</p>
+        ? 'Só precisamos de alguns dados para finalizar com carinho. Em seguida, enviamos seus itens direto para o WhatsApp, onde confirmamos fotos, prazo e frete.'
+        : 'Conte o que você tem em mente e receba um atendimento personalizado, direto no WhatsApp. É rápido e sem compromisso.'}</p>
       <form id="lead-form" novalidate>
         <label class="lead-field">
-          <span>Seu nome</span>
-          <input type="text" name="nome" autocomplete="name" placeholder="Como podemos te chamar?" required value="${(salvo.nome || '').replace(/"/g, '&quot;')}">
+          <span>Como podemos te chamar?</span>
+          <input type="text" name="nome" autocomplete="name" placeholder="Seu nome" required value="${(salvo.nome || '').replace(/"/g, '&quot;')}">
         </label>
         <label class="lead-field">
-          <span>Seu WhatsApp</span>
+          <span>Seu WhatsApp (com DDD)</span>
           <input type="tel" name="whatsapp" inputmode="tel" autocomplete="tel" placeholder="(31) 99999-9999" required value="${salvo.whatsapp || ''}">
         </label>
         <label class="lead-field">
-          <span>${doCarrinho ? 'Sobre o quê?' : 'Que tipo de produto você procura?'}</span>
+          <span>${doCarrinho ? 'Como podemos te ajudar?' : 'O que você gostaria de fazer?'}</span>
           <select name="interesse" required>
-            ${doCarrinho ? '' : '<option value="" disabled selected>Selecione uma opção</option>'}
+            ${doCarrinho ? '' : '<option value="" disabled selected>Escolha uma opção</option>'}
             ${opcoes.map((o, i) => `<option value="${o}"${doCarrinho && i === 0 ? ' selected' : ''}>${o}</option>`).join('')}
           </select>
         </label>
         <p class="lead-error" id="lead-error" hidden></p>
         <button type="submit" class="btn-checkout-wpp lead-submit">
-          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Continuar no WhatsApp <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> ${doCarrinho ? 'Enviar meu pedido no WhatsApp' : 'Falar com o ateliê'} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
         </button>
-        <p class="lead-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> Usamos seus dados só para o atendimento.</p>
+        <p class="lead-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> ${doCarrinho ? 'Nada é cobrado agora: confirmamos tudo com você antes de finalizar.' : 'Resposta rápida e sem compromisso. Seus dados são usados só para o seu atendimento.'}</p>
       </form>
     </div>`;
 
@@ -217,9 +217,9 @@ export function openLeadModal(contexto = 'geral') {
     };
     const digitos = lead.whatsapp.replace(/\D/g, '');
     let mensagem = '';
-    if (lead.nome.length < 2) mensagem = 'Informe seu nome.';
-    else if (digitos.length < 10) mensagem = 'Informe seu WhatsApp com DDD.';
-    else if (!lead.interesse) mensagem = 'Escolha o tipo de produto.';
+    if (lead.nome.length < 2) mensagem = 'Informe seu nome para continuarmos.';
+    else if (digitos.length < 10) mensagem = 'Informe seu WhatsApp com DDD para podermos te responder.';
+    else if (!lead.interesse) mensagem = 'Escolha uma opção para direcionarmos o seu atendimento.';
     if (mensagem) {
       erro.textContent = mensagem;
       erro.hidden = false;
