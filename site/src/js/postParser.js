@@ -12,6 +12,7 @@
  *   data: 2026-09-15
  *   leitura_min: 5
  *   titulo_destaque: trecho do título realçado na hero
+ *   formato / tamanho: (arquivos gratuitos) ex.: "PDF, PSD" e "12 MB"
  *   seo_titulo / seo_descricao / atualizado (AAAA-MM-DD): opcionais, para <title>, meta description e dateModified
  *   indexar: false → noindex e fora do sitemap/llms.txt
  *   sitemap_frequencia (daily|weekly|monthly...) / sitemap_prioridade (0.1–1.0): opcionais
@@ -61,6 +62,8 @@ export function parsePost(raw, slug) {
     data: meta.data,
     data_formatada: formatDate(meta.data),
     leitura_min: Number(meta.leitura_min) || Math.max(1, Math.ceil(palavras / 200)),
+    formato: meta.formato || '',
+    tamanho: meta.tamanho || '',
     titulo_destaque: meta.titulo_destaque || '',
     seo_titulo: meta.seo_titulo || '',
     seo_descricao: meta.seo_descricao || '',
@@ -85,7 +88,14 @@ export function sortPosts(posts) {
   return [...posts].sort((a, b) => b.data.localeCompare(a.data));
 }
 
+const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+const escapeAttr = v => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+
 const inline = t => t
+  .replace(LINK, (m, texto, url) => {
+    const externo = /^https?:/.test(url);
+    return `<a href="${escapeAttr(url)}"${externo ? ' target="_blank" rel="noopener noreferrer"' : ''}>${texto}</a>`;
+  })
   .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
   .replace(/\*(.+?)\*/g, '<em>$1</em>');
 
@@ -104,6 +114,12 @@ export function renderPostBody(conteudo) {
         return `<ul>${linhas.map(l => `<li>${inline(l.replace(/^[-*]\s+/, ''))}</li>`).join('')}</ul>`;
       }
       if (/^##\s+/.test(bloco)) return `<h2>${inline(bloco.replace(/^##\s+/, ''))}</h2>`;
+      // Parágrafo só com um link ([Baixar PDF](url)) vira botão de download
+      const soLink = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(bloco);
+      if (soLink) {
+        const externo = /^https?:/.test(soLink[2]);
+        return `<p class="post-download"><a class="btn btn-primary" href="${escapeAttr(soLink[2])}"${externo ? ' target="_blank" rel="noopener noreferrer"' : ''} download><i class="fa-solid fa-download" aria-hidden="true"></i> ${soLink[1]}</a></p>`;
+      }
       return `<p>${inline(bloco)}</p>`;
     })
     .join('\n');

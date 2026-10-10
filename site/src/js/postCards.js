@@ -53,6 +53,23 @@ export function buildBlogCard(post) {
     </article>`;
 }
 
+/** Card de um arquivo gratuito (grid masonry de /arquivos). */
+export function buildArquivoCard(post) {
+  const formato = post.formato ? `<span><i class="fa-regular fa-file" aria-hidden="true"></i> ${post.formato}</span>` : '';
+  return `
+    <article class="blog-card arquivo-card">
+      <a class="blog-card-img" href="arquivos/${post.slug}" tabindex="-1" aria-hidden="true">
+        ${img(post)}
+        <span class="blog-pill">${post.categoria}</span>
+      </a>
+      <div class="blog-card-body">
+        <h3 class="blog-card-title"><a href="arquivos/${post.slug}">${post.titulo}</a></h3>
+        <p class="blog-card-excerpt">${post.resumo}</p>
+        <div class="blog-card-meta">${formato}<span><i class="fa-regular fa-calendar" aria-hidden="true"></i> <time datetime="${post.data}">${post.data_formatada}</time></span></div>
+      </div>
+    </article>`;
+}
+
 /** Botões de categoria (Todos + categorias existentes, na ordem de aparição). */
 export function buildFilters(posts, ativa = 'Todos') {
   const categorias = ['Todos', ...new Set(posts.map(p => p.categoria))];

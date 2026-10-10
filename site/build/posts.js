@@ -2,7 +2,11 @@ import fs from 'node:fs';
 import { resolve, basename } from 'node:path';
 import { parsePost, sortPosts, renderPostBody } from '../src/js/postParser.js';
 import { loadContato, whatsappUrl } from './site-data.js';
-import { headTags, postSchema, breadcrumbSchema, organizationSchema, truncate, escapeAttr, SITE_NAME } from './seo.js';
+import { headTags, postSchema, arquivoSchema, breadcrumbSchema, truncate, escapeAttr, SITE_NAME } from './seo.js';
+
+/** Coleções renderizadas com o mesmo mecanismo: pasta .md → página estática por item. */
+export const BLOG_SECTION = { base: 'blog', nome: 'Blog', schema: postSchema };
+export const ARQUIVOS_SECTION = { base: 'arquivos', nome: 'Arquivos gratuitos', schema: arquivoSchema };
 
 /** Lê todos os blog/*.md (um arquivo por post) e devolve os posts do mais novo ao mais antigo. */
 export function loadPosts(directory) {
@@ -36,7 +40,7 @@ function renderCta(cta) {
       </aside>`;
 }
 
-export function renderPostPage(template, post, relatedHtml) {
+export function renderPostPage(template, post, relatedHtml, section = BLOG_SECTION) {
   const capa = post.imagem
     ? `<figure class="post-cover"><img src="${escapeHtml(post.imagem)}" alt="${escapeHtml(post.titulo)}"></figure>`
     : '';
@@ -47,7 +51,7 @@ export function renderPostPage(template, post, relatedHtml) {
   const seoHead = headTags({
     title: titulo,
     description: descricao,
-    path: `blog/${post.slug}`,
+    path: `${section.base}/${post.slug}`,
     image: post.imagem || undefined,
     imageAlt: post.titulo,
     type: 'article',
@@ -59,8 +63,8 @@ export function renderPostPage(template, post, relatedHtml) {
       ...post.tags.map(t => `<meta property="article:tag" content="${escapeAttr(t)}">`)
     ].join('\n  '),
     jsonLd: [
-      postSchema(post),
-      breadcrumbSchema([['Início', ''], ['Blog', 'blog'], [post.titulo, `blog/${post.slug}`]])
+      section.schema(post),
+      breadcrumbSchema([['Início', ''], [section.nome, section.base], [post.titulo, `${section.base}/${post.slug}`]])
     ]
   });
   const html = {
@@ -68,6 +72,10 @@ export function renderPostPage(template, post, relatedHtml) {
     seo_descricao: escapeHtml(descricao),
     seo_head: seoHead,
     titulo_html: tituloHtml,
+    meta_extra: [
+      post.formato && `<span><i class="fa-regular fa-file" aria-hidden="true"></i> ${escapeHtml(post.formato)}</span>`,
+      post.tamanho && `<span><i class="fa-solid fa-weight-hanging" aria-hidden="true"></i> ${escapeHtml(post.tamanho)}</span>`
+    ].filter(Boolean).join('\n        '),
     capa,
     cta: renderCta(post.cta),
     conteudo: renderPostBody(post.conteudo),

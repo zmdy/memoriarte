@@ -195,18 +195,56 @@ export const postSchema = post => {
   };
 };
 
+export const arquivoSchema = post => {
+  const site = loadSite();
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: post.titulo,
+    description: post.resumo,
+    url: absUrl(`arquivos/${post.slug}`),
+    image: absUrl(post.imagem || site.imagem_padrao),
+    datePublished: post.data,
+    dateModified: post.atualizado || post.data,
+    inLanguage: site.idioma,
+    isAccessibleForFree: true,
+    genre: post.categoria,
+    keywords: post.tags.join(', '),
+    ...(post.formato && { encodingFormat: post.formato }),
+    author: { '@type': 'Organization', name: site.nome, url: `${site.url}/` },
+    publisher: { '@type': 'Organization', name: site.nome, logo: { '@type': 'ImageObject', url: absUrl(site.logo) } }
+  };
+};
+
+export const arquivosSchema = arquivos => {
+  const site = loadSite();
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Arquivos gratuitos para gráficas e ateliês',
+    url: absUrl('arquivos'),
+    inLanguage: site.idioma,
+    isPartOf: { '@id': `${site.url}/#website` },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: arquivos.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: absUrl(`arquivos/${a.slug}`), name: a.titulo }))
+    }
+  };
+};
+
 // ─── Páginas do site (descobertas nos HTMLs da raiz) ───────────────────────────
 // Prioridade e frequência padrão; páginas novas entram automaticamente com os valores genéricos.
 const PADROES = {
   index: { prioridade: 1.0, frequencia: 'weekly' },
   produtos: { prioridade: 0.9, frequencia: 'weekly' },
-  blog: { prioridade: 0.8, frequencia: 'weekly' }
+  blog: { prioridade: 0.8, frequencia: 'weekly' },
+  arquivos: { prioridade: 0.8, frequencia: 'weekly' }
 };
 
 /** [{ arquivo, path, title, description, prioridade, frequencia }] a partir dos *.html da raiz. */
 export function loadPages(root = process.cwd()) {
   return fs.readdirSync(root)
-    .filter(f => f.endsWith('.html') && f !== 'post-template.html')
+    .filter(f => f.endsWith('.html') && !f.endsWith('-template.html'))
     .map(arquivo => {
       const html = fs.readFileSync(resolve(root, arquivo), 'utf8');
       const nome = basename(arquivo, '.html');
@@ -227,13 +265,14 @@ export function loadPages(root = process.cwd()) {
 const indexaveis = posts => posts.filter(p => p.indexar);
 
 // ─── Sitemap, robots e llms.txt (gerados no build e servidos no dev) ───────────
-export function sitemapXml(pages, posts) {
+export function sitemapXml(pages, posts, arquivos = []) {
   const hoje = new Date().toISOString().slice(0, 10);
   const lista = indexaveis(posts);
   const maisRecente = lista.reduce((a, p) => (p.atualizado || p.data) > a ? (p.atualizado || p.data) : a, '');
   const urls = [
     ...pages.filter(p => p.indexar).map(p => [p.path, p.frequencia, p.prioridade.toFixed(1), p.path === 'blog' ? (maisRecente || hoje) : hoje]),
-    ...lista.map(p => [`blog/${p.slug}`, p.sitemap_frequencia || 'monthly', (p.sitemap_prioridade || 0.7).toString(), p.atualizado || p.data])
+    ...lista.map(p => [`blog/${p.slug}`, p.sitemap_frequencia || 'monthly', (p.sitemap_prioridade || 0.7).toString(), p.atualizado || p.data]),
+    ...indexaveis(arquivos).map(p => [`arquivos/${p.slug}`, p.sitemap_frequencia || 'monthly', (p.sitemap_prioridade || 0.6).toString(), p.atualizado || p.data])
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -254,7 +293,7 @@ Sitemap: ${absUrl('sitemap.xml')}
 `;
 
 /** llms.txt (https://llmstxt.org): resumo do site em Markdown para modelos de linguagem. */
-export function llmsTxt(pages, posts, produtos = []) {
+export function llmsTxt(pages, posts, produtos = [], arquivos = []) {
   const site = loadSite();
   const c = loadContato();
   const item = (titulo, path, desc) => `- [${titulo}](${absUrl(path)})${desc ? `: ${desc}` : ''}`;
@@ -279,7 +318,7 @@ ${produtos.map(p => `- ${p.nome}: ${p.descricao_curta} A partir de ${p.preco_for
 
 ## Blog
 ${indexaveis(posts).map(p => item(p.titulo, `blog/${p.slug}`, p.llms || p.resumo)).join('\n')}
-
+${indexaveis(arquivos).length ? `\n## Arquivos gratuitos\n${indexaveis(arquivos).map(p => item(p.titulo, `arquivos/${p.slug}`, p.llms || p.resumo)).join('\n')}\n` : ''}
 ## Contato
 ${contato.join('\n')}
 `;

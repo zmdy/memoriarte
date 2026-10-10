@@ -1,15 +1,17 @@
 import { defineConfig } from 'vite';
-import { resolve } from 'path';
+import { resolve, basename } from 'path';
 import fs from 'fs';
 import { htmlPartialsPlugin } from './build/html-partials.js';
-import { loadPosts, renderPostPage } from './build/posts.js';
+import { loadPosts, renderPostPage, BLOG_SECTION, ARQUIVOS_SECTION } from './build/posts.js';
 import { prepararProduto } from './src/js/pricing.js';
-import { headTags, organizationSchema, websiteSchema, breadcrumbSchema, productListSchema, blogSchema, sitemapXml, robotsTxt, llmsTxt, loadPages } from './build/seo.js';
+import { headTags, organizationSchema, websiteSchema, breadcrumbSchema, productListSchema, blogSchema, arquivosSchema, sitemapXml, robotsTxt, llmsTxt, loadPages } from './build/seo.js';
 import { aplicarTokens, DOCS_DIR } from './build/site-data.js';
-import { buildFeatured, buildBlogCard, buildFilters } from './src/js/postCards.js';
+import { buildFeatured, buildBlogCard, buildArquivoCard, buildFilters } from './src/js/postCards.js';
 
 const POSTS_DIR = resolve(__dirname, 'blog');
 const POST_TEMPLATE = resolve(__dirname, 'post-template.html');
+const ARQUIVOS_DIR = resolve(__dirname, 'arquivos');
+const ARQUIVO_TEMPLATE = resolve(__dirname, 'arquivo-template.html');
 
 // Função auxiliar que gera o HTML do card de produto idêntico ao JS do cliente
 function generateProductCardHtml(p) {
@@ -121,6 +123,19 @@ function memoriarteStaticBuildPlugin() {
         slot('blog-grid', posts.slice(3).map(buildBlogCard).join('\n'));
       }
 
+      // 5. Renderiza o arquivo de downloads (filtros + masonry)
+      if (output.includes('id="arquivos-grid"')) {
+        const arquivos = loadPosts(ARQUIVOS_DIR);
+        const slot = (id, content) => {
+          output = output.replace(
+            new RegExp(`(<div id="${id}"[^>]*>)[\\s\\S]*?(</div>)`),
+            (match, open, close) => `${open}\n${content}\n${close}`
+          );
+        };
+        slot('arquivos-filters', buildFilters(arquivos));
+        slot('arquivos-grid', arquivos.map(buildArquivoCard).join('\n'));
+      }
+
       return output;
     }
   };
@@ -149,11 +164,12 @@ function memoriarteSiteFilesPlugin() {
   const gerar = () => {
     const pages = loadPages(__dirname);
     const posts = loadPosts(POSTS_DIR);
+    const arquivos = loadPosts(ARQUIVOS_DIR);
     const produtos = JSON.parse(fs.readFileSync(resolve(__dirname, 'src/data/produtos.json'), 'utf-8')).map(prepararProduto);
     return {
-      'sitemap.xml': { type: 'application/xml', body: sitemapXml(pages, posts) },
+      'sitemap.xml': { type: 'application/xml', body: sitemapXml(pages, posts, arquivos) },
       'robots.txt': { type: 'text/plain', body: robotsTxt() },
-      'llms.txt': { type: 'text/plain', body: llmsTxt(pages, posts, produtos) }
+      'llms.txt': { type: 'text/plain', body: llmsTxt(pages, posts, produtos, arquivos) }
     };
   };
   let config;
@@ -195,6 +211,10 @@ function memoriarteSeoPlugin() {
           path: 'produtos',
           jsonLd: [productListSchema(produtos), breadcrumbSchema([['Início', ''], ['Produtos', 'produtos']])]
         },
+        'arquivos.html': {
+          path: 'arquivos',
+          jsonLd: [arquivosSchema(loadPosts(ARQUIVOS_DIR)), breadcrumbSchema([['Início', ''], ['Arquivos gratuitos', 'arquivos']])]
+        },
         'blog.html': {
           path: 'blog',
           jsonLd: [blogSchema(posts), breadcrumbSchema([['Início', ''], ['Blog', 'blog']])]
@@ -207,37 +227,41 @@ function memoriarteSeoPlugin() {
   };
 }
 
-// Gera uma página estática por post (dist/blog/<slug>.html) a partir de post-template.html + blog/*.md
-function memoriartePostsPlugin() {
+// Gera uma página estática por item de uma coleção (pasta de .md + template HTML):
+//   blog/*.md      + post-template.html    → dist/blog/<slug>.html
+//   arquivos/*.md  + arquivo-template.html → dist/arquivos/<slug>.html
+function memoriarteCollectionPlugin({ name, dir, template, base, section, card }) {
   let config;
-  const relatedFor = (post, posts) =>
-    posts.filter(p => p.slug !== post.slug).slice(0, 3).map(buildBlogCard).join('\n');
+  const templateName = basename(template);
+  const relatedFor = (item, items) =>
+    items.filter(p => p.slug !== item.slug).slice(0, 3).map(card).join('\n');
 
   return {
-    name: 'memoriarte-posts',
+    name,
     configResolved(resolved) {
       config = resolved;
     },
     buildStart() {
-      this.addWatchFile(POST_TEMPLATE);
-      for (const name of fs.readdirSync(POSTS_DIR)) this.addWatchFile(resolve(POSTS_DIR, name));
+      this.addWatchFile(template);
+      for (const file of fs.readdirSync(dir)) this.addWatchFile(resolve(dir, file));
     },
-    // Dev: /blog/<slug> renderiza o template na hora
+    // Dev: /<base>/<slug> renderiza o template na hora
     configureServer(server) {
-      server.watcher.add(POSTS_DIR);
+      server.watcher.add(dir);
       const reload = file => {
-        if (file.startsWith(POSTS_DIR) || file === POST_TEMPLATE) server.ws.send({ type: 'full-reload', path: '*' });
+        if (file.startsWith(dir) || file === template) server.ws.send({ type: 'full-reload', path: '*' });
       };
       server.watcher.on('change', reload);
       server.watcher.on('add', reload);
+      const rota = new RegExp(`^/${base}/([a-z0-9-]+)/?$`);
       server.middlewares.use(async (req, res, next) => {
-        const match = (req.url || '').split('?')[0].match(/^\/blog\/([a-z0-9-]+)\/?$/);
+        const match = (req.url || '').split('?')[0].match(rota);
         if (!match) return next();
         try {
-          const posts = loadPosts(POSTS_DIR);
-          const post = posts.find(p => p.slug === match[1]);
-          if (!post) return next();
-          const html = renderPostPage(fs.readFileSync(POST_TEMPLATE, 'utf8'), post, relatedFor(post, posts));
+          const items = loadPosts(dir);
+          const item = items.find(p => p.slug === match[1]);
+          if (!item) return next();
+          const html = renderPostPage(fs.readFileSync(template, 'utf8'), item, relatedFor(item, items), section);
           res.setHeader('Content-Type', 'text/html');
           res.end(await server.transformIndexHtml(req.url, html));
         } catch (error) {
@@ -248,15 +272,15 @@ function memoriartePostsPlugin() {
     closeBundle() {
       if (config.command !== 'build') return;
       const outDir = resolve(config.root, config.build.outDir);
-      const builtTemplate = resolve(outDir, 'post-template.html');
-      const template = fs.readFileSync(builtTemplate, 'utf8');
-      const posts = loadPosts(POSTS_DIR);
-      fs.mkdirSync(resolve(outDir, 'blog'), { recursive: true });
-      for (const post of posts) {
-        fs.writeFileSync(resolve(outDir, 'blog', post.slug + '.html'), renderPostPage(template, post, relatedFor(post, posts)));
+      const builtTemplate = resolve(outDir, templateName);
+      const html = fs.readFileSync(builtTemplate, 'utf8');
+      const items = loadPosts(dir);
+      fs.mkdirSync(resolve(outDir, base), { recursive: true });
+      for (const item of items) {
+        fs.writeFileSync(resolve(outDir, base, item.slug + '.html'), renderPostPage(html, item, relatedFor(item, items), section));
       }
       fs.rmSync(builtTemplate);
-      console.log('[memoriarte-posts] ' + posts.length + ' postagens geradas em dist/blog/');
+      console.log(`[${name}] ${items.length} páginas geradas em dist/${base}/`);
     },
   };
 }
@@ -264,7 +288,9 @@ function memoriartePostsPlugin() {
 export default defineConfig({
   root: '.',
   base: './',
-  plugins: [htmlPartialsPlugin(resolve(__dirname, 'src/partials')), memoriarteSiteDataPlugin(), memoriarteStaticBuildPlugin(), memoriarteSeoPlugin(), memoriartePostsPlugin(), memoriarteSiteFilesPlugin()],
+  plugins: [htmlPartialsPlugin(resolve(__dirname, 'src/partials')), memoriarteSiteDataPlugin(), memoriarteStaticBuildPlugin(), memoriarteSeoPlugin(), memoriarteCollectionPlugin({ name: 'memoriarte-posts', dir: POSTS_DIR, template: POST_TEMPLATE, base: 'blog', section: BLOG_SECTION, card: buildBlogCard }),
+    memoriarteCollectionPlugin({ name: 'memoriarte-arquivos', dir: ARQUIVOS_DIR, template: ARQUIVO_TEMPLATE, base: 'arquivos', section: ARQUIVOS_SECTION, card: buildArquivoCard }),
+    memoriarteSiteFilesPlugin()],
   build: {
     outDir: 'dist',
     rollupOptions: {
@@ -272,7 +298,9 @@ export default defineConfig({
         main: resolve(__dirname, 'index.html'),
         produtos: resolve(__dirname, 'produtos.html'),
         blog: resolve(__dirname, 'blog.html'),
+        arquivos: resolve(__dirname, 'arquivos.html'),
         'post-template': POST_TEMPLATE,
+        'arquivo-template': ARQUIVO_TEMPLATE,
       },
     },
   },

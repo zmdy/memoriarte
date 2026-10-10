@@ -440,6 +440,12 @@ nav ul li a.active {
   padding-block: calc(60px + var(--header-height)) 60px;
 }
 
+/* Mobile e tablet: imagem de fundo própria (bg_hero_mobile.webp) */
+@media (max-width: 1024px) {
+  .hero {
+    background-image: url("../../../assets/bg_hero_mobile.webp");
+  }
+}
 
 .hero-inner {
   display: grid;
@@ -1775,6 +1781,15 @@ nav ul li a.active {
 .cart-coupon-error { margin: 8px 0 0; font-size: 12px; color: #b3402a; }
 .cart-summary-discount { color: #2f7d4f; }
 
+.blog-card-excerpt {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.post-download { margin: 28px 0; }
+
 .blog-empty { text-align: center; color: var(--text-muted); padding: 48px 0; }
 
 @media (max-width: 800px) {
@@ -2025,6 +2040,7 @@ nav ul li a.active {
    Páginas Internas Hero
 ───────────────────────────────────────────────────────── */
 .page-hero--blog { --page-hero-image: url("../../../assets/header/header_blog.webp"); }
+.page-hero--arquivos { --page-hero-image: url("../../../assets/header/header_para_graficas.webp"); }
 .page-hero--produtos { --page-hero-image: url("../../../assets/header/header_produtos.webp"); }
 
 .page-hero {
