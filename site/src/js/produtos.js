@@ -4,6 +4,7 @@
  * Modal de carrinho interativo e checkout completo via WhatsApp
  */
 
+import { createModal } from './modal.js';
 import produtosBrutos from '../data/produtos.json';
 import cupons from '../data/cupons.json';
 import contato from '../docs/contato.json';
@@ -136,31 +137,23 @@ function mascaraTelefone(valor) {
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 }
 
-let activeLeadModal = null;
-
 /**
  * Popup com nome, WhatsApp e interesse. `contexto`:
  *  - 'geral': botão flutuante / menu — o interesse é escolhido na lista;
  *  - 'carrinho': "Continuar pedido" — já vem "Quero comprar esses itens" e a mensagem leva os itens.
  */
 export function openLeadModal(contexto = 'geral') {
-  if (activeLeadModal) activeLeadModal.remove();
   const salvo = lerLeadSalvo();
   const doCarrinho = contexto === 'carrinho';
   const opcoes = doCarrinho ? [INTERESSE_CARRINHO, ...INTERESSES] : INTERESSES;
 
-  const modal = document.createElement('div');
-  modal.className = 'modal-overlay';
-  modal.setAttribute('role', 'dialog');
-  modal.setAttribute('aria-modal', 'true');
-  modal.setAttribute('aria-labelledby', 'lead-title');
-  modal.innerHTML = `
-    <div class="modal-box-lead">
-      <button type="button" class="modal-close-corner" id="btn-close-lead" aria-label="Fechar">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
+  const { el: modal, close } = createModal({
+    id: 'lead',
+    size: 'sm',
+    labelledby: 'lead-title',
+    html: `
       <span class="lead-icon" aria-hidden="true"><i class="fa-brands fa-whatsapp"></i></span>
-      <h3 id="lead-title">${doCarrinho ? 'Seu pedido está quase pronto!' : 'Vamos criar algo especial juntos?'}</h3>
+      <h3 id="lead-title" class="modal-title">${doCarrinho ? 'Seu pedido está quase pronto!' : 'Vamos criar algo especial juntos?'}</h3>
       <p class="lead-intro">${doCarrinho
         ? 'Só precisamos de alguns dados para finalizar com carinho. Em seguida, enviamos seus itens direto para o WhatsApp, onde confirmamos fotos, prazo e frete.'
         : 'Conte o que você tem em mente e receba um atendimento personalizado, direto no WhatsApp. É rápido e sem compromisso.'}</p>
@@ -185,12 +178,8 @@ export function openLeadModal(contexto = 'geral') {
           <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> ${doCarrinho ? 'Enviar meu pedido no WhatsApp' : 'Falar com o ateliê'} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
         </button>
         <p class="lead-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> ${doCarrinho ? 'Nada é cobrado agora: confirmamos tudo com você antes de finalizar.' : 'Resposta rápida e sem compromisso. Seus dados são usados só para o seu atendimento.'}</p>
-      </form>
-    </div>`;
-
-  document.body.appendChild(modal);
-  activeLeadModal = modal;
-  requestAnimationFrame(() => modal.classList.add('open'));
+      </form>`
+  });
 
   const form = modal.querySelector('#lead-form');
   const erro = modal.querySelector('#lead-error');
@@ -198,15 +187,6 @@ export function openLeadModal(contexto = 'geral') {
   telefone.addEventListener('input', () => { telefone.value = mascaraTelefone(telefone.value); });
   setTimeout(() => form.elements[salvo.nome ? 'interesse' : 'nome'].focus(), 120);
 
-  const close = () => {
-    document.removeEventListener('keydown', onKey);
-    modal.classList.remove('open');
-    setTimeout(() => { modal.remove(); if (activeLeadModal === modal) activeLeadModal = null; }, 300);
-  };
-  const onKey = e => { if (e.key === 'Escape') close(); };
-  document.addEventListener('keydown', onKey);
-  modal.querySelector('#btn-close-lead').addEventListener('click', close);
-  modal.addEventListener('click', e => { if (e.target === modal) close(); });
 
   form.addEventListener('submit', e => {
     e.preventDefault();
@@ -343,28 +323,19 @@ export function bindCartTriggers() {
 }
 
 // ─── POPUP MODAL DO PRODUTO (DESIGN IDÊNTICO AO PRINT) ────────────────────────
-let activeProductModal = null;
-
 export function openProductModal(produto) {
-  if (activeProductModal) {
-    document.removeEventListener('keydown', activeProductModal.onModalKeyDown);
-    activeProductModal.remove();
-  }
-
   const fotos = produto.galeria && produto.galeria.length > 0
     ? produto.galeria
     : [produto.imagem];
 
   let selectedQty = 1;
 
-  const modal = document.createElement('div');
-  modal.className = 'modal-overlay';
-  modal.setAttribute('role', 'dialog');
-  modal.setAttribute('aria-modal', 'true');
-  modal.setAttribute('aria-label', produto.nome);
-
-  modal.innerHTML = `
-    <div class="modal-box-product">
+  const { el: modal, close } = createModal({
+    id: 'product',
+    size: 'lg',
+    className: 'modal-box--product',
+    label: produto.nome,
+    html: `
       <!-- Coluna da Esquerda: Galeria com 3 miniaturas e imagem principal -->
       <div class="modal-gallery-col">
 
@@ -391,10 +362,6 @@ export function openProductModal(produto) {
 
       <!-- Coluna da Direita: Informações, Avaliações, Preço, Quantidade e Ações -->
       <div class="modal-info-col">
-        <button class="modal-close-corner" id="btn-close-product-modal" aria-label="Fechar janela">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-
         <span class="modal-product-badge">${produto.badge || 'PRODUÇÃO ARTESANAL'}</span>
 
         <h2 class="modal-product-title">${produto.nome}</h2>
@@ -455,12 +422,8 @@ export function openProductModal(produto) {
           <div><i class="fa-regular fa-heart" aria-hidden="true"></i><strong>Feito com carinho<br> em BH</strong><small>Produção artesanal.</small></div>
         </div>
       </div>
-    </div>
-  `;
-
-  document.body.appendChild(modal);
-  activeProductModal = modal;
-  requestAnimationFrame(() => modal.classList.add('open'));
+  `
+  });
 
   // Alternância das miniaturas da galeria
   const mainImg = modal.querySelector('#modal-product-active-img');
@@ -537,23 +500,6 @@ export function openProductModal(produto) {
     refreshQty();
   });
 
-  // Fechamento
-  const close = () => {
-    document.removeEventListener('keydown', onKeyDown);
-    modal.classList.remove('open');
-    setTimeout(() => {
-      modal.remove();
-      if (activeProductModal === modal) activeProductModal = null;
-    }, 300);
-  };
-
-  const onKeyDown = e => { if (e.key === 'Escape') close(); };
-  modal.onModalKeyDown = onKeyDown;
-  document.addEventListener('keydown', onKeyDown);
-  modal.querySelector('#btn-close-product-modal').addEventListener('click', close);
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal) close();
-  });
 
   // Adicionar ao Carrinho
   const addCartBtn = modal.querySelector('#btn-modal-add-cart');
@@ -594,21 +540,10 @@ function addItemToCart(produto, qty = 1) {
 }
 
 // ─── POPUP MODAL DO CARRINHO (DRAWER COMPLETO) ─────────────────────────────────
-let activeCartModal = null;
 let cartCouponMessage = '';
 
 export function openCartModal() {
-  if (activeCartModal) {
-    document.removeEventListener('keydown', activeCartModal.onModalKeyDown);
-    activeCartModal.remove();
-  }
-
   const cart = getCart();
-  const modal = document.createElement('div');
-  modal.className = 'modal-overlay';
-  modal.setAttribute('role', 'dialog');
-  modal.setAttribute('aria-modal', 'true');
-  modal.setAttribute('aria-label', 'Carrinho de Memórias');
 
   const resumo = calcularCarrinho(cart);
   const totalFormatado = brl(resumo.total);
@@ -696,39 +631,21 @@ export function openCartModal() {
     </div>
   `;
 
-  modal.innerHTML = `
-    <div class="modal-box-cart">
+  const { el: modal, close } = createModal({
+    id: 'cart',
+    size: 'md',
+    label: 'Carrinho de Memórias',
+    html: `
       <div class="cart-modal-header">
-        <div><h3><i class="fa-solid fa-cart-shopping" style="color: var(--accent);" aria-hidden="true"></i> Seu Carrinho</h3>
+        <div><h3 class="modal-title"><i class="fa-solid fa-cart-shopping" style="color: var(--accent);" aria-hidden="true"></i> Seu Carrinho</h3>
         <p class="cart-item-count">${cart.reduce((acc, item) => acc + item.qty, 0)} produtos escolhidos</p></div>
-        <button class="modal-close-corner" id="btn-close-cart-modal" aria-label="Fechar carrinho">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
       </div>
 
       <div id="cart-content-wrapper">
         ${cart.length === 0 ? emptyHtml : itemsHtml}
-      </div>
-    </div>
-  `;
+      </div>`
+  });
 
-  document.body.appendChild(modal);
-  activeCartModal = modal;
-  requestAnimationFrame(() => modal.classList.add('open'));
-
-  const close = () => {
-    document.removeEventListener('keydown', onKeyDown);
-    modal.classList.remove('open');
-    setTimeout(() => {
-      modal.remove();
-      if (activeCartModal === modal) activeCartModal = null;
-    }, 300);
-  };
-
-  const onKeyDown = e => { if (e.key === 'Escape') close(); };
-  modal.onModalKeyDown = onKeyDown;
-  document.addEventListener('keydown', onKeyDown);
-  modal.querySelector('#btn-close-cart-modal').addEventListener('click', close);
   modal.querySelector('#btn-continue-shopping')?.addEventListener('click', close);
   modal.addEventListener('click', (e) => {
     if (e.target === modal) close();

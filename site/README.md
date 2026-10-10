@@ -176,3 +176,7 @@ Página para gráficas e colegas do setor, no mesmo formato do blog: `arquivos.h
 Os botões de WhatsApp (flutuante, "Fale conosco" do menu lateral e "Continuar pedido" do carrinho) abrem primeiro um popup com **nome**, **WhatsApp** e **tipo de produto**; depois abrem o WhatsApp com a mensagem já preenchida.
 - As opções da lista ficam em `src/docs/contato.json` → `formulario_whatsapp.interesses`; `interesse_carrinho` é o texto pré-selecionado no fluxo do carrinho ("Quero comprar esses itens"), que também leva os itens e o total na mensagem.
 - Nome e WhatsApp ficam salvos no navegador do visitante para a próxima vez. O código está em `src/js/produtos.js` (`openLeadModal`).
+
+## Popups padronizados
+
+Produto, carrinho e formulário do WhatsApp usam o mesmo módulo (`src/js/modal.js`, `createModal`): mesmo overlay, caixa `.modal-box` (fundo, raio, sombra e animação únicos), botão de fechar no mesmo lugar e as mesmas formas de fechar (X, clique fora e Esc). Tamanhos: `sm` (formulário), `md` (carrinho) e `lg` (produto). Cores e medidas ficam nos tokens `--modal-*` e `--wa-solid` no fim do `style.css`; para criar um popup novo basta chamar `createModal({ id, size, label, html })`.
