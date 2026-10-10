@@ -152,11 +152,14 @@ export function openLeadModal(contexto = 'geral') {
     size: 'sm',
     labelledby: 'lead-title',
     html: `
-      <span class="lead-icon" aria-hidden="true"><i class="fa-brands fa-whatsapp"></i></span>
-      <h3 id="lead-title" class="modal-title">${doCarrinho ? 'Seu pedido está quase pronto!' : 'Vamos criar algo especial juntos?'}</h3>
-      <p class="lead-intro">${doCarrinho
-        ? 'Só precisamos de alguns dados para finalizar com carinho. Em seguida, enviamos seus itens direto para o WhatsApp, onde confirmamos fotos, prazo e frete.'
-        : 'Conte o que você tem em mente e receba um atendimento personalizado, direto no WhatsApp. É rápido e sem compromisso.'}</p>
+      <div class="modal-header">
+        <div>
+          <h3 id="lead-title" class="modal-title"><i class="fa-brands fa-whatsapp" style="color: var(--wa-solid);" aria-hidden="true"></i> ${doCarrinho ? 'Seu pedido está quase pronto!' : 'Vamos criar algo especial juntos?'}</h3>
+          <p class="modal-subtitle">${doCarrinho
+            ? 'Só precisamos de alguns dados para finalizar com carinho. Em seguida, enviamos seus itens direto para o WhatsApp, onde confirmamos fotos, prazo e frete.'
+            : 'Conte o que você tem em mente e receba um atendimento personalizado, direto no WhatsApp. É rápido e sem compromisso.'}</p>
+        </div>
+      </div>
       <form id="lead-form" novalidate>
         <label class="lead-field">
           <span>Como podemos te chamar?</span>
@@ -636,9 +639,9 @@ export function openCartModal() {
     size: 'md',
     label: 'Carrinho de Memórias',
     html: `
-      <div class="cart-modal-header">
+      <div class="cart-modal-header modal-header">
         <div><h3 class="modal-title"><i class="fa-solid fa-cart-shopping" style="color: var(--accent);" aria-hidden="true"></i> Seu Carrinho</h3>
-        <p class="cart-item-count">${cart.reduce((acc, item) => acc + item.qty, 0)} produtos escolhidos</p></div>
+        <p class="cart-item-count modal-subtitle">${cart.reduce((acc, item) => acc + item.qty, 0)} produtos escolhidos</p></div>
       </div>
 
       <div id="cart-content-wrapper">

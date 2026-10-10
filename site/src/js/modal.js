@@ -9,7 +9,8 @@
  *   size        'sm' (formulário), 'md' (carrinho) ou 'lg' (produto)
  *   label       aria-label do diálogo (ou labelledby: id do título)
  *   className   classes extras na caixa
- *   html        conteúdo da caixa (o botão de fechar é adicionado aqui)
+ *   html        conteúdo da caixa; fica em .modal-body, que é quem rola (a barra de rolagem
+ *               fica dentro do popup, sem vazar pelos cantos arredondados)
  * Retorna { el, box, close }.
  */
 
@@ -27,7 +28,7 @@ export function createModal({ id, size = 'md', label, labelledby, className = ''
 
   el.innerHTML = `
     <div class="modal-box modal-box--${size} ${className}">
-      ${html}
+      <div class="modal-body">${html}</div>
       <button type="button" class="modal-close-corner" data-modal-close aria-label="Fechar">
         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
       </button>
