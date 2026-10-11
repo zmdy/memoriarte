@@ -1,5 +1,5 @@
 /**
- * Memoriarte — FAQ (componente src/partials/faq.html)
+ * Memoriarte — FAQ (componente: marcador <!-- faq:grupo --> no HTML, perguntas em src/data/faq.json)
  * Acordeão sobre <details class="faq-item">: só uma pergunta fica aberta por vez e a resposta
  * abre/fecha com uma pequena transição de altura. Sem JS, os <details> nativos continuam funcionando.
  */

@@ -218,11 +218,11 @@ function memoriarteSeoPlugin() {
         'index.html': { path: '', jsonLd: [organizationSchema(), websiteSchema()] },
         'produtos.html': {
           path: 'produtos',
-          jsonLd: [productListSchema(produtos), breadcrumbSchema([['Início', ''], ['Produtos', 'produtos']])]
+          jsonLd: [productListSchema(produtos), faqSchemaFromHtml(html), breadcrumbSchema([['Início', ''], ['Produtos', 'produtos']])].filter(Boolean)
         },
         'arquivos.html': {
           path: 'arquivos',
-          jsonLd: [arquivosSchema(loadPosts(ARQUIVOS_DIR)), breadcrumbSchema([['Início', ''], ['Arquivos gratuitos', 'arquivos']])]
+          jsonLd: [arquivosSchema(loadPosts(ARQUIVOS_DIR)), faqSchemaFromHtml(html), breadcrumbSchema([['Início', ''], ['Arquivos gratuitos', 'arquivos']])].filter(Boolean)
         },
         'sobre.html': {
           path: 'sobre',

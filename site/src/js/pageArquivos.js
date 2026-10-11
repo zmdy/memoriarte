@@ -4,6 +4,7 @@
 
 import '../css/style.css';
 import { initAnimations } from './animations.js';
+import { initFaq } from './faq.js';
 import {
   initScrollProgress,
   initStickyHeader,
@@ -22,6 +23,7 @@ initScrollProgress();
 initStickyHeader();
 initMobileNav();
 initActiveNav();
+initFaq();
 
 updateCartBadge();
 bindCartTriggers();
