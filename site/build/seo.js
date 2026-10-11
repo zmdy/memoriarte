@@ -122,6 +122,29 @@ export const breadcrumbSchema = itens => ({
   }))
 });
 
+/** FAQPage a partir dos blocos <details class="faq-item"> do HTML (o texto visível é a fonte única). */
+export function faqSchemaFromHtml(html) {
+  const limpar = s => s.replace(/<[^>]+>/g, '').replace(/&ldquo;|&rdquo;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const itens = [...html.matchAll(/<summary[^>]*>([\s\S]*?)<\/summary>\s*<div class="faq-answer">([\s\S]*?)<\/div>\s*<\/details>/g)]
+    .map(m => ({ '@type': 'Question', name: limpar(m[1]), acceptedAnswer: { '@type': 'Answer', text: limpar(m[2]) } }));
+  if (!itens.length) return null;
+  return { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: itens };
+}
+
+export const aboutPageSchema = ({ title, description, path }) => {
+  const site = loadSite();
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: title,
+    description,
+    url: absUrl(path),
+    inLanguage: site.idioma,
+    isPartOf: { '@id': `${site.url}/#website` },
+    about: { '@id': `${site.url}/#organization` }
+  };
+};
+
 export const productListSchema = produtos => {
   const site = loadSite();
   return {
@@ -238,7 +261,8 @@ const PADROES = {
   index: { prioridade: 1.0, frequencia: 'weekly' },
   produtos: { prioridade: 0.9, frequencia: 'weekly' },
   blog: { prioridade: 0.8, frequencia: 'weekly' },
-  arquivos: { prioridade: 0.8, frequencia: 'weekly' }
+  arquivos: { prioridade: 0.8, frequencia: 'weekly' },
+  sobre: { prioridade: 0.7, frequencia: 'monthly' }
 };
 
 /** [{ arquivo, path, title, description, prioridade, frequencia }] a partir dos *.html da raiz. */

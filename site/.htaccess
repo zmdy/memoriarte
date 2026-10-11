@@ -6,7 +6,7 @@ DirectorySlash Off
   RewriteBase /site_memoriarte/site/
 
   # Mantém os assets relativos corretos nas páginas acessadas com barra final.
-  RewriteRule ^(blog|post|produtos|arquivos)/+$ $1 [R=302,L]
+  RewriteRule ^(blog|post|produtos|arquivos|sobre)/+$ $1 [R=302,L]
   RewriteRule ^(blog|arquivos)/([^/]+)/+$ $1/$2 [R=302,L]
 
   # Links antigos post?slug=x → /blog/x

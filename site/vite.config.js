@@ -4,7 +4,7 @@ import fs from 'fs';
 import { htmlPartialsPlugin } from './build/html-partials.js';
 import { loadPosts, renderPostPage, BLOG_SECTION, ARQUIVOS_SECTION } from './build/posts.js';
 import { prepararProduto } from './src/js/pricing.js';
-import { headTags, organizationSchema, websiteSchema, breadcrumbSchema, productListSchema, blogSchema, arquivosSchema, sitemapXml, robotsTxt, llmsTxt, loadPages } from './build/seo.js';
+import { headTags, organizationSchema, websiteSchema, breadcrumbSchema, productListSchema, blogSchema, arquivosSchema, faqSchemaFromHtml, aboutPageSchema, sitemapXml, robotsTxt, llmsTxt, loadPages } from './build/seo.js';
 import { aplicarTokens, DOCS_DIR, loadSite } from './build/site-data.js';
 import { itensPorPagina, paginar, buildPagination } from './src/js/pagination.js';
 import { buildFeatured, buildBlogCard, buildArquivoCard, buildFilters } from './src/js/postCards.js';
@@ -224,6 +224,14 @@ function memoriarteSeoPlugin() {
           path: 'arquivos',
           jsonLd: [arquivosSchema(loadPosts(ARQUIVOS_DIR)), breadcrumbSchema([['Início', ''], ['Arquivos gratuitos', 'arquivos']])]
         },
+        'sobre.html': {
+          path: 'sobre',
+          jsonLd: [
+            aboutPageSchema({ title, description, path: 'sobre' }),
+            faqSchemaFromHtml(html),
+            breadcrumbSchema([['Início', ''], ['Quem somos', 'sobre']])
+          ].filter(Boolean)
+        },
         'blog.html': {
           path: 'blog',
           jsonLd: [blogSchema(posts), breadcrumbSchema([['Início', ''], ['Blog', 'blog']])]
@@ -308,6 +316,7 @@ export default defineConfig({
         produtos: resolve(__dirname, 'produtos.html'),
         blog: resolve(__dirname, 'blog.html'),
         arquivos: resolve(__dirname, 'arquivos.html'),
+        sobre: resolve(__dirname, 'sobre.html'),
         'post-template': POST_TEMPLATE,
         'arquivo-template': ARQUIVO_TEMPLATE,
       },
