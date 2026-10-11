@@ -97,3 +97,12 @@ plugin/
 2. Em **Opções da extensão → Respostas de avaliações com IA**, cole a chave, escolha o modelo (padrão `gemini-2.0-flash`) e ajuste, se quiser, a "Voz e regras do ateliê" — é o texto de instruções enviado ao Gemini em toda resposta (tom, o que fazer em cada nota, limite de tamanho, emoji). O botão "Testar" gera uma resposta de exemplo sem precisar abrir a Shopee.
 3. Na Shopee, ao abrir o modal "Responder": a mensagem do banco entra na hora e, em seguida, é substituída pela resposta do Gemini (aparece "Gerando resposta personalizada…"). O botão **✨ Gerar com IA** acima do campo gera uma nova variação. Revise antes de enviar: a resposta nunca é enviada sozinha.
 - O que vai para o Gemini: nome do cliente, nota, texto da avaliação, quantidade de fotos e o texto da tela de resposta. A chave fica só no armazenamento local do navegador.
+
+## Exportar avaliações em HTML (página de gestão de avaliações)
+
+Na página `seller.shopee.com.br/portal/settings/shop/rating` aparece um painel flutuante que identifica as avaliações da tela (nota, autor, data, texto e imagens) e vai acumulando as que forem aparecendo.
+- **Estrelas no HTML:** marque quais notas entram (1★ a 5★) e, se quiser, só as avaliações com foto.
+- **Capturar todas as páginas:** percorre a paginação da lista sozinho e captura cada página.
+- **Gerar HTML e baixar:** cria um arquivo `avaliacoes_AAAA-MM-DD_<estrelas>.html` único, com resumo (nota média e contagem por estrela) e um cartão por avaliação. "Incorporar fotos" salva as imagens dentro do arquivo (maior, mas funciona offline); desmarcado, mantém os links da Shopee.
+- Pode ser desligado em Opções → "Exportar avaliações em HTML".
+- A Shopee não tem API pública para isso: a leitura é feita pela estrutura da página, de forma tolerante. Se a Shopee mudar o layout e algo deixar de ser reconhecido, os pontos para ajustar estão no topo de `content/rating-exporter.js` (seletores de estrelas, paginação, regex de data).

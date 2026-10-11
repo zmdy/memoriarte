@@ -35,6 +35,11 @@
     },
     {
       "matches": ["https://seller.shopee.com.br/*"],
+      "js": ["content/rating-exporter.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://seller.shopee.com.br/*"],
       "js": ["content/auto-reply.js"],
       "run_at": "document_idle"
     },

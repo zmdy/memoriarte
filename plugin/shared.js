@@ -33,6 +33,7 @@ const MEMORIARTE_DEFAULTS = {
   formatPresets: [],
   autoReplyEnabled: true,
   chatGrabberEnabled: true,
+  ratingExporterEnabled: true,
 };
 
 function memoriarteGetSettings() {

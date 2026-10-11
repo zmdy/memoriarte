@@ -58,6 +58,7 @@ document.getElementById('btn-save').addEventListener('click', async () => {
   })).filter((p) => p.id && p.label);
   const autoReplyEnabled = document.getElementById('toggle-auto-reply').checked;
   const chatGrabberEnabled = document.getElementById('toggle-chat-grabber').checked;
+  const ratingExporterEnabled = document.getElementById('toggle-rating-exporter').checked;
 
   const geminiEnabled = document.getElementById('toggle-gemini').checked;
   const geminiApiKey = document.getElementById('gemini-key').value.trim();
@@ -65,7 +66,7 @@ document.getElementById('btn-save').addEventListener('click', async () => {
   const geminiBrandPrompt = document.getElementById('gemini-prompt').value.trim() || MEMORIARTE_BRAND_PROMPT;
 
   await memoriarteSetSettings({
-    apiBaseUrl, apiToken, formatPresets, autoReplyEnabled, chatGrabberEnabled,
+    apiBaseUrl, apiToken, formatPresets, autoReplyEnabled, chatGrabberEnabled, ratingExporterEnabled,
     geminiEnabled, geminiApiKey, geminiModel, geminiBrandPrompt,
   });
 
@@ -81,6 +82,7 @@ document.getElementById('btn-save').addEventListener('click', async () => {
   document.getElementById('api-token').value = settings.apiToken;
   document.getElementById('toggle-auto-reply').checked = settings.autoReplyEnabled;
   document.getElementById('toggle-chat-grabber').checked = settings.chatGrabberEnabled;
+  document.getElementById('toggle-rating-exporter').checked = settings.ratingExporterEnabled;
   document.getElementById('toggle-gemini').checked = settings.geminiEnabled;
   document.getElementById('gemini-key').value = settings.geminiApiKey;
   document.getElementById('gemini-model').value = settings.geminiModel;
