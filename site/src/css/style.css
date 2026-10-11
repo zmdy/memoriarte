@@ -2290,7 +2290,7 @@ a.pagination-link:hover { background: color-mix(in srgb, var(--accent) 18%, var(
    Páginas Internas Hero
 ───────────────────────────────────────────────────────── */
 .page-hero--blog { --page-hero-image: url("../../../assets/header/header_blog.webp"); }
-.page-hero--arquivos { --page-hero-image: url("../../../assets/header/header_para_graficas.webp"); }
+.page-hero--arquivos { --page-hero-image: url("../../../assets/header/header_arquivos_digitais.webp"); }
 .page-hero--produtos { --page-hero-image: url("../../../assets/header/header_produtos.webp"); }
 
 .page-hero {
@@ -2915,7 +2915,7 @@ a.pagination-link:hover { background: color-mix(in srgb, var(--accent) 18%, var(
 /* ────────────────────────────────────────────────────────
    Página Quem somos (sobre.html)
 ───────────────────────────────────────────────────────── */
-.page-hero--sobre { --page-hero-image: url("../../../assets/header/header_produtos_alt.webp"); }
+.page-hero--sobre { --page-hero-image: url("../../../assets/header/header_quem_somos.webp"); }
 
 .about-pillar h3 {
   font-size: 14.5px;
