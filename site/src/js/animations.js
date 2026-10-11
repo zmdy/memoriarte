@@ -197,7 +197,25 @@ function animarFilhos(root, { stagger = 110, distance = 28 } = {}) {
   });
 }
 
+/** Polaroids da hero: uma de cada vez, com zoom (Animate Children). */
+function animarPolaroids() {
+  const visual = document.querySelector('.hero-visual');
+  if (!visual) return;
+  visual.classList.add('aurora-skip');
+  window.Aurora.children(visual, {
+    animation: 'zoom',
+    direction: 'none',
+    duration: 800,
+    stagger: 350,
+    delay: 300,
+    selector: ':scope > .polaroid-card',
+    threshold: 0.1,
+    trigger: 'scroll'
+  });
+}
+
 function initSecoes() {
+  animarPolaroids();
   document.querySelectorAll('main > section').forEach(secao => {
     animarFilhos(secao.querySelector(':scope > .container') || secao);
   });

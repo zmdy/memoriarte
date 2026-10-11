@@ -18,6 +18,7 @@ import {
   updateHeaderWhatsAppLinks
 } from './produtos.js';
 import { renderPosts } from './blog.js';
+import { initAvaliacoes } from './avaliacoes.js';
 
 // Inicializa barra de progresso no topo do header e navegação
 initScrollProgress();
@@ -35,6 +36,9 @@ renderProdutos('#home-products-grid', { limite: 6 });
 
 // Renderiza ou hidrata 3 posts recentes no Blog
 renderPosts('#home-blog-grid', { limite: 3 });
+
+// Carrossel de avaliações de clientes
+initAvaliacoes();
 
 // Revelação suave dos elementos no scroll
 requestAnimationFrame(() => initReveal());

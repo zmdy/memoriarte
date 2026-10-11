@@ -19,11 +19,15 @@ function generateProductCardHtml(p) {
   const imgTag = p.imagem
     ? `<img src="${p.imagem}" alt="${p.nome}" loading="lazy">`
     : `<span aria-hidden="true">${p.emoji}</span>`;
+  const segunda = p.imagem && p.galeria && p.galeria[1];
+  const altTag = segunda && segunda !== p.imagem
+    ? `<img class="product-card-img-alt" src="${segunda}" alt="" loading="lazy" aria-hidden="true">`
+    : '';
 
   return `
     <article class="product-card reveal" data-id="${p.id}" role="button" tabindex="0" aria-label="Ver detalhes de ${p.nome}">
       <div class="product-card-img">
-        ${imgTag}
+        ${imgTag}${altTag}
       </div>
       <div class="product-card-body">
         <p class="product-card-cat">${p.categoria}</p>

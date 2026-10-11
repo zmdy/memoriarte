@@ -268,11 +268,15 @@ function buildProductCard(produto) {
   const imgTag = produto.imagem
     ? `<img src="${produto.imagem}" alt="${produto.nome}" loading="lazy">`
     : `<span aria-hidden="true">${produto.emoji}</span>`;
+  const segunda = produto.imagem && produto.galeria && produto.galeria[1];
+  const altTag = segunda && segunda !== produto.imagem
+    ? `<img class="product-card-img-alt" src="${segunda}" alt="" loading="lazy" aria-hidden="true">`
+    : '';
 
   return `
     <article class="product-card reveal visible" data-id="${produto.id}" role="button" tabindex="0" aria-label="Ver detalhes de ${produto.nome}">
       <div class="product-card-img">
-        ${imgTag}
+        ${imgTag}${altTag}
       </div>
       <div class="product-card-body">
         <p class="product-card-cat">${produto.categoria}</p>
