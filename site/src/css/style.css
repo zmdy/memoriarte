@@ -2720,6 +2720,9 @@ a.pagination-link:hover { background: color-mix(in srgb, var(--accent) 18%, var(
   background: var(--bg-light);
 }
 
+/* Variante para páginas em que a seção anterior e a seguinte são claras */
+.reviews-section--alt { background: var(--bg-card); }
+
 .reviews-carousel {
   position: relative;
   margin-top: 40px;
