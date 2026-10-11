@@ -181,19 +181,44 @@ async function memoriarteGenerateReply(review) {
 
   const model = (settings.geminiModel || 'gemini-2.0-flash').trim();
   const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': settings.geminiApiKey },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: settings.geminiBrandPrompt || MEMORIARTE_BRAND_PROMPT }] },
-      contents: [{ role: 'user', parts: [{ text: memoriarteBuildReviewPrompt(review) }] }],
-      generationConfig: { temperature: 0.9, maxOutputTokens: 400 },
-    }),
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data?.error?.message || ('Erro ' + response.status + ' na API do Gemini.'));
+  // Modelos 2.5+ "pensam" antes de responder e esses tokens contam no limite de saída:
+  // com um limite curto a resposta saía cortada no meio da frase (finishReason MAX_TOKENS).
+  // Nos modelos flash o raciocínio é desligado (a tarefa é simples) e o limite é folgado;
+  // se ainda assim for cortada, tenta de novo com um limite bem maior.
+  const thinkingModel = /gemini-(2\.5|[3-9])/i.test(model);
+  const canDisableThinking = thinkingModel && /flash/i.test(model);
+  const limits = [1024, 4096];
 
-  const text = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('').trim();
+  let candidate = null;
+  for (const maxOutputTokens of limits) {
+    const generationConfig = { temperature: 0.9, maxOutputTokens };
+    if (canDisableThinking) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': settings.geminiApiKey },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: settings.geminiBrandPrompt || MEMORIARTE_BRAND_PROMPT }] },
+        contents: [{ role: 'user', parts: [{ text: memoriarteBuildReviewPrompt(review) }] }],
+        generationConfig,
+      }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data?.error?.message || ('Erro ' + response.status + ' na API do Gemini.'));
+
+    candidate = data?.candidates?.[0] || null;
+    if (candidate?.finishReason !== 'MAX_TOKENS') break;
+  }
+
+  if (candidate?.finishReason === 'MAX_TOKENS') {
+    throw new Error('O Gemini cortou a resposta pelo limite de tamanho. Tente um modelo flash (ex.: gemini-2.0-flash).');
+  }
+  if (candidate?.finishReason && !['STOP', 'FINISH_REASON_UNSPECIFIED'].includes(candidate.finishReason)) {
+    throw new Error('O Gemini não concluiu a resposta (' + candidate.finishReason + ').');
+  }
+
+  // Ignora trechos de "raciocínio" (thought) caso o modelo os devolva.
+  const text = (candidate?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('').trim();
   if (!text) throw new Error('O Gemini não retornou texto (resposta bloqueada ou vazia).');
 
   // Limpa aspas/markdown que o modelo às vezes adiciona e respeita o limite de resposta da Shopee.
