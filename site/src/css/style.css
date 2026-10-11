@@ -2983,7 +2983,8 @@ a.pagination-link:hover { background: color-mix(in srgb, var(--accent) 18%, var(
   border-radius: var(--radius-md);
   transition: box-shadow 0.3s ease, border-color 0.3s ease;
 }
-.faq-item[open] {
+.faq-item[open],
+.faq-item.is-open {
   border-color: rgba(201, 124, 84, 0.45);
   box-shadow: var(--shadow-sm);
 }
@@ -3007,7 +3008,7 @@ a.pagination-link:hover { background: color-mix(in srgb, var(--accent) 18%, var(
   color: var(--accent);
   transition: transform 0.3s ease;
 }
-.faq-item[open] .faq-question::after { content: "\2212"; }
+.faq-item.is-open .faq-question::after { transform: translateY(-50%) rotate(45deg); }
 .faq-answer {
   padding: 0 22px 20px;
   color: var(--text-muted);

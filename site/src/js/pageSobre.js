@@ -12,6 +12,7 @@ import {
   initReveal
 } from './core.js';
 import { initAvaliacoes } from './avaliacoes.js';
+import { initFaq } from './faq.js';
 import {
   updateCartBadge,
   bindCartTriggers,
@@ -28,6 +29,7 @@ bindCartTriggers();
 updateHeaderWhatsAppLinks();
 
 initAvaliacoes();
+initFaq();
 
 requestAnimationFrame(() => initReveal());
 initAnimations();
