@@ -70,6 +70,7 @@
 
     badge.append(count, btnSend, btnDownload, status);
     document.body.appendChild(badge);
+    memoriarteMakePanelFloating(badge, { id: 'shopee-chat', keep: '.mm-badge-count' });
     return badge;
   }
 

@@ -106,3 +106,9 @@ Na página `seller.shopee.com.br/portal/settings/shop/rating` aparece um painel 
 - **Gerar HTML e baixar:** cria um arquivo `avaliacoes_AAAA-MM-DD_<estrelas>.html` único, com resumo (nota média e contagem por estrela) e um cartão por avaliação. "Incorporar fotos" salva as imagens dentro do arquivo (maior, mas funciona offline); desmarcado, mantém os links da Shopee.
 - Pode ser desligado em Opções → "Exportar avaliações em HTML".
 - A Shopee não tem API pública para isso: a leitura é feita pela estrutura da página, de forma tolerante. Se a Shopee mudar o layout e algo deixar de ser reconhecido, os pontos para ajustar estão no topo de `content/rating-exporter.js` (seletores de estrelas, paginação, regex de data).
+
+## Painéis flutuantes: mover e minimizar
+
+Os painéis da extensão (fotos do chat da Shopee, avaliações da Shopee e WhatsApp Web) têm uma barra superior:
+- **Mover:** clique e arraste a barra. A posição fica salva por painel e o painel nunca sai da tela.
+- **Minimizar / expandir:** botão **–** / **+** da barra (ou duplo clique nela). Minimizado, mostra só o título/contador; o estado também fica salvo.

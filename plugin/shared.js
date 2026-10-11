@@ -201,3 +201,132 @@ async function memoriarteGenerateReply(review) {
   if (reply.length > 500) reply = reply.slice(0, 497).replace(/\s+\S*$/, '') + '…';
   return reply;
 }
+
+/**
+ * Torna um painel flutuante arrastável e minimizável.
+ *  - Arraste pela barra superior (a posição fica salva por painel).
+ *  - O botão "–" (ou duplo clique na barra) minimiza: só a barra e o elemento
+ *    marcado em `keep` (normalmente o título/contador) continuam visíveis.
+ * Usado pelos painéis da Shopee (chat e avaliações) e do WhatsApp Web.
+ *
+ * @param {HTMLElement} panel  painel com position:fixed
+ * @param {{id: string, keep?: string}} options  id da persistência e seletor do que fica visível minimizado
+ */
+function memoriarteMakePanelFloating(panel, options) {
+  if (!panel || panel.dataset.mmFloating) return;
+  panel.dataset.mmFloating = '1';
+  const id = (options && options.id) || 'panel';
+  const STATE_KEY = 'mmPanelState';
+
+  if (!document.getElementById('mm-panel-style')) {
+    const style = document.createElement('style');
+    style.id = 'mm-panel-style';
+    style.textContent = [
+      '.mm-panel-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px -4px 4px;padding:3px 4px 3px 8px;border-radius:8px;background:#f7efe5;color:#8a7c6d;font:600 11px system-ui,sans-serif;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}',
+      '.mm-panel-bar.mm-dragging{cursor:grabbing}',
+      '.mm-panel-min{border:0;background:transparent;color:#6b5744;font-size:16px;line-height:1;width:24px;height:22px;border-radius:5px;cursor:pointer;padding:0}',
+      '.mm-panel-min:hover{background:#ece3d8}',
+      '.mm-panel-minimized > *:not(.mm-panel-bar):not(.mm-panel-keep){display:none !important}',
+      '.mm-panel-minimized{width:auto !important;max-width:260px}',
+    ].join('\n');
+    document.head.appendChild(style);
+  }
+
+  const bar = document.createElement('div');
+  bar.className = 'mm-panel-bar';
+  bar.title = 'Arraste para mover';
+  const label = document.createElement('span');
+  label.textContent = '⠿ Memoriarte';
+  const minBtn = document.createElement('button');
+  minBtn.type = 'button';
+  minBtn.className = 'mm-panel-min';
+  bar.append(label, minBtn);
+  panel.insertBefore(bar, panel.firstChild);
+
+  if (options && options.keep) {
+    const keepEl = panel.querySelector(options.keep);
+    if (keepEl) keepEl.classList.add('mm-panel-keep');
+  }
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  const saveState = (patch) => {
+    chrome.storage.local.get({ [STATE_KEY]: {} }, (items) => {
+      const all = items[STATE_KEY] || {};
+      all[id] = Object.assign({}, all[id], patch);
+      chrome.storage.local.set({ [STATE_KEY]: all });
+    });
+  };
+
+  let moved = false; // true quando a posição já foi trocada de right/bottom para left/top
+  const place = (x, y) => {
+    const rect = panel.getBoundingClientRect();
+    const w = rect.width || panel.offsetWidth || 240;
+    const h = rect.height || panel.offsetHeight || 80;
+    const left = clamp(x, 4, Math.max(4, window.innerWidth - w - 4));
+    const top = clamp(y, 4, Math.max(4, window.innerHeight - h - 4));
+    Object.assign(panel.style, { left: left + 'px', top: top + 'px', right: 'auto', bottom: 'auto' });
+    moved = true;
+    return { x: left, y: top };
+  };
+
+  const setMinimized = (min, persist) => {
+    panel.classList.toggle('mm-panel-minimized', min);
+    minBtn.textContent = min ? '+' : '–';
+    minBtn.title = min ? 'Expandir' : 'Minimizar';
+    minBtn.setAttribute('aria-label', minBtn.title);
+    if (persist) saveState({ minimized: min });
+    if (moved) { const r = panel.getBoundingClientRect(); place(r.left, r.top); }
+  };
+  setMinimized(false, false);
+
+  minBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setMinimized(!panel.classList.contains('mm-panel-minimized'), true);
+  });
+  bar.addEventListener('dblclick', (e) => {
+    if (e.target === minBtn) return;
+    setMinimized(!panel.classList.contains('mm-panel-minimized'), true);
+  });
+
+  // Arrastar
+  let drag = null;
+  bar.addEventListener('pointerdown', (e) => {
+    if (e.target === minBtn || e.button > 0) return;
+    const rect = panel.getBoundingClientRect();
+    drag = { dx: e.clientX - rect.left, dy: e.clientY - rect.top };
+    bar.classList.add('mm-dragging');
+    bar.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  bar.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    place(e.clientX - drag.dx, e.clientY - drag.dy);
+  });
+  const endDrag = (e) => {
+    if (!drag) return;
+    drag = null;
+    bar.classList.remove('mm-dragging');
+    try { bar.releasePointerCapture(e.pointerId); } catch (err) { /* já liberado */ }
+    const rect = panel.getBoundingClientRect();
+    saveState({ x: rect.left, y: rect.top });
+  };
+  bar.addEventListener('pointerup', endDrag);
+  bar.addEventListener('pointercancel', endDrag);
+
+  // Mantém o painel dentro da tela quando a janela ou o conteúdo mudam de tamanho.
+  const keepInside = () => {
+    if (!moved || panel.style.display === 'none') return;
+    const rect = panel.getBoundingClientRect();
+    place(rect.left, rect.top);
+  };
+  window.addEventListener('resize', keepInside);
+  if (window.ResizeObserver) new ResizeObserver(keepInside).observe(panel);
+
+  // Restaura posição e estado salvos.
+  chrome.storage.local.get({ [STATE_KEY]: {} }, (items) => {
+    const saved = (items[STATE_KEY] || {})[id];
+    if (!saved) return;
+    if (typeof saved.x === 'number' && typeof saved.y === 'number') place(saved.x, saved.y);
+    if (saved.minimized) setMinimized(true, false);
+  });
+}

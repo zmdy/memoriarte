@@ -264,6 +264,7 @@
 
     panel.append(title, counts, btnSend, btnDownloadPhotos, btnScroll, btnDownloadDocs, btnClear, linkRow, status);
     document.body.appendChild(panel);
+    memoriarteMakePanelFloating(panel, { id: 'whatsapp', keep: '.mm-wa-title' });
     return panel;
   }
 

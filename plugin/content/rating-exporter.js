@@ -400,6 +400,7 @@ ${cards}
     panel.querySelector('.mm-rt-export').addEventListener('click', exportHtml);
     panel.querySelector('.mm-rt-clear').addEventListener('click', () => { reviews.clear(); updatePanel(); scanPage(); });
     document.body.appendChild(panel);
+    memoriarteMakePanelFloating(panel, { id: 'shopee-rating', keep: '.mm-rt-title' });
     return panel;
   }
 
