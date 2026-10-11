@@ -101,7 +101,7 @@ plugin/
 ## Exportar avaliações em HTML (página de gestão de avaliações)
 
 Na página `seller.shopee.com.br/portal/settings/shop/rating` aparece um painel flutuante que identifica as avaliações da tela (nota, autor, data, texto e imagens) e vai acumulando as que forem aparecendo.
-- **Estrelas no HTML:** marque quais notas entram (1★ a 5★) e escolha "Com mídia / Sem mídia" (fotos e vídeos da avaliação).
+- **Filtros do HTML:** estrelas (1★ a 5★), **comentário** (Todas / Com comentário / Sem comentário) e **fotos e vídeos** (Todas / Com mídia / Sem mídia). Os filtros escolhidos aparecem no topo do arquivo gerado e no nome do arquivo.
 - **O que é capturado de cada avaliação:** comprador e foto do comprador, ID do pedido, produto, nota, comentário (os cortados com "Mais" são expandidos), data, **fotos e vídeos da avaliação** (links da Shopee) e a resposta do vendedor. Vídeos entram com a miniatura e o link; se a Shopee expuser o arquivo, vira um player.
 - **Capturar todas as páginas:** percorre a paginação da lista sozinho e captura cada página.
 - **Gerar HTML e baixar:** cria um arquivo `avaliacoes_AAAA-MM-DD_<estrelas>.html` único, com resumo (nota média e contagem por estrela) e um cartão por avaliação. "Incorporar fotos" salva as imagens dentro do arquivo (maior, mas funciona offline); desmarcado, mantém os links da Shopee.

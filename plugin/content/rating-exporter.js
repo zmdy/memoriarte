@@ -281,12 +281,14 @@
   const selectedStars = () => Array.from(panel.querySelectorAll('.mm-rt-star:checked')).map((el) => Number(el.value));
   const radioValue = (name) => panel.querySelector(`input[name="${name}"]:checked`)?.value || 'todas';
 
-  /** Filtros do painel: estrelas e mídia (com/sem). */
+  /** Filtros do painel: estrelas, comentário (com/sem) e mídia (com/sem). */
   function filteredReviews() {
     const stars = selectedStars();
+    const comentario = radioValue('mm-rt-comentario');
     const midia = radioValue('mm-rt-midia');
     return Array.from(reviews.values())
       .filter((r) => stars.includes(r.estrelas))
+      .filter((r) => comentario === 'todas' || (comentario === 'com' ? Boolean(r.texto) : !r.texto))
       .filter((r) => midia === 'todas' || (midia === 'com' ? r.midias.length > 0 : r.midias.length === 0))
       .sort((a, b) => b.estrelas - a.estrelas);
   }
@@ -411,9 +413,11 @@ ${cards}
       }
 
       const stars = selectedStars().sort((a, b) => b - a);
+      const comentario = radioValue('mm-rt-comentario');
       const midia = radioValue('mm-rt-midia');
       const descricao = [
         `${stars.join(', ')} estrela(s)`,
+        comentario === 'com' ? 'somente com comentário' : comentario === 'sem' ? 'somente sem comentário' : 'com e sem comentário',
         midia === 'com' ? 'somente com foto/vídeo' : midia === 'sem' ? 'somente sem foto/vídeo' : 'com e sem foto/vídeo',
       ].join(' • ');
 
@@ -422,7 +426,7 @@ ${cards}
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `avaliacoes_${new Date().toISOString().slice(0, 10)}_${stars.join('-')}estrelas.html`;
+      a.download = `avaliacoes_${new Date().toISOString().slice(0, 10)}_${stars.join('-')}estrelas${comentario !== 'todas' ? '_' + comentario + '-comentario' : ''}.html`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -469,6 +473,8 @@ ${cards}
       <div class="mm-rt-stars" style="display:flex;gap:8px;flex-wrap:wrap">
         ${[5, 4, 3, 2, 1].map((n) => `<label style="display:flex;align-items:center;gap:3px;cursor:pointer"><input type="checkbox" class="mm-rt-star" value="${n}" checked>${n}★</label>`).join('')}
       </div>
+      <div style="font-size:12px;font-weight:600;color:#6b5744">Comentário</div>
+      ${radioGroup('mm-rt-comentario', [['todas', 'Todas'], ['com', 'Com comentário'], ['sem', 'Sem comentário']])}
       <div style="font-size:12px;font-weight:600;color:#6b5744">Fotos e vídeos</div>
       ${radioGroup('mm-rt-midia', [['todas', 'Todas'], ['com', 'Com mídia'], ['sem', 'Sem mídia']])}
       <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px" title="Salva as imagens dentro do arquivo (fica maior, mas funciona offline)"><input type="checkbox" class="mm-rt-embed" checked> Incorporar imagens no arquivo</label>
