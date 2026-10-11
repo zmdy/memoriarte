@@ -369,6 +369,7 @@ export function openProductModal(produto) {
 
         <h2 class="modal-product-title">${produto.nome}</h2>
 
+        ${produto.rating ? `
         <div class="modal-rating-row">
           <div class="modal-stars">
             <i class="fa-solid fa-star"></i>
@@ -377,8 +378,8 @@ export function openProductModal(produto) {
             <i class="fa-solid fa-star"></i>
             <i class="fa-solid fa-star"></i>
           </div>
-          <span><strong>${produto.rating || '4.9'}</strong> (${produto.reviews_count || 48} avaliações de clientes)</span>
-        </div>
+          <span><strong>${produto.rating}</strong> (${produto.reviews_count} avaliações de clientes)</span>
+        </div>` : ''}
 
         <p class="modal-product-description">${produto.descricao}</p>
 

@@ -22,12 +22,10 @@
     "rating": "5.0",
     "reviews_count": 82,
     "badge": "MAIS VENDIDO",
-    "imagem": "assets/pet.jpg",
+    "imagem": "assets/produtos/produto-fotoimas.webp",
     "galeria": [
-      "assets/pet.jpg",
-      "assets/couple.jpg",
-      "assets/friends.jpg",
-      "assets/travel.jpg"
+      "assets/produtos/produto-fotoimas.webp",
+      "assets/produtos/produto-fotoimas2.webp"
     ],
     "selos": [
       { "icon": "fa-solid fa-wand-magic-sparkles", "texto": "Revelação Premium" },
@@ -58,12 +56,10 @@
     "rating": "4.9",
     "reviews_count": 64,
     "badge": "CLÁSSICO",
-    "imagem": "assets/couple.jpg",
+    "imagem": "assets/produtos/produto-revelacao-polaroids.webp",
     "galeria": [
-      "assets/couple.jpg",
-      "assets/friends.jpg",
-      "assets/pet.jpg",
-      "assets/sunset.jpg"
+      "assets/produtos/produto-revelacao-polaroids.webp",
+      "assets/produtos/produto-revelacao-polaroids2.webp"
     ],
     "selos": [
       { "icon": "fa-solid fa-wand-magic-sparkles", "texto": "Papel Fuji 300g" },
@@ -94,12 +90,10 @@
     "rating": "4.9",
     "reviews_count": 51,
     "badge": "PREMIUM",
-    "imagem": "assets/sunset.jpg",
+    "imagem": "assets/produtos/produto-quadros-decorativos.webp",
     "galeria": [
-      "assets/sunset.jpg",
-      "assets/travel.jpg",
-      "assets/couple.jpg",
-      "assets/friends.jpg"
+      "assets/produtos/produto-quadros-decorativos.webp",
+      "assets/produtos/produto-quadros-decorativos2.webp"
     ],
     "selos": [
       { "icon": "fa-solid fa-wand-magic-sparkles", "texto": "Impressão Fine Art" },
@@ -202,12 +196,11 @@
     "rating": "4.8",
     "reviews_count": 29,
     "badge": "NOVIDADE",
-    "imagem": "assets/friends.jpg",
+    "imagem": "assets/produtos/produto-imas-decorativos.webp",
     "galeria": [
-      "assets/friends.jpg",
-      "assets/pet.jpg",
-      "assets/sunset.jpg",
-      "assets/couple.jpg"
+      "assets/produtos/produto-imas-decorativos.webp",
+      "assets/produtos/produto-imas-decorativos2.webp",
+      "assets/produtos/produto-imas-decorativos3.webp"
     ],
     "selos": [
       { "icon": "fa-solid fa-wand-magic-sparkles", "texto": "Relevo resinado cristalino" },
@@ -217,5 +210,244 @@
     "emoji": "✨",
     "destaque": false,
     "tags": ["Ímã", "3D", "Relevo", "Decoração", "Criativo"]
+  },
+  {
+    "id": "revelacao-fotos-tamanhos",
+    "slug": "revelacao-fotos-tamanhos",
+    "sku": "MEMO-REV-07",
+    "nome": "Revelação de Fotos — Vários Tamanhos",
+    "descricao": "Revelação fotográfica em papel de alta qualidade nos tamanhos mais pedidos: 10x15, 13x18, 15x21 e mais. Cores fiéis, acabamento profissional e opção com ou sem borda para você escolher como deseja guardar cada memória.",
+    "descricao_curta": "Fotos reveladas em vários tamanhos, com cores fiéis e papel profissional.",
+    "precos": {
+      "preco_original": "R$ 26,00",
+      "preco_unitario": "R$ 20,00"
+    },
+    "detalhe_kit": "Kit com 10 fotos no tamanho escolhido",
+    "detalhe_carrinho": "Kit com 10 fotos • 10x15, 13x18 ou 15x21",
+    "unidade_label": "kit",
+    "preco_label": "Kits a partir de",
+    "categoria": "revelacao",
+    "categoria_label": "Revelação de Fotos, Fotos Reveladas",
+    "badge": "VÁRIOS TAMANHOS",
+    "imagem": "assets/produtos/produto-revelacao-fotos-tamanhos.webp",
+    "galeria": [
+      "assets/produtos/produto-revelacao-fotos-tamanhos.webp",
+      "assets/produtos/produto-revelacao-fotos-tamanhos2.webp"
+    ],
+    "selos": [
+      {
+        "icon": "fa-solid fa-wand-magic-sparkles",
+        "texto": "Papel fotográfico profissional"
+      },
+      {
+        "icon": "fa-solid fa-shield-halved",
+        "texto": "Cores fiéis ao original"
+      },
+      {
+        "icon": "fa-regular fa-sun",
+        "texto": "Com ou sem borda"
+      }
+    ],
+    "emoji": "📷",
+    "destaque": false,
+    "tags": [
+      "Revelação",
+      "Fotos",
+      "10x15",
+      "15x21",
+      "Impressão"
+    ]
+  },
+  {
+    "id": "tirinhas-de-fotos",
+    "slug": "tirinhas-de-fotos",
+    "sku": "MEMO-TIR-08",
+    "nome": "Tirinhas de Fotos",
+    "descricao": "Tirinhas de fotos no estilo cabine fotográfica: três momentos em sequência, impressos em papel premium. Ideais para festas, lembrancinhas, decoração de murais e para guardar aquele dia com bom humor.",
+    "descricao_curta": "Fotos em tirinha, no estilo cabine fotográfica, para guardar e presentear.",
+    "precos": {
+      "preco_original": "R$ 20,00",
+      "preco_unitario": "R$ 15,00"
+    },
+    "detalhe_kit": "Kit com 6 tirinhas de 3 fotos",
+    "detalhe_carrinho": "Kit com 6 tirinhas • 3 fotos cada",
+    "unidade_label": "kit",
+    "preco_label": "Kits a partir de",
+    "categoria": "revelacao",
+    "categoria_label": "Revelação de Fotos, Tirinhas",
+    "badge": "ESTILO CABINE",
+    "imagem": "assets/produtos/produtos-tirinhas-de-fotos.webp",
+    "galeria": [
+      "assets/produtos/produtos-tirinhas-de-fotos.webp",
+      "assets/produtos/produtos-tirinhas-de-fotos2.webp"
+    ],
+    "selos": [
+      {
+        "icon": "fa-solid fa-wand-magic-sparkles",
+        "texto": "Impressão em papel premium"
+      },
+      {
+        "icon": "fa-solid fa-shield-halved",
+        "texto": "Corte preciso"
+      },
+      {
+        "icon": "fa-regular fa-sun",
+        "texto": "Ótima para festas e lembrancinhas"
+      }
+    ],
+    "emoji": "🎞️",
+    "destaque": false,
+    "tags": [
+      "Tirinhas",
+      "Fotos",
+      "Cabine",
+      "Festa",
+      "Lembrancinha"
+    ]
+  },
+  {
+    "id": "chaveiros-decorativos",
+    "slug": "chaveiros-decorativos",
+    "sku": "MEMO-CHV-09",
+    "nome": "Chaveiros Decorativos Personalizados",
+    "descricao": "Chaveiros decorativos em formatos divertidos — frutas, bichinhos e muito mais — com nome ou mensagem personalizada. Perfeitos para lembrancinhas de aniversário, festas infantis, mochilas e presentes cheios de afeto.",
+    "descricao_curta": "Chaveiros em formatos divertidos, personalizados com nome ou mensagem.",
+    "precos": {
+      "1": "R$ 12,00",
+      "2": "R$ 22,00",
+      "preco_original": "R$ 16,00",
+      "preco_unitario": "R$ 12,00",
+      "3+": "R$ 30,00"
+    },
+    "detalhe_kit": "Cada chaveiro pode levar nome ou mensagem",
+    "detalhe_carrinho": "Chaveiro decorativo • personalizado",
+    "unidade_label": "chaveiro",
+    "preco_label": "A partir de",
+    "categoria": "chaveiros",
+    "categoria_label": "Chaveiros, Lembrancinhas",
+    "badge": "LEMBRANCINHA",
+    "imagem": "assets/produtos/produtos-chaveiros-decorativos.jpg",
+    "galeria": [
+      "assets/produtos/produtos-chaveiros-decorativos.jpg"
+    ],
+    "selos": [
+      {
+        "icon": "fa-solid fa-wand-magic-sparkles",
+        "texto": "Personalizado com nome"
+      },
+      {
+        "icon": "fa-solid fa-shield-halved",
+        "texto": "Resistente e leve"
+      },
+      {
+        "icon": "fa-regular fa-sun",
+        "texto": "Ótimo para festas"
+      }
+    ],
+    "emoji": "🔑",
+    "destaque": false,
+    "tags": [
+      "Chaveiro",
+      "Decorativo",
+      "Lembrancinha",
+      "Personalizado",
+      "Festa"
+    ]
+  },
+  {
+    "id": "chaveiros-foto-3x4",
+    "slug": "chaveiros-foto-3x4",
+    "sku": "MEMO-CHV-10",
+    "nome": "Chaveiros com Foto 3x4",
+    "descricao": "Chaveiros transparentes com a sua foto (ou arte personalizada) no tamanho 3x4. Um jeito carinhoso de levar quem você ama no dia a dia — ótimos para presentes, Dia das Mães, Dia dos Namorados e lembranças de viagem.",
+    "descricao_curta": "Chaveiros transparentes com a sua foto ou arte personalizada, no tamanho 3x4.",
+    "precos": {
+      "1": "R$ 10,00",
+      "2": "R$ 19,00",
+      "preco_original": "R$ 14,00",
+      "preco_unitario": "R$ 10,00",
+      "3+": "R$ 27,00"
+    },
+    "detalhe_kit": "Chaveiro com foto 3x4 e corrente dourada",
+    "detalhe_carrinho": "Chaveiro com foto • 3x4",
+    "unidade_label": "chaveiro",
+    "preco_label": "A partir de",
+    "categoria": "chaveiros",
+    "categoria_label": "Chaveiros, Presentes",
+    "badge": "PRESENTE AFETIVO",
+    "imagem": "assets/produtos/produtos-chaveiros-fotos.webp",
+    "galeria": [
+      "assets/produtos/produtos-chaveiros-fotos.webp"
+    ],
+    "selos": [
+      {
+        "icon": "fa-solid fa-wand-magic-sparkles",
+        "texto": "Foto ou arte personalizada"
+      },
+      {
+        "icon": "fa-solid fa-shield-halved",
+        "texto": "Acrílico transparente"
+      },
+      {
+        "icon": "fa-regular fa-sun",
+        "texto": "Corrente dourada"
+      }
+    ],
+    "emoji": "🖼️",
+    "destaque": false,
+    "tags": [
+      "Chaveiro",
+      "Foto",
+      "3x4",
+      "Presente",
+      "Personalizado"
+    ]
+  },
+  {
+    "id": "imas-de-geladeira-empresas",
+    "slug": "imas-de-geladeira-empresas",
+    "sku": "MEMO-EMP-11",
+    "nome": "Ímãs de Geladeira para Empresas",
+    "descricao": "Ímãs de geladeira com a sua marca, contato e arte personalizados: um brinde útil que fica à vista todos os dias na casa do cliente. Ótimos para divulgar o seu negócio, fechar parcerias e fidelizar com um lembrete que ninguém joga fora. Impressão colorida com acabamento resistente e manta magnética.",
+    "descricao_curta": "Ímãs personalizados com a sua marca e contato: brinde que divulga o seu negócio todo dia.",
+    "precos": {
+      "preco_original": "R$ 150,00",
+      "preco_unitario": "R$ 120,00"
+    },
+    "detalhe_kit": "Kit com 50 ímãs personalizados com a sua arte",
+    "detalhe_carrinho": "Kit com 50 ímãs • arte da empresa",
+    "unidade_label": "kit",
+    "preco_label": "Kits a partir de",
+    "categoria": "imas",
+    "categoria_label": "Ímãs de Geladeira, Brindes para Empresas",
+    "badge": "PARA EMPRESAS",
+    "imagem": "assets/produtos/produto-imas-de-geladeira-empresas.webp",
+    "galeria": [
+      "assets/produtos/produto-imas-de-geladeira-empresas.webp",
+      "assets/produtos/produto-imas-de-geladeira-empresas2.webp"
+    ],
+    "selos": [
+      {
+        "icon": "fa-solid fa-wand-magic-sparkles",
+        "texto": "Sua marca em destaque"
+      },
+      {
+        "icon": "fa-solid fa-shield-halved",
+        "texto": "Manta magnética resistente"
+      },
+      {
+        "icon": "fa-regular fa-sun",
+        "texto": "Cores vivas que não desbotam"
+      }
+    ],
+    "emoji": "🧲",
+    "destaque": false,
+    "tags": [
+      "Ímã",
+      "Empresas",
+      "Brinde",
+      "Marketing",
+      "Personalizado"
+    ]
   }
 ]
