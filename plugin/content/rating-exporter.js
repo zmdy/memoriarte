@@ -1,20 +1,27 @@
 // content/rating-exporter.js — painel flutuante da página de gestão de
 // avaliações da Shopee (seller.shopee.com.br/portal/settings/shop/rating).
-// Identifica as avaliações da tela (nota, autor, texto, data e imagens),
-// acumula as que forem aparecendo ao navegar pelas páginas da lista e gera
-// um arquivo HTML único com as avaliações das estrelas escolhidas.
+// Lê as avaliações da tela (nota, comprador, foto do comprador, pedido,
+// produto, comentário, imagens e vídeos da avaliação, data e resposta do
+// vendedor), acumula as que aparecem ao navegar pelas páginas da lista e
+// gera um único arquivo HTML com as avaliações filtradas.
 //
-// A Shopee não expõe uma API pública para isso, então a leitura é feita pelo
-// DOM de forma tolerante: a partir dos grupos de 5 estrelas encontra o
-// "cartão" de cada avaliação e extrai os campos por heurística.
+// Estrutura da página (Shopee Seller Centre) em que a leitura se baseia:
+//   card (div.border-solid)
+//     ├─ cabeçalho: .eds-react-avatar img (foto), span.ml-2 (usuário), div[id] (ID do pedido)
+//     └─ div.flex.divide-x
+//          ├─ produto:   img[alt="product"], .font-medium (nome)
+//          ├─ avaliação: .eds-react-rate (estrelas), .whitespace-pre-wrap (comentário),
+//          │             ul > li[style*="background-image"] (fotos/vídeos), .text-xs (data),
+//          │             bloco "Resposta do Vendedor:"
+//          └─ ações:     button[data-testid="reply-button"]
 (function () {
   'use strict';
 
   const PAGE_PATH = '/portal/settings/shop/rating';
   const STAR_FRONT_SELECTOR = '[class*="rate-star__front"], [class*="star__front"]';
-  const IMAGE_MODIFIER_REGEX = /(@resize|@crop|@quality|@webp|@avif).*$/i;
+  const REPLY_BUTTON_SELECTOR = 'button[data-testid="reply-button"]';
   const DATE_REGEX = /\b\d{2}[-/.]\d{2}[-/.]\d{4}(?:\s+\d{2}:\d{2}(?::\d{2})?)?\b|\b\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2}(?::\d{2})?)?\b/;
-  const IGNORED_LINE = /^(responder|editar|ocultar|denunciar|ver mais|ver menos|[0-9]+\s*curtida|útil|[\d.,]+)$/i;
+  const IMAGE_MODIFIER_REGEX = /(@resize|@crop|@quality|@webp|@avif).*$/i;
 
   const reviews = new Map(); // chave -> avaliação (acumula entre páginas)
   let panel = null;
@@ -27,132 +34,165 @@
   const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const cleanText = (s) => String(s || '').replace(/\s+/g, ' ').trim();
   const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-  function getCleanImageUrl(url) {
-    return url ? url.replace('_tn', '').replace(IMAGE_MODIFIER_REGEX, '') : '';
-  }
+  const cleanUrl = (url) => (url ? url.replace(IMAGE_MODIFIER_REGEX, '') : '');
 
   // ───────────────────────── Leitura da página ─────────────────────────
 
-  /** Retorna os grupos de estrelas (um por avaliação, e talvez o resumo da loja). */
-  function findStarGroups() {
+  /** Cartões de avaliação: sobe a partir de cada botão "Responder" até o bloco com borda. */
+  function findCards() {
+    const cards = new Set();
+    document.querySelectorAll(REPLY_BUTTON_SELECTOR).forEach((btn) => {
+      let node = btn.parentElement;
+      while (node && node !== document.body) {
+        if (node.classList.contains('border-solid') && node.querySelector('[class*="rate-star"]')) {
+          cards.add(node);
+          return;
+        }
+        node = node.parentElement;
+      }
+    });
+    if (cards.size) return Array.from(cards);
+
+    // Plano B (layout diferente): cada grupo de 5 estrelas é uma avaliação.
     const groups = new Set();
     document.querySelectorAll(STAR_FRONT_SELECTOR).forEach((front) => {
       let node = front.parentElement;
       while (node && node.querySelectorAll(STAR_FRONT_SELECTOR).length < 5) node = node.parentElement;
       if (node && node.querySelectorAll(STAR_FRONT_SELECTOR).length === 5) groups.add(node);
     });
-    return Array.from(groups);
+    const list = Array.from(groups);
+    return list.map((group) => {
+      let card = group;
+      while (card.parentElement && card.parentElement !== document.body) {
+        const parent = card.parentElement;
+        if (list.some((g) => g !== group && parent.contains(g))) break;
+        card = parent;
+      }
+      return card;
+    });
   }
 
-  function countStars(group) {
+  function countStars(card) {
     let filled = 0;
-    group.querySelectorAll(STAR_FRONT_SELECTOR).forEach((star) => {
-      const width = (star.getAttribute('style') || '').match(/width:\s*([\d.]+)%/);
-      if (width ? Number(width[1]) >= 99 : (star.getAttribute('style') || '').includes('100%')) filled++;
+    card.querySelectorAll(STAR_FRONT_SELECTOR).forEach((star) => {
+      const style = star.getAttribute('style') || '';
+      const width = style.match(/width:\s*([\d.]+)%/);
+      if (width ? Number(width[1]) >= 99 : style.includes('100%')) filled++;
     });
     return filled;
   }
 
-  /** Sobe a partir do grupo de estrelas até o maior ancestral que ainda contém só uma avaliação. */
-  function cardOf(group, allGroups) {
-    let card = group;
-    while (card.parentElement && card.parentElement !== document.body) {
-      const parent = card.parentElement;
-      const others = allGroups.filter((g) => g !== group && parent.contains(g));
-      if (others.length) break;
-      card = parent;
-    }
-    return card;
-  }
-
-  function isAvatar(el, rect) {
-    const radius = getComputedStyle(el).borderRadius || '';
-    return /avatar|portrait|head|logo|icon/i.test(el.className + ' ' + (el.getAttribute('src') || ''))
-      || ((radius.includes('50%') || parseFloat(radius) >= Math.min(rect.width, rect.height) / 2) && rect.width < 90)
-      || (rect.width < 60 && rect.height < 60);
-  }
-
-  function extractImages(card) {
-    const urls = [];
-    const push = (u) => {
-      const clean = getCleanImageUrl(u);
-      if (clean && /^(https?:|data:image)/.test(clean) && !urls.includes(clean)) urls.push(clean);
-    };
-    card.querySelectorAll('img').forEach((img) => {
-      const rect = img.getBoundingClientRect();
-      if (isAvatar(img, rect)) return;
-      push(img.currentSrc || img.src || img.getAttribute('data-src'));
+  /** Comentário do cliente, descartando os spans invisíveis que a Shopee usa para medir o texto. */
+  function extractComment(reviewCol) {
+    const box = reviewCol.querySelector('.whitespace-pre-wrap');
+    if (!box) return '';
+    const clone = box.cloneNode(true);
+    clone.querySelectorAll('[style*="position: fixed"], .cursor-pointer').forEach((el) => el.remove());
+    clone.querySelectorAll('span').forEach((el) => {
+      if (cleanText(el.textContent) === '...') el.remove();
     });
-    card.querySelectorAll('div, span, a').forEach((el) => {
-      const bg = getComputedStyle(el).backgroundImage;
-      const match = bg && bg.match(/url\(["']?(https?:[^"')]+)["']?\)/);
-      if (!match) return;
-      const rect = el.getBoundingClientRect();
-      if (isAvatar(el, rect)) return;
-      push(match[1]);
-    });
-    return urls;
+    return (clone.textContent || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
   }
 
-  function extractReview(card, group) {
-    const stars = countStars(group);
-    const lines = (card.innerText || '').split('\n').map(cleanText).filter(Boolean);
+  /** Fotos e vídeos da avaliação: <li style="background-image:url(...)"> (vídeos têm <video> ou ícone de play). */
+  function extractMedia(card) {
+    const media = [];
+    const seen = new Set();
+    card.querySelectorAll('ul li').forEach((li) => {
+      const bg = (li.style.backgroundImage || getComputedStyle(li).backgroundImage || '');
+      const match = bg.match(/url\(["']?([^"')]+)["']?\)/);
+      const video = li.querySelector('video');
+      const img = li.querySelector('img');
+      const thumb = cleanUrl(match ? match[1] : (img ? (img.currentSrc || img.src) : '') || (video ? video.poster : ''));
+      const videoSrc = video ? (video.currentSrc || video.src || video.querySelector('source')?.src || '') : '';
+      const looksLikeVideo = Boolean(video) || Boolean(li.querySelector('svg, [class*="play"], [class*="video"]'))
+        || /video|mp4/i.test(li.className);
+      const url = videoSrc || thumb;
+      if (!url || seen.has(url)) return;
+      seen.add(url);
+      media.push({ tipo: looksLikeVideo ? 'video' : 'imagem', thumb, src: videoSrc });
+    });
+    return media;
+  }
 
-    const dateMatch = (card.innerText || '').match(DATE_REGEX);
-    const data = dateMatch ? dateMatch[0] : '';
+  function extractReview(card) {
+    const header = card.firstElementChild;
+    const columns = card.querySelector('.divide-x') ? Array.from(card.querySelector('.divide-x').children) : [];
+    const productCol = columns[0] || card;
+    const reviewCol = columns.find((c) => c.querySelector('[class*="rate-star"]')) || card;
 
-    const authorEl = card.querySelector('[class*="author"], [class*="username"], [class*="user-name"], [class*="buyer"]');
-    let autor = cleanText(authorEl?.textContent);
-    if (!autor) {
-      autor = lines.find((l) => l.length <= 40 && !IGNORED_LINE.test(l) && !DATE_REGEX.test(l) && !/:$/.test(l)) || '';
-    }
+    const avatarImg = header?.querySelector('.eds-react-avatar img, img');
+    const autor = cleanText(header?.querySelector('span.ml-2')?.textContent);
+    const pedido = cleanText(header?.querySelector('[id]')?.textContent);
 
-    const variacaoLine = lines.find((l) => /^(varia[cç][aã]o|classifica[cç][aã]o|produto)\b/i.test(l)) || '';
+    const produtoImg = productCol.querySelector('img[alt="product"], img');
+    const produtoNome = cleanText(productCol.querySelector('.font-medium')?.textContent);
+    const variacaoRaw = cleanText(productCol.querySelector('[class*="text-[#888]"]')?.textContent).replace(/^Varia[cç][aã]o:\s*/i, '');
+    // A Shopee lista TODAS as variações do anúncio separadas por "|"; só serve quando é uma única.
+    const variacao = variacaoRaw && !variacaoRaw.includes('|') ? variacaoRaw : '';
+
+    const texto = extractComment(reviewCol);
+    const dataEl = reviewCol.querySelector('.text-xs');
+    const data = cleanText(dataEl?.textContent).match(DATE_REGEX)?.[0] || (cleanText(reviewCol.textContent).match(DATE_REGEX) || [''])[0];
 
     let resposta = '';
-    const replyIdx = lines.findIndex((l) => /resposta do vendedor|resposta da loja|seller'?s? response/i.test(l));
-    if (replyIdx >= 0) resposta = lines.slice(replyIdx + 1).join(' ');
-    const body = replyIdx >= 0 ? lines.slice(0, replyIdx) : lines;
+    const replyBlock = Array.from(reviewCol.querySelectorAll('div')).find((d) => /^Resposta do Vendedor/i.test(cleanText(d.firstElementChild?.textContent)));
+    if (replyBlock) resposta = cleanText(replyBlock.children[1]?.textContent);
 
-    const candidates = body.filter((l) => l !== autor && l !== variacaoLine && l !== data && !DATE_REGEX.test(l)
-      && !IGNORED_LINE.test(l) && l.length >= 3 && !/:$/.test(l));
-    const texto = candidates.sort((a, b) => b.length - a.length)[0] || '';
-
-    const detalhes = body.filter((l) => /:\s*\S/.test(l) && l !== texto && l !== variacaoLine && l.length < 90 && !DATE_REGEX.test(l));
+    const midias = extractMedia(reviewCol);
 
     return {
-      estrelas: stars,
+      estrelas: countStars(reviewCol),
       autor,
-      data,
+      avatar: cleanUrl(avatarImg?.currentSrc || avatarImg?.src || ''),
+      pedido,
+      produto: produtoNome,
+      produtoImagem: cleanUrl(produtoImg?.currentSrc || produtoImg?.src || ''),
+      variacao,
       texto,
-      variacao: variacaoLine,
-      detalhes,
+      data,
       resposta,
-      imagens: extractImages(card),
-      videos: card.querySelectorAll('video').length,
+      midias,
     };
   }
 
   function reviewKey(r) {
-    return [r.autor, r.data, r.estrelas, r.texto.slice(0, 80), r.imagens[0] || ''].join('|');
+    return [r.pedido, r.autor, r.data, r.estrelas, r.texto.slice(0, 60)].join('|');
   }
 
-  function scanPage() {
+  /** Abre os comentários cortados ("Mais") antes de ler, para exportar o texto completo. */
+  async function expandComments(cards) {
+    let clicked = 0;
+    cards.forEach((card) => {
+      card.querySelectorAll('.whitespace-pre-wrap .cursor-pointer').forEach((el) => {
+        if (cleanText(el.textContent) === 'Mais' && !el.dataset.mmExpanded) {
+          el.dataset.mmExpanded = '1';
+          el.click();
+          clicked++;
+        }
+      });
+    });
+    if (clicked) await delay(250);
+  }
+
+  async function scanPage() {
     if (!onPage || !enabled) return 0;
-    const groups = findStarGroups();
+    const cards = findCards();
+    await expandComments(cards);
     let added = 0;
-    groups.forEach((group) => {
-      const card = cardOf(group, groups);
-      const review = extractReview(card, group);
-      // Ignora o resumo da loja (estrelas sem autor/texto/imagem) e itens sem nota.
-      if (!review.estrelas || (!review.texto && !review.imagens.length && !review.autor)) return;
+    cards.forEach((card) => {
+      const review = extractReview(card);
+      if (!review.estrelas) return; // ignora o resumo da loja e itens sem nota
       const key = reviewKey(review);
       if (!reviews.has(key)) {
         reviews.set(key, review);
         added++;
       } else {
-        Object.assign(reviews.get(key), review, { imagens: reviews.get(key).imagens.length >= review.imagens.length ? reviews.get(key).imagens : review.imagens });
+        const old = reviews.get(key);
+        // mantém o que tiver mais informação (ex.: texto expandido, mais mídias)
+        if (review.texto.length > old.texto.length) old.texto = review.texto;
+        if (review.midias.length > old.midias.length) old.midias = review.midias;
+        if (review.resposta) old.resposta = review.resposta;
       }
     });
     if (added) updatePanel();
@@ -194,7 +234,7 @@
     btn.disabled = true;
     let pages = 0;
     try {
-      scanPage();
+      await scanPage();
       while (pages < 120) {
         const next = findNextButton();
         if (!next || isDisabled(next)) break;
@@ -205,7 +245,7 @@
         // espera a lista trocar: tenta por até ~6 s
         for (let i = 0; i < 12; i++) {
           await delay(500);
-          scanPage();
+          await scanPage();
           if (reviews.size > before) break;
         }
         if (reviews.size === before) break;
@@ -217,7 +257,7 @@
     }
   }
 
-  // ───────────────────────── Geração do HTML ─────────────────────────
+  // ───────────────────────── Filtros e HTML ─────────────────────────
 
   function blobToDataUrl(blob) {
     return new Promise((resolve, reject) => {
@@ -234,37 +274,52 @@
       if (!response.ok) throw new Error('http ' + response.status);
       return await blobToDataUrl(await response.blob());
     } catch (e) {
-      return url; // mantém o link original se não for possível incorporar
+      return url; // mantém o link original da Shopee se não for possível incorporar
     }
   }
 
-  function selectedStars() {
-    return Array.from(panel.querySelectorAll('.mm-rt-star:checked')).map((el) => Number(el.value));
-  }
+  const selectedStars = () => Array.from(panel.querySelectorAll('.mm-rt-star:checked')).map((el) => Number(el.value));
+  const radioValue = (name) => panel.querySelector(`input[name="${name}"]:checked`)?.value || 'todas';
 
+  /** Filtros do painel: estrelas e mídia (com/sem). */
   function filteredReviews() {
     const stars = selectedStars();
-    const onlyPhotos = panel.querySelector('.mm-rt-onlyphotos').checked;
+    const midia = radioValue('mm-rt-midia');
     return Array.from(reviews.values())
-      .filter((r) => stars.includes(r.estrelas) && (!onlyPhotos || r.imagens.length))
+      .filter((r) => stars.includes(r.estrelas))
+      .filter((r) => midia === 'todas' || (midia === 'com' ? r.midias.length > 0 : r.midias.length === 0))
       .sort((a, b) => b.estrelas - a.estrelas);
   }
 
-  function buildHtml(list, title) {
+  function buildHtml(list, title, filtroDescricao) {
     const average = list.length ? (list.reduce((s, r) => s + r.estrelas, 0) / list.length).toFixed(1) : '0.0';
     const byStar = [5, 4, 3, 2, 1].map((n) => [n, list.filter((r) => r.estrelas === n).length]).filter(([, c]) => c);
+    const withText = list.filter((r) => r.texto).length;
+    const withMedia = list.filter((r) => r.midias.length).length;
+
+    const mediaHtml = (r) => r.midias.map((m) => {
+      if (m.tipo === 'video') {
+        if (m.src) return `<video controls preload="metadata" poster="${escapeHtml(m.thumb)}" src="${escapeHtml(m.src)}"></video>`;
+        return `<a class="video" href="${escapeHtml(m.thumb)}" target="_blank" rel="noopener"><img src="${escapeHtml(m.thumb)}" alt="Vídeo da avaliação"><span>▶</span></a>`;
+      }
+      return `<a href="${escapeHtml(m.thumb)}" target="_blank" rel="noopener"><img src="${escapeHtml(m.thumb)}" alt="Foto da avaliação" loading="lazy"></a>`;
+    }).join('');
+
     const cards = list.map((r) => `
       <article class="card">
         <header>
+          ${r.avatar ? `<img class="avatar" src="${escapeHtml(r.avatar)}" alt="">` : '<span class="avatar vazio"></span>'}
+          <div class="quem">
+            <span class="autor">${escapeHtml(r.autor || 'Cliente Shopee')}</span>
+            ${r.data ? `<time>${escapeHtml(r.data)}</time>` : ''}
+          </div>
           <span class="stars" aria-label="${r.estrelas} estrelas">${'★'.repeat(r.estrelas)}<i>${'★'.repeat(5 - r.estrelas)}</i></span>
-          <span class="autor">${escapeHtml(r.autor || 'Cliente Shopee')}</span>
-          ${r.data ? `<time>${escapeHtml(r.data)}</time>` : ''}
         </header>
-        ${r.variacao ? `<p class="variacao">${escapeHtml(r.variacao)}</p>` : ''}
+        ${r.produto ? `<div class="produto">${r.produtoImagem ? `<img src="${escapeHtml(r.produtoImagem)}" alt="">` : ''}<span>${escapeHtml(r.produto)}${r.variacao ? `<small>${escapeHtml(r.variacao)}</small>` : ''}</span></div>` : ''}
         ${r.texto ? `<p class="texto">${escapeHtml(r.texto)}</p>` : '<p class="texto vazio">Avaliação sem comentário.</p>'}
-        ${r.detalhes.length ? `<ul class="detalhes">${r.detalhes.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}</ul>` : ''}
-        ${r.imagens.length ? `<div class="fotos">${r.imagens.map((u) => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener"><img src="${escapeHtml(u)}" alt="Foto da avaliação" loading="lazy"></a>`).join('')}</div>` : ''}
+        ${r.midias.length ? `<div class="fotos">${mediaHtml(r)}</div>` : ''}
         ${r.resposta ? `<div class="resposta"><strong>Resposta do ateliê</strong><p>${escapeHtml(r.resposta)}</p></div>` : ''}
+        ${r.pedido ? `<footer>Pedido ${escapeHtml(r.pedido)}</footer>` : ''}
       </article>`).join('\n');
 
     return `<!doctype html>
@@ -276,38 +331,46 @@
 <style>
   *{box-sizing:border-box}
   body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#2b2118;background:#faf7f3}
-  .wrap{max-width:980px;margin:0 auto;padding:40px 20px}
+  .wrap{max-width:1040px;margin:0 auto;padding:40px 20px}
   h1{font-size:28px;margin:0 0 6px}
-  .resumo{color:#6b5744;margin:0 0 28px}
+  .resumo{color:#6b5744;margin:0 0 6px}
+  .filtro{color:#8a7c6d;font-size:13px;margin:0 0 24px}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px}
   .chips span{background:#f1e7da;border-radius:999px;padding:5px 14px;font-size:14px;font-weight:600;color:#6b5744}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;align-items:start}
   .card{background:#fff;border:1px solid #ece3d8;border-radius:16px;padding:18px 20px;box-shadow:0 2px 8px rgba(43,33,24,.05)}
-  .card header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:8px}
-  .stars{color:#e8a06a;letter-spacing:2px;font-size:17px}
+  .card header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#f1e7da;flex:none}
+  .quem{display:flex;flex-direction:column;min-width:0;flex:1}
+  .autor{font-weight:700;overflow-wrap:anywhere}
+  time{color:#8a7c6d;font-size:12.5px}
+  .stars{color:#e8a06a;letter-spacing:1px;font-size:15px;white-space:nowrap}
   .stars i{font-style:normal;color:#e6dccf}
-  .autor{font-weight:700}
-  time{color:#8a7c6d;font-size:13px;margin-left:auto}
-  .variacao{margin:0 0 8px;font-size:13px;color:#8a7c6d}
-  .texto{margin:0 0 10px;white-space:pre-line}
+  .produto{display:flex;gap:10px;align-items:center;background:#faf7f3;border-radius:10px;padding:8px;margin-bottom:12px;font-size:13px;color:#6b5744}
+  .produto img{width:40px;height:40px;object-fit:cover;border-radius:8px;flex:none}
+  .produto small{display:block;color:#8a7c6d}
+  .texto{margin:0 0 12px;white-space:pre-line;overflow-wrap:anywhere}
   .texto.vazio{color:#8a7c6d;font-style:italic}
-  .detalhes{margin:0 0 10px;padding-left:18px;color:#6b5744;font-size:14px}
-  .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-bottom:10px}
-  .fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+  .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-bottom:12px}
+  .fotos img,.fotos video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;background:#000}
+  .fotos a.video{position:relative;display:block}
+  .fotos a.video span{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:26px;background:rgba(0,0,0,.25);border-radius:10px}
   .resposta{background:#faf3ea;border-left:3px solid #c97c54;border-radius:8px;padding:10px 14px;font-size:14px}
   .resposta p{margin:4px 0 0}
-  footer{margin-top:32px;color:#8a7c6d;font-size:13px;text-align:center}
+  .card footer{margin-top:12px;font-size:11.5px;color:#a89a8b}
+  .site-footer{margin-top:32px;color:#8a7c6d;font-size:13px;text-align:center}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>${escapeHtml(title)}</h1>
-  <p class="resumo">${list.length} avaliação(ões) • nota média ${average} ★</p>
+  <p class="resumo">${list.length} avaliação(ões) • nota média ${average} ★ • ${withText} com comentário • ${withMedia} com foto/vídeo</p>
+  <p class="filtro">Filtros: ${escapeHtml(filtroDescricao)}</p>
   <div class="chips">${byStar.map(([n, c]) => `<span>${n} ★ — ${c}</span>`).join('')}</div>
   <section class="grid">
 ${cards}
   </section>
-  <footer>Gerado em ${new Date().toLocaleDateString('pt-BR')} pela extensão Memoriarte.</footer>
+  <div class="site-footer">Gerado em ${new Date().toLocaleDateString('pt-BR')} pela extensão Memoriarte.</div>
 </div>
 </body>
 </html>`;
@@ -315,10 +378,10 @@ ${cards}
 
   async function exportHtml() {
     if (busy) return;
-    scanPage();
+    await scanPage();
     const list = filteredReviews();
     if (!list.length) {
-      setStatus('Nenhuma avaliação para as estrelas escolhidas.', true);
+      setStatus('Nenhuma avaliação para os filtros escolhidos.', true);
       return;
     }
     busy = true;
@@ -326,21 +389,35 @@ ${cards}
     btn.disabled = true;
     try {
       const embed = panel.querySelector('.mm-rt-embed').checked;
-      const prepared = list.map((r) => ({ ...r }));
+      const prepared = list.map((r) => ({ ...r, midias: r.midias.map((m) => ({ ...m })) }));
       if (embed) {
-        const total = prepared.reduce((s, r) => s + r.imagens.length, 0);
+        // incorpora avatar, foto do produto e fotos/miniaturas da avaliação (vídeos ficam como link da Shopee)
+        const urls = new Set();
+        prepared.forEach((r) => {
+          [r.avatar, r.produtoImagem].forEach((u) => u && urls.add(u));
+          r.midias.forEach((m) => m.thumb && urls.add(m.thumb));
+        });
+        const map = new Map();
         let done = 0;
-        for (const r of prepared) {
-          const converted = [];
-          for (const url of r.imagens) {
-            setStatus(`Incorporando imagens… ${++done}/${total}`);
-            converted.push(await embedImage(url));
-          }
-          r.imagens = converted;
+        for (const url of urls) {
+          setStatus(`Incorporando imagens… ${++done}/${urls.size}`);
+          map.set(url, await embedImage(url));
         }
+        prepared.forEach((r) => {
+          r.avatar = map.get(r.avatar) || r.avatar;
+          r.produtoImagem = map.get(r.produtoImagem) || r.produtoImagem;
+          r.midias.forEach((m) => { m.thumb = map.get(m.thumb) || m.thumb; });
+        });
       }
+
       const stars = selectedStars().sort((a, b) => b - a);
-      const html = buildHtml(prepared, 'Avaliações — Ateliê Memoriarte');
+      const midia = radioValue('mm-rt-midia');
+      const descricao = [
+        `${stars.join(', ')} estrela(s)`,
+        midia === 'com' ? 'somente com foto/vídeo' : midia === 'sem' ? 'somente sem foto/vídeo' : 'com e sem foto/vídeo',
+      ].join(' • ');
+
+      const html = buildHtml(prepared, 'Avaliações — Ateliê Memoriarte', descricao);
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -369,13 +446,18 @@ ${cards}
     });
   }
 
+  const radioGroup = (name, options) => `
+    <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px">
+      ${options.map(([value, label], i) => `<label style="display:flex;align-items:center;gap:3px;cursor:pointer"><input type="radio" name="${name}" value="${value}"${i === 0 ? ' checked' : ''}>${label}</label>`).join('')}
+    </div>`;
+
   function ensurePanel() {
     if (panel) return panel;
     panel = document.createElement('div');
     panel.id = 'mm-rating-panel';
     Object.assign(panel.style, {
       position: 'fixed', right: '16px', bottom: '16px', zIndex: 999999,
-      display: 'none', flexDirection: 'column', gap: '8px', width: '250px',
+      display: 'none', flexDirection: 'column', gap: '8px', width: '262px',
       fontFamily: 'system-ui, sans-serif', fontSize: '13px', background: '#fff',
       border: '1px solid #ece3d8', borderRadius: '12px', padding: '12px',
       boxShadow: '0 4px 14px rgba(0,0,0,.2)', color: '#2b2118',
@@ -387,8 +469,9 @@ ${cards}
       <div class="mm-rt-stars" style="display:flex;gap:8px;flex-wrap:wrap">
         ${[5, 4, 3, 2, 1].map((n) => `<label style="display:flex;align-items:center;gap:3px;cursor:pointer"><input type="checkbox" class="mm-rt-star" value="${n}" checked>${n}★</label>`).join('')}
       </div>
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px"><input type="checkbox" class="mm-rt-onlyphotos"> Somente avaliações com foto</label>
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px" title="Salva as fotos dentro do arquivo (fica maior, mas funciona offline)"><input type="checkbox" class="mm-rt-embed" checked> Incorporar fotos no arquivo</label>
+      <div style="font-size:12px;font-weight:600;color:#6b5744">Fotos e vídeos</div>
+      ${radioGroup('mm-rt-midia', [['todas', 'Todas'], ['com', 'Com mídia'], ['sem', 'Sem mídia']])}
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px" title="Salva as imagens dentro do arquivo (fica maior, mas funciona offline)"><input type="checkbox" class="mm-rt-embed" checked> Incorporar imagens no arquivo</label>
       <button type="button" class="mm-rt-crawl">⟳ Capturar todas as páginas</button>
       <button type="button" class="mm-rt-export">⬇ Gerar HTML e baixar</button>
       <button type="button" class="mm-rt-clear">Limpar capturadas</button>
@@ -415,10 +498,12 @@ ${cards}
     const el = ensurePanel();
     el.style.display = onPage && enabled ? 'flex' : 'none';
     const list = Array.from(reviews.values());
-    const withPhotos = list.filter((r) => r.imagens.length).length;
+    const withText = list.filter((r) => r.texto).length;
+    const withMedia = list.filter((r) => r.midias.length).length;
     el.querySelector('.mm-rt-title').textContent = `⭐ ${list.length} avaliação(ões) capturada(s)`;
     el.querySelector('.mm-rt-counts').textContent = [5, 4, 3, 2, 1]
-      .map((n) => `${n}★: ${list.filter((r) => r.estrelas === n).length}`).join(' • ') + ` • com foto: ${withPhotos}`;
+      .map((n) => `${n}★: ${list.filter((r) => r.estrelas === n).length}`).join(' • ')
+      + ` • c/ comentário: ${withText} • c/ mídia: ${withMedia}`;
   }
 
   // ───────────────────────── Ciclo de vida (SPA) ─────────────────────────
