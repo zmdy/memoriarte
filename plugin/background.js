@@ -7,6 +7,12 @@
 importScripts('shared.js');
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === 'MM_GEMINI_REPLY') {
+    memoriarteGenerateReply(message.review)
+      .then((reply) => sendResponse({ ok: true, reply }))
+      .catch((err) => sendResponse({ ok: false, error: err?.message || String(err) }));
+    return true;
+  }
   if (message?.type !== 'MM_IMPORT_PHOTOS') return false;
   memoriarteImportPhotos(message.clientToken, message.urls, message.items)
     .then((data) => sendResponse({ ok: true, data }))

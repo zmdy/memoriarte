@@ -59,7 +59,15 @@ document.getElementById('btn-save').addEventListener('click', async () => {
   const autoReplyEnabled = document.getElementById('toggle-auto-reply').checked;
   const chatGrabberEnabled = document.getElementById('toggle-chat-grabber').checked;
 
-  await memoriarteSetSettings({ apiBaseUrl, apiToken, formatPresets, autoReplyEnabled, chatGrabberEnabled });
+  const geminiEnabled = document.getElementById('toggle-gemini').checked;
+  const geminiApiKey = document.getElementById('gemini-key').value.trim();
+  const geminiModel = document.getElementById('gemini-model').value.trim() || 'gemini-2.0-flash';
+  const geminiBrandPrompt = document.getElementById('gemini-prompt').value.trim() || MEMORIARTE_BRAND_PROMPT;
+
+  await memoriarteSetSettings({
+    apiBaseUrl, apiToken, formatPresets, autoReplyEnabled, chatGrabberEnabled,
+    geminiEnabled, geminiApiKey, geminiModel, geminiBrandPrompt,
+  });
 
   const status = document.getElementById('status');
   status.style.display = 'block';
@@ -73,9 +81,47 @@ document.getElementById('btn-save').addEventListener('click', async () => {
   document.getElementById('api-token').value = settings.apiToken;
   document.getElementById('toggle-auto-reply').checked = settings.autoReplyEnabled;
   document.getElementById('toggle-chat-grabber').checked = settings.chatGrabberEnabled;
+  document.getElementById('toggle-gemini').checked = settings.geminiEnabled;
+  document.getElementById('gemini-key').value = settings.geminiApiKey;
+  document.getElementById('gemini-model').value = settings.geminiModel;
+  document.getElementById('gemini-prompt').value = settings.geminiBrandPrompt;
   if (settings.formatPresets.length) {
     settings.formatPresets.forEach((p) => addFormatRow(p.id, p.label));
   } else {
     addFormatRow('', '');
   }
 })();
+
+document.getElementById('btn-gemini-reset').addEventListener('click', () => {
+  document.getElementById('gemini-prompt').value = MEMORIARTE_BRAND_PROMPT;
+});
+
+// Testa a chave/modelo/instruções que estão na tela (mesmo sem salvar).
+document.getElementById('btn-gemini-test').addEventListener('click', async () => {
+  const button = document.getElementById('btn-gemini-test');
+  const out = document.getElementById('gemini-test-result');
+  const original = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Gerando…';
+  out.style.display = 'none';
+  try {
+    await memoriarteSetSettings({
+      geminiApiKey: document.getElementById('gemini-key').value.trim(),
+      geminiModel: document.getElementById('gemini-model').value.trim() || 'gemini-2.0-flash',
+      geminiBrandPrompt: document.getElementById('gemini-prompt').value.trim() || MEMORIARTE_BRAND_PROMPT,
+    });
+    const reply = await memoriarteGenerateReply({
+      nome: 'Mariana', estrelas: 5, fotos: 1, produto: 'Foto-ímãs personalizados',
+      texto: 'Chegou super rápido e as fotos ficaram lindas na minha geladeira! Amei o capricho na embalagem.',
+    });
+    out.style.color = '#2e7d32';
+    out.textContent = reply;
+  } catch (err) {
+    out.style.color = '#c62828';
+    out.textContent = err.message || 'Erro ao chamar o Gemini.';
+  } finally {
+    out.style.display = 'block';
+    button.disabled = false;
+    button.textContent = original;
+  }
+});

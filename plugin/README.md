@@ -30,9 +30,11 @@ Extensão para Chrome (Manifest V3) que integra [seller.shopee.com.br](https://s
    durante "Rolar conversa e carregar tudo", percorrendo cada foto do álbum
    até capturar todas.
 4. **Resposta automática de avaliações da Shopee** — na página de
-   avaliações da loja, ao abrir o modal "Responder", a extensão já
-   preenche a resposta com uma mensagem (sorteada de um banco por nota,
-   sempre citando o nome do cliente).
+   avaliações da loja, ao abrir o modal "Responder", a extensão levanta
+   nome, nota, texto e fotos da avaliação e pede ao **Gemini** uma resposta
+   personalizada na voz do ateliê (veja "Respostas com IA" abaixo). Sem chave
+   configurada, ou se a API falhar, preenche com uma mensagem sorteada de um
+   banco por nota, citando o nome do cliente.
 
 Os scripts de automação (2, 3 e 4) usam a mesma chave de configuração
 ("captura de fotos do chat" / "resposta automática") e podem ser
@@ -88,3 +90,10 @@ plugin/
     whatsapp-grabber.js        Captura/baixa/envia fotos e lista arquivos do WhatsApp Web
   icons/                       Ícones da extensão
 ```
+
+## Respostas com IA (Gemini)
+
+1. Crie uma chave em <https://aistudio.google.com/apikey>.
+2. Em **Opções da extensão → Respostas de avaliações com IA**, cole a chave, escolha o modelo (padrão `gemini-2.0-flash`) e ajuste, se quiser, a "Voz e regras do ateliê" — é o texto de instruções enviado ao Gemini em toda resposta (tom, o que fazer em cada nota, limite de tamanho, emoji). O botão "Testar" gera uma resposta de exemplo sem precisar abrir a Shopee.
+3. Na Shopee, ao abrir o modal "Responder": a mensagem do banco entra na hora e, em seguida, é substituída pela resposta do Gemini (aparece "Gerando resposta personalizada…"). O botão **✨ Gerar com IA** acima do campo gera uma nova variação. Revise antes de enviar: a resposta nunca é enviada sozinha.
+- O que vai para o Gemini: nome do cliente, nota, texto da avaliação, quantidade de fotos e o texto da tela de resposta. A chave fica só no armazenamento local do navegador.

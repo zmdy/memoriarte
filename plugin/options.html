@@ -10,6 +10,7 @@
   h2 { font-size: 15px; margin-top: 32px; color: #6b5744; }
   p.hint { color: #8a7c6d; font-size: 12.5px; }
   label { display: block; margin: 14px 0 4px; font-weight: 600; font-size: 13px; }
+  textarea { width: 100%; padding: 9px 10px; border: 1px solid #ddcdb9; border-radius: 7px; font-size: 13px; font-family: inherit; line-height: 1.5; resize: vertical; }
   input[type=text], input[type=password], input[type=number] {
     width: 100%; padding: 9px 10px; border: 1px solid #ddcdb9; border-radius: 7px; font-size: 13.5px; font-family: inherit;
   }
@@ -44,6 +45,27 @@
   <p id="format-fetch-status" style="font-size:12.5px;display:none;"></p>
   <div id="format-rows"></div>
   <button type="button" class="btn-ghost" id="btn-add-format">+ Adicionar formato</button>
+
+  <h2>Respostas de avaliações com IA (Gemini)</h2>
+  <p class="hint">Ao abrir o modal "Responder" na Shopee, a extensão envia ao Gemini o nome, a nota, o texto e as fotos da avaliação e preenche a resposta com o texto gerado. Se a chave não estiver configurada ou a API falhar, usa o banco de mensagens padrão. Crie a chave em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</p>
+  <div class="toggle-row">
+    <div>
+      <strong>Gerar respostas com o Gemini</strong>
+      <span>Desligado: usa somente o banco de mensagens.</span>
+    </div>
+    <input type="checkbox" id="toggle-gemini">
+  </div>
+  <label for="gemini-key">Chave da API do Gemini</label>
+  <input type="password" id="gemini-key" placeholder="AIza...">
+  <label for="gemini-model">Modelo</label>
+  <input type="text" id="gemini-model" placeholder="gemini-2.0-flash">
+  <label for="gemini-prompt">Voz e regras do ateliê (instruções enviadas ao Gemini)</label>
+  <textarea id="gemini-prompt" rows="14"></textarea>
+  <p>
+    <button type="button" class="btn-ghost" id="btn-gemini-reset">Restaurar texto padrão</button>
+    <button type="button" class="btn-ghost" id="btn-gemini-test">Testar com uma avaliação de exemplo</button>
+  </p>
+  <p id="gemini-test-result" style="font-size:12.5px;display:none;white-space:pre-wrap;"></p>
 
   <h2>Scripts automáticos</h2>
   <div class="toggle-row">

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Memoriarte — Shopee & WhatsApp Helper",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Cadastra clientes do Memoriarte a partir dos pedidos da Shopee e importa fotos de conversas da Shopee e do WhatsApp Web direto para o sistema.",
   "icons": {
     "16": "icons/icon16.png",
@@ -23,6 +23,7 @@
   "host_permissions": [
     "https://seller.shopee.com.br/*",
     "https://web.whatsapp.com/*",
+    "https://generativelanguage.googleapis.com/*",
     "http://127.0.0.1/*",
     "http://localhost/*"
   ],

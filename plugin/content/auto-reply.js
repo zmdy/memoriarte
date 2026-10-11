@@ -8,6 +8,8 @@
   'use strict';
 
   let enabled = true;
+  let geminiEnabled = true;
+  let geminiKeySet = false;
   const FILLED_FLAG = 'data-mm-filled';
 
   const messages = {
@@ -112,13 +114,93 @@
     element.dispatchEvent(new Event('input', { bubbles: true }));
     element.dispatchEvent(new Event('change', { bubbles: true }));
   }
+  /**
+   * Levanta o que dá para saber da avaliação a partir do modal "Responder":
+   * nome, estrelas, o texto do cliente (maior bloco de texto fora do campo de
+   * resposta), quantidade de fotos e o texto bruto da tela como contexto extra.
+   */
+  function collectReview(modal) {
+    const clone = modal.cloneNode(true);
+    clone.querySelectorAll('textarea, button, script, style, .mm-ai-bar').forEach((el) => el.remove());
+    const contexto = (clone.innerText || clone.textContent || '').replace(/[ \t]+/g, ' ').replace(/\n{2,}/g, '\n').trim().slice(0, 1800);
+
+    const nome = extractCustomerName(modal);
+    const estrelas = extractRating(modal);
+    const fotos = Array.from(modal.querySelectorAll('img')).filter((img) => {
+      const w = img.naturalWidth || img.width || 0;
+      return w >= 48 && !/avatar|logo|icon/i.test(img.className + ' ' + img.src);
+    }).length;
+
+    // Texto do cliente: maior bloco de texto sem ser o nome, rótulos curtos ou o título do modal.
+    const blocos = contexto.split('\n').map((t) => t.trim()).filter((t) => t.length >= 12 && t !== nome);
+    const texto = blocos.sort((a, b) => b.length - a.length)[0] || '';
+
+    return { nome, estrelas, texto, fotos, contexto };
+  }
+
+  function requestAiReply(review) {
+    return new Promise((resolve, reject) => {
+      chrome.runtime.sendMessage({ type: 'MM_GEMINI_REPLY', review }, (response) => {
+        if (chrome.runtime.lastError) { reject(new Error(chrome.runtime.lastError.message)); return; }
+        if (!response?.ok) { reject(new Error(response?.error || 'Falha ao gerar resposta.')); return; }
+        resolve(response.reply);
+      });
+    });
+  }
+
+  function buildAiBar(textarea) {
+    const bar = document.createElement('div');
+    bar.className = 'mm-ai-bar';
+    Object.assign(bar.style, {
+      display: 'flex', alignItems: 'center', gap: '8px', margin: '6px 0',
+      fontSize: '12.5px', color: '#6b5744', fontFamily: 'inherit',
+    });
+    const status = document.createElement('span');
+    status.className = 'mm-ai-status';
+    const regenerate = document.createElement('button');
+    regenerate.type = 'button';
+    regenerate.textContent = '✨ Gerar com IA';
+    Object.assign(regenerate.style, {
+      border: '1px solid #ddcdb9', background: '#fff', color: '#6b5744', borderRadius: '6px',
+      padding: '3px 9px', fontSize: '12px', fontWeight: '600', cursor: 'pointer',
+    });
+    bar.append(regenerate, status);
+    textarea.parentElement.insertBefore(bar, textarea);
+    return { bar, status, regenerate };
+  }
+
+  async function generateInto(modal, textarea, ui) {
+    const review = collectReview(modal);
+    ui.regenerate.disabled = true;
+    ui.status.style.color = '#6b5744';
+    ui.status.textContent = 'Gerando resposta personalizada…';
+    try {
+      const reply = await requestAiReply(review);
+      setNativeValue(textarea, reply);
+      ui.status.style.color = '#2e7d32';
+      ui.status.textContent = 'Resposta gerada com IA — revise antes de enviar.';
+    } catch (err) {
+      ui.status.style.color = '#c62828';
+      ui.status.textContent = (err.message || 'Falha ao gerar') + ' — mantida a mensagem do banco.';
+    } finally {
+      ui.regenerate.disabled = false;
+    }
+  }
+
   function fillModal(modal) {
     const textarea = modal.querySelector('textarea[name="comment"]');
     if (!textarea) return false;
     const name = extractCustomerName(modal);
     const rating = extractRating(modal);
+    // Resposta do banco entra na hora (fallback); com o Gemini ligado ela é substituída pela personalizada.
     setNativeValue(textarea, buildMessage(rating, name));
     modal.setAttribute(FILLED_FLAG, '1');
+
+    if (geminiEnabled && geminiKeySet) {
+      const ui = buildAiBar(textarea);
+      ui.regenerate.addEventListener('click', () => generateInto(modal, textarea, ui));
+      generateInto(modal, textarea, ui);
+    }
     return true;
   }
   function checkForModal(root) {
@@ -148,8 +230,15 @@
   checkForModal(document.body);
   startObserver();
 
-  chrome.storage.local.get({ autoReplyEnabled: true }, (items) => { enabled = items.autoReplyEnabled; });
+  chrome.storage.local.get({ autoReplyEnabled: true, geminiEnabled: true, geminiApiKey: '' }, (items) => {
+    enabled = items.autoReplyEnabled;
+    geminiEnabled = items.geminiEnabled;
+    geminiKeySet = Boolean(items.geminiApiKey);
+  });
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes.autoReplyEnabled) enabled = changes.autoReplyEnabled.newValue;
+    if (area !== 'local') return;
+    if (changes.autoReplyEnabled) enabled = changes.autoReplyEnabled.newValue;
+    if (changes.geminiEnabled) geminiEnabled = changes.geminiEnabled.newValue;
+    if (changes.geminiApiKey) geminiKeySet = Boolean(changes.geminiApiKey.newValue);
   });
 })();
