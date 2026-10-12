@@ -38,7 +38,6 @@
   --eyebrow-blue-color:   var(--accent-teal);   /* .tag-pill--blue (seções de fundo claro) */
   --eyebrow-blue-bg:      var(--accent-teal-soft);
   --kicker-color:         var(--accent);        /* kicker da hero da home */
-  --kicker-line:          var(--accent);
   --card-cat-color:       var(--accent);        /* categoria nos cards de produto */
   /* Ícones */
   --icon-color:           var(--accent-teal);   /* diferenciais da home e pilares missão/visão/valores */
@@ -659,15 +658,6 @@ nav ul li a.active {
   gap: 8px;
 }
 
-.hero-kicker::before {
-  content: '';
-  display: block;
-  width: 22px;
-  height: 2px;
-  background: var(--kicker-line);
-  border-radius: 1px;
-}
-
 .hero-title {
   font-size: clamp(2.4rem, 4.6vw, 3.6rem);
   font-weight: 500;
@@ -808,7 +798,13 @@ nav ul li a.active {
   .hero-visual { gap: 14px; }
   .polaroid-card { padding: 8px 8px 20px; }
   .polaroid-label { font-size: 12px; margin-top: 8px; }
-  .hero-stats { gap: 20px; flex-wrap: wrap; }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .hero-stat-num { font-size: 1.45rem; white-space: nowrap; }
+  .hero-stat-label { font-size: 12px; line-height: 1.35; display: block; }
 }
 
 /* ────────────────────────────────────────────────────────

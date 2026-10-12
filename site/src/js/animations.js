@@ -226,7 +226,8 @@ function initSecoes() {
 /**
  * Números das métricas da home. O HTML já traz o valor final (SEO e sem JS); aqui cada um vira
  * um contador que conta de 0 até o valor, girando os dígitos, quando entra na tela.
- * Atributos: data-counter-to, data-counter-prefix, data-counter-suffix, data-counter-decimals, data-counter-locale.
+ * Atributos: data-counter-to, data-counter-prefix, data-counter-suffix, data-counter-decimals, data-counter-locale,
+ * data-counter-roll="false" (contagem normal, sem girar os dígitos).
  */
 function initContadores() {
   document.querySelectorAll('[data-counter-to]').forEach(el => {
@@ -238,7 +239,7 @@ function initContadores() {
       prefix: el.dataset.counterPrefix || '',
       suffix: el.dataset.counterSuffix || '',
       locale: el.dataset.counterLocale || 'pt-BR',
-      roll: true,          // "Roll the digits": cada dígito gira até o seguinte
+      roll: el.dataset.counterRoll !== 'false', // "Roll the digits"; data-counter-roll="false" = contagem normal
       trigger: 'view',     // começa quando o número aparece na tela
       duration: 1800
     });
