@@ -3362,17 +3362,44 @@ a.product-card {
 }
 .produto-selos .highlight-icon { width: 40px; height: 40px; font-size: 17px; }
 
-/* Destaques com imagem de fundo (página de produto): mesmos itens da faixa de diferenciais da home */
-.quick-highlights--imagem {
+/* Destaques da página de produto: seção própria, com imagem de fundo e cores próprias.
+   Classes exclusivas (não alteram os diferenciais da home). */
+.destaques-produto {
   background: var(--bg-card) url("../../../assets/bg_destaques_produtos.webp") center / cover no-repeat;
-  border-bottom: 0;
   padding-block: 56px;
 }
-.quick-highlights--imagem .highlight-item {
-  background: transparent;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+.destaques-produto-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+}
+.destaque-produto {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   padding: 20px 22px;
+  border-radius: var(--radius-lg);
+}
+.destaque-produto-icone {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 20px;
+  background: var(--accent-lighter);
+  color: var(--accent);
+}
+.destaque-produto-texto h4 {
+  font-size: 1.1em;
+  font-weight: 700;
+  color: var(--accent-hover);
+}
+.destaque-produto-texto p {
+  font-size: 12.5px;
+  color: var(--accent-darker);
 }
 
 @media (max-width: 900px) {
