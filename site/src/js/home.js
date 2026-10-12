@@ -19,6 +19,7 @@ import {
 } from './produtos.js';
 import { renderPosts } from './blog.js';
 import { initAvaliacoes } from './avaliacoes.js';
+import { initHeroParticles } from './particles.js';
 
 // Inicializa barra de progresso no topo do header e navegação
 initScrollProgress();
@@ -36,6 +37,9 @@ renderProdutos('#home-products-grid', { limite: 6 });
 
 // Renderiza ou hidrata 3 posts recentes no Blog
 renderPosts('#home-blog-grid', { limite: 3 });
+
+// Partículas da hero
+initHeroParticles();
 
 // Carrossel de avaliações de clientes
 initAvaliacoes();

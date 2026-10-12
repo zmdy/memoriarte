@@ -24,6 +24,9 @@
          HERO SECTION (COM FRAUNCES EM DESTAQUE)
     ══════════════════════════════════════════════════════ -->
     <section class="hero" id="hero" aria-label="Apresentação">
+      <!-- Partículas douradas (particles.js), atrás do conteúdo -->
+      <div id="particles-js" aria-hidden="true"></div>
+
       <div class="container hero-inner">
 
         <div class="hero-content">
@@ -421,6 +424,8 @@
   <!-- partial:footer -->
 
   <!-- Script da Página Inicial -->
+  <!-- particles.js (MIT) como script clássico: o código original usa arguments.callee e não roda como módulo -->
+  <script src="vendor/particles.js"></script>
   <script type="module" src="src/js/home.js"></script>
 
 </body>

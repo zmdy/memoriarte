@@ -22,8 +22,23 @@
   --accent-lighter: #faf2ee;
   --accent-dark:    #653e2a;
   --accent-darker:  #281911;
-  --accent-teal:    #0a8fa8;
+  --accent-teal:    #0a8fa8;        /* azul da logo (complementar): mais escuro, bom para texto */
+  --accent-cyan:    #0ad9ff;        /* azul da logo (complementar): vivo, para detalhes e destaques */
+  --accent-teal-soft: color-mix(in srgb, var(--accent-teal) 12%, #ffffff);
+  --accent-cyan-soft: color-mix(in srgb, var(--accent-cyan) 18%, #ffffff);
   --accent-wa:      #25D366;        /* whatsapp */
+
+  /* Onde o azul é usado. Para trocar a cor de um uso, mude só a linha correspondente. */
+  --eyebrow-color:  var(--accent-teal);        /* tag-pill, kicker da hero, categoria dos cards */
+  --eyebrow-bg:     var(--accent-teal-soft);
+  --eyebrow-line:   var(--accent-cyan);        /* traço antes do kicker da hero */
+  --icon-color:     var(--accent-teal);        /* ícones de destaques, pilares, passos e FAQ */
+  --icon-bg:        var(--accent-teal-soft);
+  --cart-bg:        var(--accent-teal);        /* botão do carrinho no menu */
+  --cart-color:     #ffffff;
+  --cart-hover-bg:  var(--accent-cyan);
+  --cart-hover-color: var(--accent-darker);
+  --progress-end:   var(--accent-cyan);        /* fim do gradiente da barra de rolagem */
   --border-color:   rgba(38, 40, 42, 0.12);
 
   /* Sombras */
@@ -150,7 +165,7 @@ ul { list-style: none; }
   left: 0;
   height: 3.5px;
   width: 0%;
-  background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+  background: linear-gradient(90deg, var(--accent), var(--progress-end));
   z-index: 10002;
   transition: width 0.08s ease-out;
   box-shadow: 0 0 10px rgba(201, 124, 84, 0.4);
@@ -176,8 +191,8 @@ ul { list-style: none; }
   font-weight: 600;
   letter-spacing: .04em;
   text-transform: uppercase;
-  color: var(--accent-hover);
-  background: var(--bg-card-deep);
+  color: var(--eyebrow-color);
+  background: var(--eyebrow-bg);
   padding: 6px 14px;
   border-radius: var(--radius-pill);
 }
@@ -209,8 +224,8 @@ ul { list-style: none; }
   font-weight: 600;
   letter-spacing: .04em;
   text-transform: uppercase;
-  color: var(--accent-dark);
-  background: var(--accent-light);
+  color: var(--eyebrow-color);
+  background: var(--eyebrow-bg);
   padding: 6px 14px;
   border-radius: var(--radius-pill);
 }
@@ -414,6 +429,16 @@ nav ul li a.active {
   transform: scale(1.05);
 }
 
+/* Botão do carrinho no menu, na cor azul da logo (variáveis --cart-*) */
+.icon-btn--cart {
+  background: var(--cart-bg);
+  color: var(--cart-color);
+}
+.icon-btn--cart:hover {
+  background: var(--cart-hover-bg);
+  color: var(--cart-hover-color);
+}
+
 .cart-badge {
   position: absolute;
   top: -2px;
@@ -507,8 +532,8 @@ nav ul li a.active {
   }
 
   .nav-drawer-btn--cart {
-    background: var(--bg-card);
-    color: var(--text-main);
+    background: var(--cart-bg);
+    color: var(--cart-color);
   }
 
   .nav-drawer-btn--wa {
@@ -606,7 +631,7 @@ nav ul li a.active {
   font-weight: 600;
   letter-spacing: .08em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--eyebrow-color);
   margin-bottom: 18px;
   display: flex;
   align-items: center;
@@ -618,7 +643,7 @@ nav ul li a.active {
   display: block;
   width: 22px;
   height: 2px;
-  background: var(--accent);
+  background: var(--eyebrow-line);
   border-radius: 1px;
 }
 
@@ -704,6 +729,32 @@ nav ul li a.active {
   transition: rotate 0.8s cubic-bezier(0.22, 1, 0.36, 1), scale 0.8s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.8s ease;
 }
 
+/* Balanço contínuo (sobe e desce) das polaroids da hero. Usa a propriedade `translate`,
+   que não disputa o transform da animação de entrada nem o rotate/scale do hover. */
+@keyframes polaroidSwing {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+
+.hero-visual .polaroid-card {
+  animation: polaroidSwing 4.2s ease-in-out infinite;
+}
+.hero-visual .polaroid-card:nth-child(2) { animation-duration: 4.8s; animation-delay: -1.2s; }
+.hero-visual .polaroid-card:nth-child(3) { animation-duration: 4.4s; animation-delay: -2.4s; }
+.hero-visual .polaroid-card:nth-child(4) { animation-duration: 5s; animation-delay: -0.6s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-visual .polaroid-card { animation: none; }
+}
+
+/* Partículas da hero: atrás do conteúdo, sem capturar cliques */
+.hero > #particles-js {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
 .polaroid-card:hover {
   rotate: 0deg;
   scale: 1.04;
@@ -765,8 +816,8 @@ nav ul li a.active {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: var(--bg-card);
-  color: var(--accent);
+  background: var(--icon-bg);
+  color: var(--icon-color);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -828,7 +879,7 @@ nav ul li a.active {
 
 .about-pillar-icon {
   font-size: 22px;
-  color: var(--accent);
+  color: var(--icon-color);
   margin-bottom: 10px;
 }
 
@@ -925,7 +976,7 @@ nav ul li a.active {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .08em;
-  color: var(--accent);
+  color: var(--eyebrow-color);
   margin-bottom: 8px;
 }
 
@@ -2851,7 +2902,7 @@ a.pagination-link:hover { background: color-mix(in srgb, var(--accent) 18%, var(
   padding: 6px 12px;
   align-self: flex-start;
 }
-.review-product i { color: var(--accent); margin-right: 4px; }
+.review-product i { color: var(--icon-color); margin-right: 4px; }
 
 .reviews-arrow {
   position: absolute;
@@ -2944,8 +2995,8 @@ a.pagination-link:hover { background: color-mix(in srgb, var(--accent) 18%, var(
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: var(--accent-lighter);
-  color: var(--accent);
+  background: var(--icon-bg);
+  color: var(--icon-color);
   font-family: var(--font-accent);
   font-style: italic;
   font-weight: 600;
@@ -3005,7 +3056,7 @@ a.pagination-link:hover { background: color-mix(in srgb, var(--accent) 18%, var(
   transform: translateY(-50%);
   font-size: 24px;
   font-weight: 400;
-  color: var(--accent);
+  color: var(--icon-color);
   transition: transform 0.3s ease;
 }
 .faq-item.is-open .faq-question::after { transform: translateY(-50%) rotate(45deg); }
@@ -3020,3 +3071,27 @@ a.pagination-link:hover { background: color-mix(in srgb, var(--accent) 18%, var(
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* ────────────────────────────────────────────────────────
+   Cores complementares (azul da logo): classes utilitárias
+   Para mudar o azul no site inteiro, altere --accent-teal / --accent-cyan em :root.
+───────────────────────────────────────────────────────── */
+.text-teal { color: var(--accent-teal); }
+.text-cyan { color: var(--accent-cyan); }
+.bg-teal { background-color: var(--accent-teal); color: #ffffff; }
+.bg-cyan { background-color: var(--accent-cyan); color: var(--accent-darker); }
+.bg-teal-soft { background-color: var(--accent-teal-soft); }
+.bg-cyan-soft { background-color: var(--accent-cyan-soft); }
+.border-teal { border-color: var(--accent-teal); }
+.border-cyan { border-color: var(--accent-cyan); }
+/* Ícone em "bolha": <span class="icon-teal"><i class="fa-solid fa-..."></i></span> */
+.icon-teal,
+.icon-cyan {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.icon-teal { background: var(--accent-teal-soft); color: var(--accent-teal); }
+.icon-cyan { background: var(--accent-cyan-soft); color: var(--accent-teal); }
