@@ -326,9 +326,12 @@
     "categoria": "chaveiros",
     "categoria_label": "Chaveiros, Lembrancinhas",
     "badge": "LEMBRANCINHA",
-    "imagem": "assets/produtos/produtos-chaveiros-decorativos.jpg",
+    "imagem": "assets/produtos/produtos-chaveiros-decorativos.webp",
     "galeria": [
-      "assets/produtos/produtos-chaveiros-decorativos.jpg"
+      "assets/produtos/produtos-chaveiros-decorativos.webp",
+      "assets/produtos/produtos-chaveiros-decorativos2.webp",
+      "assets/produtos/produtos-chaveiros-decorativos3.webp",
+      "assets/produtos/produtos-chaveiros-decorativos4.webp"
     ],
     "selos": [
       {
