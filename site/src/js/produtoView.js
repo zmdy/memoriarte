@@ -89,11 +89,5 @@ export function buildProdutoCompraHtml(produto) {
         <ul class="produto-selos">
           ${selos.map(selo => `<li><span class="highlight-icon"><i class="${selo.icon}" aria-hidden="true"></i></span><span>${selo.texto}</span></li>`).join('')}
         </ul>` : ''}
-
-        <ul class="produto-servicos">
-          <li><i class="fa-solid fa-truck" aria-hidden="true"></i><div><strong>Envio para todo o Brasil</strong><small>Com carinho e segurança</small></div></li>
-          <li><i class="fa-regular fa-credit-card" aria-hidden="true"></i><div><strong>Pagamento seguro</strong><small>Opções confirmadas via WhatsApp</small></div></li>
-          <li><i class="fa-regular fa-heart" aria-hidden="true"></i><div><strong>Feito com carinho em BH</strong><small>Produção artesanal</small></div></li>
-        </ul>
       </div>`;
 }

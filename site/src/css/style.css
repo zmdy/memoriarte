@@ -3334,13 +3334,14 @@ a.product-card {
 /* Ações */
 .produto-acoes {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 12px;
 }
 .produto-acoes .btn {
-  width: 100%;
-  padding: 15px 24px;
+  flex: 1 1 200px;
+  padding: 15px 20px;
   font-size: 15px;
+  white-space: nowrap;
 }
 
 /* Selos e serviços */
@@ -3361,27 +3362,19 @@ a.product-card {
 }
 .produto-selos .highlight-icon { width: 40px; height: 40px; font-size: 17px; }
 
-.produto-servicos {
-  list-style: none;
-  margin: 0;
-  padding: 22px 0 0;
-  border-top: 1px solid var(--border-color);
-  display: grid;
-  gap: 16px;
+/* Destaques com imagem de fundo (página de produto): mesmos itens da faixa de diferenciais da home */
+.quick-highlights--imagem {
+  background: var(--bg-card) url("../../../assets/bg_destaques_produtos.webp") center / cover no-repeat;
+  border-bottom: 0;
+  padding-block: 56px;
 }
-.produto-servicos li {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+.quick-highlights--imagem .highlight-item {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
 }
-.produto-servicos i {
-  width: 22px;
-  text-align: center;
-  font-size: 18px;
-  color: var(--accent-teal);
-}
-.produto-servicos strong { display: block; font-size: 14px; }
-.produto-servicos small { font-size: 13px; color: var(--text-muted); }
 
 @media (max-width: 900px) {
   .produto-section { padding-block: 36px 56px; }
