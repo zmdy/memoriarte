@@ -3369,11 +3369,10 @@ a.product-card {
   padding-block: 56px;
 }
 .quick-highlights--imagem .highlight-item {
-  background: #ffffff;
+  background: transparent;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   padding: 20px 22px;
-  box-shadow: var(--shadow-sm);
 }
 
 @media (max-width: 900px) {
