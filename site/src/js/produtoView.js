@@ -1,7 +1,8 @@
 /**
  * Memoriarte — Bloco de compra da página de produto (HTML)
- * Módulo puro: usado no build (vite.config.js / build/produtos.js, para o HTML estático e SEO)
- * e no navegador (produtos.js liga galeria, quantidade e botões sobre este mesmo HTML).
+ * Módulo puro: usado no build (build/produtos.js, para o HTML estático e SEO) e no navegador
+ * (produtos.js liga galeria, quantidade e botões sobre este mesmo HTML).
+ * Usa os componentes padrão do site: .tag-pill, .btn, .btn-primary, .btn-wa e .highlight-icon.
  */
 import { faixasParaExibir } from './pricing.js';
 
@@ -13,83 +14,86 @@ export function fotosDoProduto(produto) {
   return fotos.filter(Boolean);
 }
 
+const ESTRELAS = '<i class="fa-solid fa-star" aria-hidden="true"></i>'.repeat(5);
+
 /** Galeria + informações de compra (preço, quantidade, carrinho e WhatsApp). */
 export function buildProdutoCompraHtml(produto) {
   const fotos = fotosDoProduto(produto);
   const nome = escapar(produto.nome);
   const faixas = faixasParaExibir(produto);
+  const selos = produto.selos || [];
 
   return `
-      <div class="modal-gallery-col">
-        <div class="modal-main-image-wrap">
-          <img src="${escapar(fotos[0] || '')}" alt="${nome}" class="modal-main-image" id="produto-imagem-ativa">
-          <button type="button" class="gallery-arrow gallery-prev" data-gallery-step="-1" aria-label="Foto anterior"><i class="fa-solid fa-chevron-left"></i></button>
-          <button type="button" class="gallery-arrow gallery-next" data-gallery-step="1" aria-label="Próxima foto"><i class="fa-solid fa-chevron-right"></i></button>
+      <div class="produto-galeria">
+        <div class="produto-foto">
+          <img src="${escapar(fotos[0] || '')}" alt="${nome}" id="produto-imagem-ativa">
+          ${fotos.length > 1 ? `
+          <button type="button" class="produto-seta produto-seta--prev" data-gallery-step="-1" aria-label="Foto anterior"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+          <button type="button" class="produto-seta produto-seta--next" data-gallery-step="1" aria-label="Próxima foto"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>` : ''}
         </div>
-        <div class="modal-thumbnail-strip">
-          <div class="modal-thumbnails">
+        ${fotos.length > 1 ? `
+        <div class="produto-miniaturas" role="group" aria-label="Fotos do produto">
           ${fotos.map((foto, index) => `
-            <button type="button" class="modal-thumb ${index === 0 ? 'active' : ''}" data-index="${index}" aria-label="Ver foto ${index + 1}" aria-pressed="${index === 0}">
-              <img src="${escapar(foto)}" alt="${nome} foto ${index + 1}" loading="lazy">
-            </button>
-          `).join('')}
-          </div>
-        </div>
+          <button type="button" class="produto-miniatura${index === 0 ? ' active' : ''}" data-index="${index}" aria-label="Ver foto ${index + 1}" aria-pressed="${index === 0}">
+            <img src="${escapar(foto)}" alt="${nome}, foto ${index + 1}" loading="lazy">
+          </button>`).join('')}
+        </div>` : ''}
       </div>
 
-      <div class="modal-info-col">
-        <span class="modal-product-badge">${escapar(produto.badge || 'PRODUÇÃO ARTESANAL')}</span>
+      <div class="produto-info">
+        <p class="tag-pill tag-pill--blue"><i class="fh fh-pictures-folder-memories" aria-hidden="true"></i> ${escapar(produto.badge || 'Produção artesanal')}</p>
 
         ${produto.rating ? `
-        <div class="modal-rating-row">
-          <div class="modal-stars">
-            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+        <p class="produto-avaliacao">
+          <span class="produto-estrelas" aria-hidden="true">${ESTRELAS}</span>
+          <span><strong>${produto.rating}</strong> · ${produto.reviews_count} avaliações de clientes</span>
+        </p>` : ''}
+
+        <p class="produto-descricao">${produto.descricao}</p>
+
+        <div class="produto-preco">
+          <div class="produto-preco-linha">
+            <strong class="produto-preco-atual" id="modal-display-price">${produto.preco_formatado}</strong>
+            ${produto.preco_original_formatado ? `<s class="produto-preco-original" id="modal-display-original">${produto.preco_original_formatado}</s>` : ''}
+            ${produto.desconto_badge ? `<span class="produto-desconto" id="modal-display-discount">${produto.desconto_badge}</span>` : ''}
           </div>
-          <span><strong>${produto.rating}</strong> (${produto.reviews_count} avaliações de clientes)</span>
-        </div>` : ''}
+          <p class="produto-preco-unidade" id="modal-unit-price" hidden></p>
+          ${faixas.length > 1 ? `
+          <ul class="produto-faixas" aria-label="Preços por quantidade">
+            ${faixas.map(f => `<li><span>${f.rotulo}</span><strong>${f.valor}</strong></li>`).join('')}
+          </ul>` : ''}
+        </div>
 
-        <p class="modal-product-description">${produto.descricao}</p>
-
-        <div class="modal-purchase-row">
-          <div class="modal-price-group">
-            <div class="modal-price-display">
-              <span class="modal-current-price" id="modal-display-price">${produto.preco_formatado}</span>
-              ${produto.preco_original_formatado ? `<span class="modal-original-price" id="modal-display-original">${produto.preco_original_formatado}</span>` : ''}
-              ${produto.desconto_badge ? `<span class="modal-discount" id="modal-display-discount">${produto.desconto_badge}</span>` : ''}
+        <div class="produto-quantidade">
+          <span class="produto-rotulo">Quantidade</span>
+          <div class="produto-quantidade-linha">
+            <div class="produto-qtd">
+              <button type="button" id="btn-qty-minus" aria-label="Diminuir quantidade">−</button>
+              <input type="text" id="input-product-qty" value="1 ${escapar(produto.unidade_label || 'un.')}" readonly aria-label="Quantidade">
+              <button type="button" id="btn-qty-plus" aria-label="Aumentar quantidade">+</button>
             </div>
-            <small class="modal-unit-price" id="modal-unit-price" hidden></small>
-            ${faixas.length > 1 ? `<small class="modal-tiers">${faixas.map(f => `${f.rotulo}: <strong>${f.valor}</strong>`).join(' · ')}</small>` : ''}
-          </div>
-
-          <div class="modal-qty-group">
-            <h5>Quantidade</h5>
-            <div class="modal-quantity-detail">
-              <div class="modal-qty-control">
-                <button type="button" class="qty-btn" id="btn-qty-minus" aria-label="Diminuir quantidade">−</button>
-                <input type="text" class="qty-input" id="input-product-qty" value="1 ${escapar(produto.unidade_label || 'un.')}" readonly aria-label="Quantidade">
-                <button type="button" class="qty-btn" id="btn-qty-plus" aria-label="Aumentar quantidade">+</button>
-              </div>
-              ${produto.detalhe_kit ? `<p class="modal-kit-detail"><i class="fa-regular fa-images" aria-hidden="true"></i>${produto.detalhe_kit}</p>` : ''}
-            </div>
+            ${produto.detalhe_kit ? `<p class="produto-kit"><i class="fa-regular fa-images" aria-hidden="true"></i> ${produto.detalhe_kit}</p>` : ''}
           </div>
         </div>
 
-        <div class="modal-button-group">
-          <button type="button" class="btn-add-to-cart" id="btn-modal-add-cart">
-            <i class="fa-solid fa-cart-shopping"></i> Adicionar ao carrinho
+        <div class="produto-acoes">
+          <button type="button" class="btn btn-primary" id="btn-modal-add-cart">
+            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Adicionar ao carrinho
           </button>
-          <a href="#" target="_blank" rel="noopener noreferrer" class="btn-buy-wpp" id="btn-modal-buy-wpp">
-            <i class="fa-brands fa-whatsapp"></i> Comprar no WhatsApp
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa" id="btn-modal-buy-wpp">
+            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Comprar no WhatsApp
           </a>
         </div>
 
-        <div class="modal-benefits">
-          ${(produto.selos || []).map(selo => `<div><i class="${selo.icon}" aria-hidden="true"></i><span>${selo.texto}</span></div>`).join('')}
-        </div>
-        <div class="modal-service-info">
-          <div><i class="fa-solid fa-truck" aria-hidden="true"></i><strong>Envio para<br> todo o Brasil</strong><small>Com carinho e segurança.</small></div>
-          <div><i class="fa-regular fa-credit-card" aria-hidden="true"></i><strong>Pagamento seguro</strong><small>Confirme as opções<br> via WhatsApp.</small></div>
-          <div><i class="fa-regular fa-heart" aria-hidden="true"></i><strong>Feito com carinho<br> em BH</strong><small>Produção artesanal.</small></div>
-        </div>
+        ${selos.length ? `
+        <ul class="produto-selos">
+          ${selos.map(selo => `<li><span class="highlight-icon"><i class="${selo.icon}" aria-hidden="true"></i></span><span>${selo.texto}</span></li>`).join('')}
+        </ul>` : ''}
+
+        <ul class="produto-servicos">
+          <li><i class="fa-solid fa-truck" aria-hidden="true"></i><div><strong>Envio para todo o Brasil</strong><small>Com carinho e segurança</small></div></li>
+          <li><i class="fa-regular fa-credit-card" aria-hidden="true"></i><div><strong>Pagamento seguro</strong><small>Opções confirmadas via WhatsApp</small></div></li>
+          <li><i class="fa-regular fa-heart" aria-hidden="true"></i><div><strong>Feito com carinho em BH</strong><small>Produção artesanal</small></div></li>
+        </ul>
       </div>`;
 }

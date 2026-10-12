@@ -318,7 +318,7 @@ export function bindProdutoCompra(raiz, produtoId) {
 
   // Alternância das miniaturas da galeria
   const mainImg = raiz.querySelector('#produto-imagem-ativa');
-  const thumbs = raiz.querySelectorAll('.modal-thumb');
+  const thumbs = raiz.querySelectorAll('.produto-miniatura');
   let selectedPhoto = 0;
   const selectPhoto = index => {
     selectedPhoto = (index + fotos.length) % fotos.length;
