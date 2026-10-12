@@ -7,7 +7,7 @@ DirectorySlash Off
 
   # Mantém os assets relativos corretos nas páginas acessadas com barra final.
   RewriteRule ^(blog|post|produtos|arquivos|sobre)/+$ $1 [R=302,L]
-  RewriteRule ^(blog|arquivos)/([^/]+)/+$ $1/$2 [R=302,L]
+  RewriteRule ^(blog|arquivos|produtos)/([^/]+)/+$ $1/$2 [R=302,L]
 
   # Links antigos post?slug=x → /blog/x
   RewriteCond %{QUERY_STRING} (?:^|&)slug=([a-z0-9-]+)
@@ -31,6 +31,11 @@ DirectorySlash Off
   RewriteRule ^blog$ dist/blog.html [L]
   RewriteCond %{DOCUMENT_ROOT}/site_memoriarte/site/dist/blog/$1.html -f
   RewriteRule ^blog/([^/]+)$ dist/blog/$1.html [L]
+
+  # 3.3 Páginas de produto: /produtos/<slug> → dist/produtos/<slug>.html
+  RewriteRule ^produtos$ dist/produtos.html [L]
+  RewriteCond %{DOCUMENT_ROOT}/site_memoriarte/site/dist/produtos/$1.html -f
+  RewriteRule ^produtos/([^/]+)$ dist/produtos/$1.html [L]
 
   # 3.2 Arquivos gratuitos: mesma lógica do blog (pasta fonte /arquivos com os .md)
   RewriteRule ^arquivos/.+\.md$ - [F,L]

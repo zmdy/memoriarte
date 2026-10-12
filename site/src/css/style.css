@@ -3112,3 +3112,35 @@ a.pagination-link:hover { background: color-mix(in srgb, var(--accent) 18%, var(
 }
 .icon-teal { background: var(--accent-teal-soft); color: var(--accent-teal); }
 .icon-cyan { background: var(--accent-cyan-soft); color: var(--accent-teal); }
+
+/* ────────────────────────────────────────────────────────
+   Página de produto (/produtos/<slug>)
+   O bloco de compra reaproveita as classes .modal-* da galeria, preço e botões.
+───────────────────────────────────────────────────────── */
+a.product-card {
+  color: inherit;
+  text-decoration: none;
+}
+
+.produto-section {
+  padding-block: 56px 72px;
+  background: var(--bg-light);
+}
+
+.produto-compra {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  background: #faf7f3;
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+.produto-compra .modal-gallery-col,
+.produto-compra .modal-info-col { min-width: 0; }
+
+@media (max-width: 820px) {
+  .produto-section { padding-block: 36px 52px; }
+  .produto-compra { grid-template-columns: 1fr; }
+}

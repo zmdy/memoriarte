@@ -4,6 +4,7 @@ import fs from 'fs';
 import { htmlPartialsPlugin } from './build/html-partials.js';
 import { loadPosts, renderPostPage, BLOG_SECTION, ARQUIVOS_SECTION } from './build/posts.js';
 import { prepararProduto } from './src/js/pricing.js';
+import { renderProdutoPage } from './build/produtos.js';
 import { headTags, organizationSchema, websiteSchema, breadcrumbSchema, productListSchema, blogSchema, arquivosSchema, faqSchemaFromHtml, aboutPageSchema, sitemapXml, robotsTxt, llmsTxt, loadPages } from './build/seo.js';
 import { aplicarTokens, DOCS_DIR, loadSite } from './build/site-data.js';
 import { itensPorPagina, paginar, buildPagination } from './src/js/pagination.js';
@@ -13,6 +14,7 @@ const POSTS_DIR = resolve(__dirname, 'blog');
 const POST_TEMPLATE = resolve(__dirname, 'post-template.html');
 const ARQUIVOS_DIR = resolve(__dirname, 'arquivos');
 const ARQUIVO_TEMPLATE = resolve(__dirname, 'arquivo-template.html');
+const PRODUTO_TEMPLATE = resolve(__dirname, 'produto-template.html');
 
 // Função auxiliar que gera o HTML do card de produto idêntico ao JS do cliente
 function generateProductCardHtml(p) {
@@ -25,7 +27,7 @@ function generateProductCardHtml(p) {
     : '';
 
   return `
-    <article class="product-card reveal" data-id="${p.id}" role="button" tabindex="0" aria-label="Ver detalhes de ${p.nome}">
+    <a class="product-card reveal" data-id="${p.id}" href="produtos/${p.slug}" aria-label="Ver detalhes de ${p.nome}">
       <div class="product-card-img">
         ${imgTag}${altTag}
       </div>
@@ -38,12 +40,12 @@ function generateProductCardHtml(p) {
             <span>${p.preco_label}</span>
             <strong>${p.preco_formatado}</strong>
           </div>
-          <button class="product-card-btn" aria-label="Ver detalhes de ${p.nome}">
-            Ver mais <i class="fa-solid fa-arrow-right"></i>
-          </button>
+          <span class="product-card-btn">
+            Ver mais <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          </span>
         </div>
       </div>
-    </article>`;
+    </a>`;
 }
 
 // Função auxiliar que gera o HTML do card do post idêntico ao JS do cliente com URL amigável
@@ -176,7 +178,7 @@ function memoriarteSiteFilesPlugin() {
     const arquivos = loadPosts(ARQUIVOS_DIR);
     const produtos = JSON.parse(fs.readFileSync(resolve(__dirname, 'src/data/produtos.json'), 'utf-8')).map(prepararProduto);
     return {
-      'sitemap.xml': { type: 'application/xml', body: sitemapXml(pages, posts, arquivos) },
+      'sitemap.xml': { type: 'application/xml', body: sitemapXml(pages, posts, arquivos, produtos) },
       'robots.txt': { type: 'text/plain', body: robotsTxt() },
       'llms.txt': { type: 'text/plain', body: llmsTxt(pages, posts, produtos, arquivos) }
     };
@@ -302,11 +304,65 @@ function memoriarteCollectionPlugin({ name, dir, template, base, section, card }
   };
 }
 
+// Gera uma página estática por produto: src/data/produtos.json + produto-template.html → dist/produtos/<slug>.html
+function memoriarteProdutosPlugin() {
+  const template = PRODUTO_TEMPLATE;
+  const dataFile = resolve(__dirname, 'src/data/produtos.json');
+  let config;
+  const carregar = () => JSON.parse(fs.readFileSync(dataFile, 'utf-8')).map(prepararProduto);
+  const cardHtml = p => generateProductCardHtml(p);
+
+  return {
+    name: 'memoriarte-produtos',
+    configResolved(resolved) { config = resolved; },
+    buildStart() {
+      this.addWatchFile(template);
+      this.addWatchFile(dataFile);
+    },
+    // Dev: /produtos/<slug> renderiza o template na hora
+    configureServer(server) {
+      server.watcher.add(dataFile);
+      const reload = file => {
+        if (file === dataFile || file === template) server.ws.send({ type: 'full-reload', path: '*' });
+      };
+      server.watcher.on('change', reload);
+      server.middlewares.use(async (req, res, next) => {
+        const match = (req.url || '').split('?')[0].match(/^\/produtos\/([a-z0-9-]+)\/?$/);
+        if (!match) return next();
+        try {
+          const todos = carregar();
+          const produto = todos.find(p => p.slug === match[1]);
+          if (!produto) return next();
+          const html = renderProdutoPage(fs.readFileSync(template, 'utf8'), produto, todos, cardHtml);
+          res.setHeader('Content-Type', 'text/html');
+          res.end(await server.transformIndexHtml(req.url, html));
+        } catch (error) {
+          next(error);
+        }
+      });
+    },
+    closeBundle() {
+      if (config.command !== 'build') return;
+      const outDir = resolve(config.root, config.build.outDir);
+      const built = resolve(outDir, basename(template));
+      const html = fs.readFileSync(built, 'utf8');
+      const todos = carregar();
+      fs.mkdirSync(resolve(outDir, 'produtos'), { recursive: true });
+      for (const produto of todos) {
+        fs.writeFileSync(resolve(outDir, 'produtos', produto.slug + '.html'), renderProdutoPage(html, produto, todos, cardHtml));
+      }
+      fs.rmSync(built);
+      console.log(`[memoriarte-produtos] ${todos.length} páginas geradas em dist/produtos/`);
+    }
+  };
+}
+
 export default defineConfig({
   root: '.',
   base: './',
   plugins: [htmlPartialsPlugin(resolve(__dirname, 'src/partials')), memoriarteSiteDataPlugin(), memoriarteStaticBuildPlugin(), memoriarteSeoPlugin(), memoriarteCollectionPlugin({ name: 'memoriarte-posts', dir: POSTS_DIR, template: POST_TEMPLATE, base: 'blog', section: BLOG_SECTION, card: buildBlogCard }),
     memoriarteCollectionPlugin({ name: 'memoriarte-arquivos', dir: ARQUIVOS_DIR, template: ARQUIVO_TEMPLATE, base: 'arquivos', section: ARQUIVOS_SECTION, card: buildArquivoCard }),
+    memoriarteProdutosPlugin(),
     memoriarteSiteFilesPlugin()],
   build: {
     outDir: 'dist',
@@ -319,6 +375,7 @@ export default defineConfig({
         sobre: resolve(__dirname, 'sobre.html'),
         'post-template': POST_TEMPLATE,
         'arquivo-template': ARQUIVO_TEMPLATE,
+        'produto-template': PRODUTO_TEMPLATE,
       },
     },
   },

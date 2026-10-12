@@ -174,6 +174,29 @@ export const productListSchema = produtos => {
   };
 };
 
+/** Product de uma página de produto (/produtos/<slug>). */
+export const productSchema = p => {
+  const site = loadSite();
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: p.nome,
+    description: p.descricao_curta || p.descricao,
+    sku: p.sku,
+    image: [p.imagem, ...(p.galeria || [])].filter(Boolean).map(absUrl),
+    brand: { '@type': 'Brand', name: site.nome },
+    category: p.categoria_label,
+    offers: {
+      '@type': 'Offer',
+      url: absUrl(`produtos/${p.slug}`),
+      priceCurrency: 'BRL',
+      price: p.preco.toFixed(2),
+      availability: 'https://schema.org/InStock',
+      seller: { '@id': `${site.url}/#organization` }
+    }
+  };
+};
+
 export const blogSchema = posts => {
   const site = loadSite();
   return {
@@ -289,12 +312,13 @@ export function loadPages(root = process.cwd()) {
 const indexaveis = posts => posts.filter(p => p.indexar);
 
 // ─── Sitemap, robots e llms.txt (gerados no build e servidos no dev) ───────────
-export function sitemapXml(pages, posts, arquivos = []) {
+export function sitemapXml(pages, posts, arquivos = [], produtos = []) {
   const hoje = new Date().toISOString().slice(0, 10);
   const lista = indexaveis(posts);
   const maisRecente = lista.reduce((a, p) => (p.atualizado || p.data) > a ? (p.atualizado || p.data) : a, '');
   const urls = [
     ...pages.filter(p => p.indexar).map(p => [p.path, p.frequencia, p.prioridade.toFixed(1), p.path === 'blog' ? (maisRecente || hoje) : hoje]),
+    ...produtos.map(p => [`produtos/${p.slug}`, 'weekly', '0.8', hoje]),
     ...lista.map(p => [`blog/${p.slug}`, p.sitemap_frequencia || 'monthly', (p.sitemap_prioridade || 0.7).toString(), p.atualizado || p.data]),
     ...indexaveis(arquivos).map(p => [`arquivos/${p.slug}`, p.sitemap_frequencia || 'monthly', (p.sitemap_prioridade || 0.6).toString(), p.atualizado || p.data])
   ];
@@ -338,7 +362,7 @@ export function llmsTxt(pages, posts, produtos = [], arquivos = []) {
 ${pages.filter(p => p.indexar).map(p => item(p.title, p.path, p.description)).join('\n')}
 
 ## Produtos
-${produtos.map(p => `- ${p.nome}: ${p.descricao_curta} A partir de ${p.preco_formatado}.`).join('\n')}
+${produtos.map(p => item(p.nome, `produtos/${p.slug}`, `${p.descricao_curta} A partir de ${p.preco_formatado}.`)).join('\n')}
 
 ## Blog
 ${indexaveis(posts).map(p => item(p.titulo, `blog/${p.slug}`, p.llms || p.resumo)).join('\n')}

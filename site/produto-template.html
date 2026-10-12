@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <!-- Páginas em /produtos/<slug>: assets e links relativos partem da raiz do site -->
+  <base href="../">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{seo_titulo}}</title>
+  <meta name="description" content="{{seo_descricao}}">
+  {{seo_head}}
+
+  <!-- partial:head-assets -->
+</head>
+<body>
+
+  <!--
+    TEMPLATE DAS PÁGINAS DE PRODUTO
+    Não é uma página publicada: no `npm run build`, o plugin memoriarte-produtos
+    gera dist/produtos/<slug>.html para cada produto de src/data/produtos.json usando este modelo.
+    Placeholders (chaves duplas): seo_titulo, seo_descricao, seo_head, nome, nome_html, descricao_curta,
+    categoria, imagem, id, compra e associados.
+  -->
+
+  <!-- partial:scroll-progress -->
+
+  <!-- partial:header -->
+
+  <main>
+
+    <section class="page-hero post-hero" style="background-image: linear-gradient(135deg, color-mix(in srgb, var(--bg-card) 90%, transparent), color-mix(in srgb, var(--bg-card) 90%, transparent)), url('{{imagem}}')" aria-label="Cabeçalho do produto">
+      <div class="container">
+
+        <a href="produtos" class="post-back" aria-label="Voltar para a página de produtos">
+          <i class="fa-solid fa-arrow-left"></i> Voltar para os produtos
+        </a>
+
+        <p class="tag-pill tag-pill-header"><i class="fh fh-pictures-folder-memories" aria-hidden="true"></i> {{categoria}}</p>
+        <h1 class="post-hero-title">{{nome_html}}</h1>
+        <p class="section-subtitle post-hero-subtitle">{{descricao_curta}}</p>
+
+      </div>
+    </section>
+
+    <section class="produto-section" aria-label="Detalhes e compra de {{nome}}">
+      <div class="container">
+        <div class="produto-compra" data-produto-id="{{id}}">
+{{compra}}
+        </div>
+      </div>
+    </section>
+
+    <section class="section-py" style="background: var(--bg-card); border-top: 1px solid var(--border-color);" aria-label="Produtos associados">
+      <div class="container">
+
+        <div class="products-header">
+          <p class="tag-pill tag-pill--blue"><i class="fh fh-pictures-folder-memories" aria-hidden="true"></i> Combina com</p>
+          <h2 class="section-title" style="margin-top: 12px;">
+            Produtos <span class="accent-text">associados</span>
+          </h2>
+          <p class="section-subtitle" style="margin: 0 auto;">
+            Outras peças do ateliê que combinam com a sua escolha.
+          </p>
+        </div>
+
+        <div class="products-grid" aria-label="Produtos associados">
+{{associados}}
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- partial:footer -->
+
+  <script type="module" src="/src/js/pageProduto.js"></script>
+
+</body>
+</html>
