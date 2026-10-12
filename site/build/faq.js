@@ -26,7 +26,7 @@ export function renderFaq(grupo, dataFile) {
   return `<section class="section-py faq-section" id="perguntas-frequentes" aria-label="${escapeAttr(g.rotulo)}">
       <div class="container" style="max-width: 860px;">
         <div class="products-header">
-          <p class="tag-pill reveal"><i class="fa-regular fa-comments" aria-hidden="true"></i> ${g.rotulo}</p>
+          <p class="tag-pill tag-pill--blue reveal"><i class="fa-regular fa-comments" aria-hidden="true"></i> ${g.rotulo}</p>
           <h2 class="section-title reveal" style="margin-top: 12px;">
             ${g.titulo}
           </h2>

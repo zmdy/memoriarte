@@ -28,17 +28,31 @@
   --accent-cyan-soft: color-mix(in srgb, var(--accent-cyan) 18%, #ffffff);
   --accent-wa:      #25D366;        /* whatsapp */
 
-  /* Onde o azul é usado. Para trocar a cor de um uso, mude só a linha correspondente. */
-  --eyebrow-color:  var(--accent-teal);        /* tag-pill, kicker da hero, categoria dos cards */
-  --eyebrow-bg:     var(--accent-teal-soft);
-  --eyebrow-line:   var(--accent-cyan);        /* traço antes do kicker da hero */
-  --icon-color:     var(--accent-teal);        /* ícones de destaques, pilares, passos e FAQ */
-  --icon-bg:        var(--accent-teal-soft);
-  --cart-bg:        var(--accent-teal);        /* botão do carrinho no menu */
-  --cart-color:     #ffffff;
-  --cart-hover-bg:  var(--accent-cyan);
-  --cart-hover-color: var(--accent-darker);
-  --progress-end:   var(--accent-cyan);        /* fim do gradiente da barra de rolagem */
+  /* Onde cada cor é usada. Para mudar um uso, troque só a linha correspondente
+     (azul = --accent-teal / --accent-cyan; terracota = --accent...). */
+  /* Eyebrows (pills): padrão em terracota; em seções de fundo claro usa-se .tag-pill--blue */
+  --eyebrow-color:        var(--accent-hover);
+  --eyebrow-bg:           var(--bg-card-deep);
+  --eyebrow-header-color: var(--accent-dark);   /* pill dentro do hero das páginas */
+  --eyebrow-header-bg:    var(--accent-light);
+  --eyebrow-blue-color:   var(--accent-teal);   /* .tag-pill--blue (seções de fundo claro) */
+  --eyebrow-blue-bg:      var(--accent-teal-soft);
+  --kicker-color:         var(--accent);        /* kicker da hero da home */
+  --kicker-line:          var(--accent);
+  --card-cat-color:       var(--accent);        /* categoria nos cards de produto */
+  /* Ícones */
+  --icon-color:           var(--accent-teal);   /* diferenciais da home e pilares missão/visão/valores */
+  --icon-bg:              var(--accent-teal-soft);
+  --step-icon-color:      var(--accent);        /* números dos passos (Quem somos) */
+  --step-icon-bg:         var(--accent-lighter);
+  --review-icon-color:    var(--accent);        /* etiqueta do produto nas avaliações */
+  --faq-icon-color:       var(--accent);        /* "+" do FAQ */
+  /* Carrinho do menu e barra de progresso */
+  --cart-bg:              var(--bg-card);
+  --cart-color:           var(--text-main);
+  --cart-hover-bg:        var(--bg-card-deep);
+  --cart-hover-color:     var(--accent);
+  --progress-end:         var(--accent-hover);  /* fim do gradiente da barra de rolagem */
   --border-color:   rgba(38, 40, 42, 0.12);
 
   /* Sombras */
@@ -224,10 +238,17 @@ ul { list-style: none; }
   font-weight: 600;
   letter-spacing: .04em;
   text-transform: uppercase;
-  color: var(--eyebrow-color);
-  background: var(--eyebrow-bg);
+  color: var(--eyebrow-header-color);
+  background: var(--eyebrow-header-bg);
   padding: 6px 14px;
   border-radius: var(--radius-pill);
+}
+
+/* Variante azul: usar em seções de fundo claro/branco (em fundo creme/bege fica a pill terracota) */
+.tag-pill.tag-pill--blue,
+.tag-pill-header.tag-pill--blue {
+  color: var(--eyebrow-blue-color);
+  background: var(--eyebrow-blue-bg);
 }
 
 .section-title {
@@ -631,7 +652,7 @@ nav ul li a.active {
   font-weight: 600;
   letter-spacing: .08em;
   text-transform: uppercase;
-  color: var(--eyebrow-color);
+  color: var(--kicker-color);
   margin-bottom: 18px;
   display: flex;
   align-items: center;
@@ -643,7 +664,7 @@ nav ul li a.active {
   display: block;
   width: 22px;
   height: 2px;
-  background: var(--eyebrow-line);
+  background: var(--kicker-line);
   border-radius: 1px;
 }
 
@@ -976,7 +997,7 @@ nav ul li a.active {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .08em;
-  color: var(--eyebrow-color);
+  color: var(--card-cat-color);
   margin-bottom: 8px;
 }
 
@@ -2902,7 +2923,7 @@ a.pagination-link:hover { background: color-mix(in srgb, var(--accent) 18%, var(
   padding: 6px 12px;
   align-self: flex-start;
 }
-.review-product i { color: var(--icon-color); margin-right: 4px; }
+.review-product i { color: var(--review-icon-color); margin-right: 4px; }
 
 .reviews-arrow {
   position: absolute;
@@ -2995,8 +3016,8 @@ a.pagination-link:hover { background: color-mix(in srgb, var(--accent) 18%, var(
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: var(--icon-bg);
-  color: var(--icon-color);
+  background: var(--step-icon-bg);
+  color: var(--step-icon-color);
   font-family: var(--font-accent);
   font-style: italic;
   font-weight: 600;
@@ -3056,7 +3077,7 @@ a.pagination-link:hover { background: color-mix(in srgb, var(--accent) 18%, var(
   transform: translateY(-50%);
   font-size: 24px;
   font-weight: 400;
-  color: var(--icon-color);
+  color: var(--faq-icon-color);
   transition: transform 0.3s ease;
 }
 .faq-item.is-open .faq-question::after { transform: translateY(-50%) rotate(45deg); }
