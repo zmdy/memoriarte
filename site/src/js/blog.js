@@ -27,39 +27,8 @@ export function renderPosts(containerSelector, options = {}) {
   if (limite) posts = posts.slice(0, limite);
 
   if (container.children.length === 0) {
-    container.innerHTML = posts.map(post => buildPostCard(post)).join('');
+    container.innerHTML = posts.map(buildBlogCard).join('');
   }
-}
-
-// ─── Card HTML ────────────────────────────────────────────────────────────────
-function buildPostCard(post) {
-  const imgTag = post.imagem
-    ? `<img src="${post.imagem}" alt="${post.titulo}" loading="lazy">`
-    : `<span aria-hidden="true">📷</span>`;
-
-  return `
-    <article class="post-card reveal visible">
-      <div class="post-card-img">
-        ${imgTag}
-      </div>
-      <div class="post-card-body">
-        <div class="post-card-meta">
-          <span class="post-card-cat">${post.categoria}</span>
-          <span>·</span>
-          <span>${post.leitura_min} min de leitura</span>
-          <span>·</span>
-          <time datetime="${post.data}">${post.data_formatada}</time>
-        </div>
-        <h3 class="post-card-title">
-          <a href="blog/${post.slug}">${post.titulo}</a>
-        </h3>
-        <p class="post-card-excerpt">${post.resumo}</p>
-        <a href="blog/${post.slug}" class="post-card-link">
-          Ler artigo <i class="fa-solid fa-arrow-right"></i>
-        </a>
-      </div>
-    </article>
-  `;
 }
 
 // ─── Arquivo do blog: destaques + masonry com filtro por categoria e busca ───────

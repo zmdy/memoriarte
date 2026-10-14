@@ -1736,20 +1736,12 @@ nav ul li a.active {
 }
 
 /* Arquivo do blog em masonry (colunas CSS): alturas variam conforme a imagem e o texto */
+/* Grade do blog e dos arquivos: cards da mesma altura de imagem (antes era masonry com proporções variadas) */
 .blog-grid--masonry {
-  display: block;
-  columns: 300px 3;
-  column-gap: 28px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 28px;
 }
-
-.blog-grid--masonry .blog-card {
-  break-inside: avoid;
-  margin-bottom: 28px;
-}
-
-.blog-grid--masonry .blog-card:nth-child(3n+1) .blog-card-img { aspect-ratio: 4/3; }
-.blog-grid--masonry .blog-card:nth-child(3n+2) .blog-card-img { aspect-ratio: 1/1; }
-.blog-grid--masonry .blog-card:nth-child(3n) .blog-card-img { aspect-ratio: 4/5; }
 
 /* ── Arquivo do blog: filtros, destaques e cards ── */
 .blog-toolbar {
@@ -1925,7 +1917,7 @@ nav ul li a.active {
 
 .blog-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
 
-.blog-card-img { position: relative; display: block; overflow: hidden; background: var(--bg-card); }
+.blog-card-img { position: relative; display: block; overflow: hidden; background: var(--bg-card); aspect-ratio: 16 / 10; }
 
 .blog-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
 .blog-card:hover .blog-card-img img { transform: scale(1.05); }
