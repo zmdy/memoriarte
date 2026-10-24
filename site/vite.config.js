@@ -331,13 +331,54 @@ function memoriarteProdutosPlugin() {
   };
 }
 
+// Fallback sem configuração de servidor: cada página (sobre.html, blog.html...) também vira <pagina>/index.html.
+// Assim /sobre → /sobre/ funciona em qualquer Apache ou nginx padrão (a URL sem barra é tratada por .htaccess/nginx.conf).
+// O <base href="../"> mantém os caminhos relativos dos assets e dos links.
+function memoriarteDirectoryIndexPlugin() {
+  let config;
+  return {
+    name: 'memoriarte-directory-index',
+    apply: 'build',
+    enforce: 'post',
+    configResolved(resolved) { config = resolved; },
+    closeBundle: {
+      order: 'post',
+      handler() {
+        const outDir = resolve(config.root, config.build.outDir);
+        const paginas = fs.readdirSync(outDir).filter(nome => nome.endsWith('.html') && nome !== 'index.html');
+        for (const nome of paginas) {
+          const html = fs.readFileSync(resolve(outDir, nome), 'utf8');
+          const pasta = resolve(outDir, basename(nome, '.html'));
+          fs.mkdirSync(pasta, { recursive: true });
+          const comBase = /<base\s/i.test(html) ? html : html.replace(/<head>/i, '<head>\n  <base href="../">');
+          fs.writeFileSync(resolve(pasta, 'index.html'), comBase);
+        }
+        // páginas internas (blog/<slug>, arquivos/<slug>, produtos/<slug>): base dois níveis acima
+        let internas = 0;
+        for (const secao of ['blog', 'arquivos', 'produtos']) {
+          const dir = resolve(outDir, secao);
+          if (!fs.existsSync(dir)) continue;
+          for (const nome of fs.readdirSync(dir).filter(n => n.endsWith('.html') && n !== 'index.html')) {
+            const pasta = resolve(dir, basename(nome, '.html'));
+            fs.mkdirSync(pasta, { recursive: true });
+            fs.writeFileSync(resolve(pasta, 'index.html'), fs.readFileSync(resolve(dir, nome), 'utf8').replace('<base href="../">', '<base href="../../">'));
+            internas++;
+          }
+        }
+        console.log(`[memoriarte-directory-index] ${paginas.length} páginas e ${internas} páginas internas também em <pasta>/index.html`);
+      }
+    }
+  };
+}
+
 export default defineConfig({
   root: '.',
   base: './',
   plugins: [htmlPartialsPlugin(resolve(__dirname, 'src/partials')), memoriarteSiteDataPlugin(), memoriarteStaticBuildPlugin(), memoriarteSeoPlugin(), memoriarteCollectionPlugin({ name: 'memoriarte-posts', dir: POSTS_DIR, template: POST_TEMPLATE, base: 'blog', section: BLOG_SECTION, card: buildBlogCard }),
     memoriarteCollectionPlugin({ name: 'memoriarte-arquivos', dir: ARQUIVOS_DIR, template: ARQUIVO_TEMPLATE, base: 'arquivos', section: ARQUIVOS_SECTION, card: buildArquivoCard }),
     memoriarteProdutosPlugin(),
-    memoriarteSiteFilesPlugin()],
+    memoriarteSiteFilesPlugin(),
+    memoriarteDirectoryIndexPlugin()],
   build: {
     outDir: 'dist',
     rollupOptions: {

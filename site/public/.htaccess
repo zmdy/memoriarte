@@ -1,7 +1,9 @@
-# .htaccess da pasta dist/ (copiado de public/ pelo `npm run build`).
-# Envie o CONTEÚDO de dist/ para a raiz do domínio (ou de uma pasta) — as URLs amigáveis funcionam sem /dist.
+# .htaccess da pasta dist/ (copiado de public/ pelo `npm run build`) — para servidores Apache.
+# No nginx use o nginx.conf desta mesma pasta.
+#
+# Funciona na raiz do domínio ou em qualquer subpasta (não usa RewriteBase):
 #   /produtos → produtos.html      /blog/slug → blog/slug.html      /produtos/slug → produtos/slug.html
-# Em subpasta (ex.: /loja/), mude RewriteBase para /loja/.
+# Sem este arquivo (ou sem mod_rewrite) o site ainda abre: cada página também existe como <pagina>/index.html.
 
 # Existem pastas (blog/, arquivos/, produtos/) com o mesmo nome das páginas: sem isto o Apache
 # redireciona /blog para /blog/ antes de aplicar as regras abaixo.
@@ -10,18 +12,21 @@ Options -MultiViews -Indexes
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteBase /
 
   # 1. /index e /index.html → raiz
-  RewriteCond %{THE_REQUEST} \s/+(?:.*/)?index(?:\.html)?(?:[?\s]) [NC]
-  RewriteRule ^(?:(.*)/)?index(?:\.html)?$ /$1 [R=301,L,NE]
+  # (os destinos usam %{REQUEST_URI}, que já traz o caminho completo: funciona na raiz e em subpastas)
+  RewriteCond %{THE_REQUEST} \s[^\s?]*/index(?:\.html)?[?\s] [NC]
+  RewriteCond %{REQUEST_URI} ^(.*/)index(?:\.html)?$ [NC]
+  RewriteRule ^ %1 [R=301,L,NE]
 
   # 2. /pagina.html → /pagina (URL amigável, sem duplicar conteúdo)
-  RewriteCond %{THE_REQUEST} \s/+([^?\s]+)\.html[?\s] [NC]
-  RewriteRule ^ /%1 [R=301,L,NE]
+  RewriteCond %{THE_REQUEST} \s[^\s?]+\.html[?\s] [NC]
+  RewriteCond %{REQUEST_URI} ^(.+)\.html$ [NC]
+  RewriteRule ^ %1 [R=301,L,NE]
 
   # 3. Barra final: /blog/ → /blog
-  RewriteRule ^(.+)/$ /$1 [R=301,L]
+  RewriteCond %{REQUEST_URI} ^(.+)/$
+  RewriteRule ^.+/$ %1 [R=301,L,NE]
 
   # 4. Raiz
   RewriteRule ^$ index.html [L]
@@ -34,9 +39,6 @@ Options -MultiViews -Indexes
   RewriteCond %{REQUEST_FILENAME}.html -f
   RewriteRule ^(.+)$ $1.html [L]
 </IfModule>
-
-# Página não encontrada: volta para a home (troque por /404.html se criar uma)
-# ErrorDocument 404 /index.html
 
 # Compressão e cache longo para arquivos com hash (Core Web Vitals)
 <IfModule mod_deflate.c>
