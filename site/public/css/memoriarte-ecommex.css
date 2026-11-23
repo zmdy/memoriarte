@@ -75,6 +75,14 @@ h1, h2, h3, h4, h5, h6,
   pointer-events: none;
 }
 
+/* Remoção definitiva do botão voltar ao topo circular */
+.progress-wrap {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
 /* ─────────────────────────────────────────────────────────
    TOP HEADER (ABA SUPERIOR PARA PROMOÇÕES E AVISOS)
    Fundo: Gradiente terracota oficial da marca, texto branco
@@ -219,6 +227,19 @@ h1, h2, h3, h4, h5, h6,
   box-shadow: 0 4px 12px rgba(37, 211, 102, 0.25);
 }
 
+.header-logo-img {
+  max-height: 42px;
+  width: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 767px) {
+  .header-logo-img {
+    max-height: 28px !important;
+    max-width: 140px !important;
+  }
+}
+
 /* ─────────────────────────────────────────────────────────
    HERO FIVE SLIDER (ECOMMEX INDEX-5)
    Proporção Widescreen idêntica à referência: 2.67:1 (1361x509px)
@@ -246,20 +267,105 @@ h1, h2, h3, h4, h5, h6,
 }
 
 @media (max-width: 991px) {
+  .hero-five__notch--start {
+    display: none !important;
+  }
   .hero-five__slide {
-    height: 480px !important;
-    min-height: 480px !important;
-    max-height: 480px !important;
-    padding: 60px 24px 60px 85px !important;
+    height: auto !important;
+    min-height: 460px !important;
+    max-height: none !important;
+    padding: 50px 30px !important; /* Sem recuo forçado à esquerda no tablet */
   }
 }
 
-@media (max-width: 575px) {
+@media (max-width: 767px) {
+  .hero-five {
+    padding-block: 10px 8px !important;
+  }
+  .hero-five__notch--start {
+    display: none !important;
+  }
+  .hero-five__notch--end {
+    display: none !important; /* Remove recorte branco inferior direito no mobile */
+  }
+  .hero-five__slider {
+    border-radius: 16px !important;
+  }
   .hero-five__slide {
-    height: 480px !important;
-    min-height: 480px !important;
-    max-height: 480px !important;
-    padding: 40px 20px 80px 24px !important;
+    height: auto !important;
+    min-height: 420px !important;
+    max-height: none !important;
+    padding: 32px 20px 36px 20px !important; /* Espaçamento simétrico e confortável */
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+  }
+  .hero-five__content {
+    max-width: 100% !important;
+  }
+  .hero-five__badge {
+    height: 28px !important;
+    font-size: 0.75rem !important;
+    padding: 4px 12px !important;
+    margin-bottom: 8px !important;
+  }
+  .hero-five__title {
+    font-size: 1.7rem !important;
+    line-height: 1.2 !important;
+    margin-block: 0 8px !important;
+    max-width: 100% !important;
+  }
+  .hero-five__desc {
+    font-size: 0.8125rem !important;
+    line-height: 1.45 !important;
+    margin-block-end: 12px !important;
+    max-width: 100% !important;
+    color: #f1ede8 !important;
+  }
+  .hero-five__price {
+    font-size: 0.75rem !important;
+    gap: 6px !important;
+    margin-bottom: 16px !important;
+    flex-wrap: wrap !important;
+  }
+  .hero-five__amount {
+    font-size: 1.25rem !important;
+    white-space: nowrap !important;
+  }
+  .hero-five__price del {
+    font-size: 0.75rem !important;
+    white-space: nowrap !important;
+  }
+  .hero-five__buttons {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 8px !important;
+    width: 100% !important;
+    flex-wrap: nowrap !important;
+  }
+  .hero-five__btn-primary,
+  .hero-five__btn-wa {
+    flex: 1 1 50% !important;
+    height: 42px !important;
+    padding: 0 10px !important;
+    font-size: 0.75rem !important;
+    justify-content: center !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .hero-five__title {
+    font-size: 1.5rem !important;
+  }
+  .hero-five__buttons {
+    flex-direction: column !important;
+  }
+  .hero-five__btn-primary,
+  .hero-five__btn-wa {
+    flex: 1 1 100% !important;
+    width: 100% !important;
   }
 }
 
@@ -342,6 +448,13 @@ h1, h2, h3, h4, h5, h6,
   align-items: baseline !important;
   gap: 8px !important;
   line-height: 1 !important;
+  white-space: nowrap !important;
+}
+
+.hero-five__price span,
+.hero-five__price del,
+.hero-five__amount {
+  white-space: nowrap !important;
 }
 
 .hero-five__amount {
@@ -972,10 +1085,6 @@ h1, h2, h3, h4, h5, h6,
    ───────────────────────────────────────────────────────── */
 .site-footer {
   background-color: #f5efe6 !important;
-  background-image: url("../assets/bg_footer.webp") !important;
-  background-position: center !important;
-  background-size: cover !important;
-  background-repeat: no-repeat !important;
   color: #26282a !important;
   padding-block: 72px 32px !important;
   font-family: var(--body-font) !important;
@@ -1085,10 +1194,6 @@ h1, h2, h3, h4, h5, h6,
 }
 
 @media (max-width: 600px) {
-  .site-footer {
-    background-image: url("../assets/bg_footer_mobile.webp") !important;
-    background-position: center !important;
-  }
   .footer-grid {
     grid-template-columns: 1fr !important;
   }
