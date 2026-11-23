@@ -255,12 +255,65 @@ export function renderProdutos(containerSelector, options = {}) {
     produtos = produtos.slice(0, limite);
   }
 
+  const isFashionGrid = container.classList.contains('best-selling__grid') || containerSelector === '#home-products-grid';
+
   if (container.children.length === 0 || forceReRender) {
-    container.innerHTML = produtos.map(produto => buildProductCard(produto)).join('');
+    container.innerHTML = produtos.map(produto => isFashionGrid ? buildFashionCard(produto) : buildProductCard(produto)).join('');
   }
 
   bindCartTriggers();
   updateHeaderWhatsAppLinks();
+}
+
+export function buildFashionCard(p) {
+  const badgeHtml = p.badge
+    ? `<span class="fashion-card__badge position-absolute rounded-pill bg-orange-600 text-white">${p.badge}</span>`
+    : (p.desconto_pct ? `<span class="fashion-card__badge position-absolute rounded-pill bg-orange-600 text-white">-${p.desconto_pct}%</span>` : '');
+  const waText = encodeURIComponent(`Olá! Gostaria de pedir o produto ${p.nome}.`);
+
+  return `
+    <div class="fashion-card fashion-card--furniture fashion-card--jewel" data-id="${p.id}">
+      <div class="fashion-card__thumb position-relative overflow-hidden tw-rounded-xl bg-slate-25">
+        <a href="produtos/${p.slug}" class="d-block w-100 h-100" aria-label="Ver detalhes de ${p.nome}">
+          <img src="${p.imagem}" alt="${p.nome}" class="w-100 h-100 object-fit-cover" loading="lazy">
+        </a>
+        ${badgeHtml}
+        <div class="fashion-card__actions position-absolute d-flex flex-column">
+          <a href="produtos/${p.slug}" class="fashion-card__action" aria-label="Ver detalhes de ${p.nome}"><i class="ph ph-eye"></i></a>
+          <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${waText}" class="fashion-card__action header-wa-link" target="_blank" rel="noopener noreferrer" aria-label="Pedir ${p.nome} no WhatsApp"><i class="ph ph-whatsapp-logo"></i></a>
+        </div>
+        <a href="produtos/${p.slug}" class="fashion-card__cart position-absolute d-inline-flex align-items-center justify-content-center tw-gap-2 bg-white rounded-pill text-main-600 font-heading fw-semibold">
+          <i class="ph ph-eye tw-text-base"></i>
+          Ver Detalhes
+        </a>
+      </div>
+      <div class="fashion-card__body text-center">
+        <h2 class="fashion-card__name fw-semibold text-slate-800 line-clamp-1 h3">
+          <a href="produtos/${p.slug}" class="hover-text-main-600">${p.nome}</a>
+        </h2>
+        <div class="d-flex align-items-center justify-content-center tw-gap-1">
+          <span class="fashion-card__stars d-flex align-items-center text-yellow-600" role="img" aria-label="Avaliação 5.0">
+            <i class="ph-fill ph-star"></i>
+            <i class="ph-fill ph-star"></i>
+            <i class="ph-fill ph-star"></i>
+            <i class="ph-fill ph-star"></i>
+            <i class="ph-fill ph-star"></i>
+          </span>
+          <span class="fashion-card__count text-slate-600">(${p.reviews_count || 82})</span>
+        </div>
+        <div class="fashion-card__meta d-flex align-items-center justify-content-center">
+          <span class="d-inline-flex align-items-center tw-gap-2 text-slate-800">
+            <span class="fashion-card__stock bg-green-600"></span>
+            Em estoque
+          </span>
+          <span class="fashion-card__dot"></span>
+          <span class="d-inline-flex align-items-baseline tw-gap-1">
+            ${p.precos?.preco_original ? `<del class="text-slate-500">${p.precos.preco_original}</del>` : ''}
+            <span class="text-orange-600 fw-bold price-val">${p.preco_formatado}</span>
+          </span>
+        </div>
+      </div>
+    </div>`;
 }
 
 function buildProductCard(produto) {
