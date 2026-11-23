@@ -445,9 +445,9 @@ $primeiroNomeCliente = primeiroNome($nomeCliente);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Obrigado pela sua compra — Ateliê Memoriarte</title>
     <meta name="description" content="Página de agradecimento do pedido — dicas de cuidado, cupom de desconto e canais de contato do Ateliê Memoriarte.">
-    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
     <!-- CSS Stylesheet -->
-    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="./styles.css">
     <!-- Google Fonts & Icon CDN (FontAwesome) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Material Icons (fallback/complemento de icones) -->
@@ -1281,7 +1281,7 @@ Concerteza voltarei a comprar</p>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/Draggable.min.js"></script>
-    <script src="../js/common.js"></script>
+    <script src="./js/common.js"></script>
     <script>
         // ==========================================================================
         // ANIMAÇÕES DESTA PÁGINA (hero com partículas na cor do pedido, revelação
