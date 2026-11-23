@@ -653,8 +653,12 @@
 
   // ========================= Header Sticky Js Start ==============
   $(window).on("scroll", function () {
-    if ($(window).scrollTop() >= 260) {
-      $(".header").addClass("fixed-header");
+    if ($(window).width() >= 992) {
+      if ($(window).scrollTop() >= 40) {
+        $(".header").addClass("fixed-header");
+      } else {
+        $(".header").removeClass("fixed-header");
+      }
     } else {
       $(".header").removeClass("fixed-header");
     }

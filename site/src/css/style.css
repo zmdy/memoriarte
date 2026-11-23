@@ -500,7 +500,9 @@ nav ul li a.active {
 
   body.nav-locked { overflow: hidden; }
 
-  nav {
+  header > nav,
+  .legacy-nav,
+  .nav-drawer {
     position: fixed;
     top: 0;
     bottom: 0;
@@ -2371,10 +2373,6 @@ a.pagination-link:hover { background: color-mix(in srgb, var(--accent) 18%, var(
 ───────────────────────────────────────────────────────── */
 .site-footer {
   background-color: var(--bg-card);
-  background-image: url("../../../assets/bg_footer.webp");
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
   color: var(--text-main);
   padding-block: 72px 32px;
 }
@@ -2470,8 +2468,7 @@ a.pagination-link:hover { background: color-mix(in srgb, var(--accent) 18%, var(
 
 @media (max-width: 600px) {
   .site-footer {
-    background-image: url("../../../assets/bg_footer_mobile.webp");
-    background-position: center;
+    padding-block: 48px 24px;
   }
   .footer-grid { grid-template-columns: 1fr; }
   .footer-bottom { flex-direction: column; gap: 10px; text-align: center; }

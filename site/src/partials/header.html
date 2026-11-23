@@ -35,13 +35,9 @@
   <div class="container container-two">
     <div class="top-header__inner d-flex align-items-center justify-content-between tw-gap-4">
       <div class="d-flex align-items-center tw-gap-4">
-        <a href="tel:{{contato.whatsapp}}" class="top-header__link d-flex align-items-center tw-gap-2 text-white">
+        <a href="https://wa.me/{{contato.whatsapp}}" target="_blank" rel="noopener noreferrer" class="top-header__link d-flex align-items-center tw-gap-2 text-white header-wa-link">
           <i class="ph ph-phone-call tw-text-base"></i>
           <span>(31) 98888-8888</span>
-        </a>
-        <a href="mailto:{{contato.email}}" class="top-header__link d-md-flex d-none align-items-center tw-gap-2 text-white">
-          <i class="ph ph-envelope-open tw-text-base"></i>
-          <span>{{contato.email}}</span>
         </a>
       </div>
 
@@ -77,7 +73,7 @@
               <img src="logo-horizontal.svg" alt="Ateliê Memoriarte" class="header-logo-img">
             </a>
           </div>
-          <div class="header-menu header-four__menu d-lg-block d-none">
+          <div class="header-four__menu d-lg-block d-none">
             <ul class="nav-menu d-lg-flex align-items-center header-four__nav list-unstyled mb-0">
               <li class="nav-menu__item"><a href="./" class="nav-menu__link" data-nav="home">Início</a></li>
               <li class="nav-menu__item"><a href="produtos" class="nav-menu__link" data-nav="produtos">Produtos</a></li>
@@ -90,20 +86,20 @@
 
         <div class="d-flex align-items-center tw-gap-3 flex-shrink-0">
           <div class="header-actions d-flex align-items-center tw-gap-2">
-            <a href="produtos" class="header-action tw-w-10 tw-h-10 bg-white border border-slate-200 rounded-circle d-flex justify-content-center align-items-center text-heading tw-text-lg position-relative hover-bg-main-600 hover-text-white" aria-label="Buscar produtos">
-              <i class="ph ph-magnifying-glass"></i>
+            <a href="produtos" class="header-action tw-w-10 tw-h-10 bg-white border border-slate-200 rounded-circle d-flex justify-content-center align-items-center text-heading tw-text-base position-relative hover-bg-main-600 hover-text-white" aria-label="Buscar produtos">
+              <i class="fa-solid fa-magnifying-glass"></i>
             </a>
-            <a href="produtos" class="header-action tw-w-10 tw-h-10 bg-white border border-slate-200 rounded-circle d-flex justify-content-center align-items-center text-heading tw-text-lg position-relative hover-bg-main-600 hover-text-white" aria-label="Carrinho">
-              <i class="ph ph-shopping-cart-simple"></i>
+            <a href="produtos" class="header-action tw-w-10 tw-h-10 bg-white border border-slate-200 rounded-circle d-flex justify-content-center align-items-center text-heading tw-text-base position-relative hover-bg-main-600 hover-text-white" aria-label="Carrinho">
+              <i class="fa-solid fa-cart-shopping"></i>
               <span class="header-action__badge tw-w-5 tw-h-5 rounded-circle text-white d-flex justify-content-center align-items-center position-absolute font-heading fw-semibold tw-text-xs" id="cart-counter">0</span>
             </a>
           </div>
           <a href="{{contato.whatsapp_url}}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp-header d-sm-inline-flex d-none align-items-center justify-content-center tw-gap-2 rounded-pill tw-h-10 tw-px-5 py-0 font-heading fw-semibold tw-text-13-px header-wa-link">
-            <i class="ph ph-whatsapp-logo tw-text-base"></i>
+            <i class="fa-brands fa-whatsapp tw-text-base"></i>
             <span>WhatsApp</span>
           </a>
           <button type="button" class="toggle-mobileMenu d-lg-none tw-leading-none text-heading tw-text-9 tw-ms-2 border-0 bg-transparent" aria-label="Abrir menu">
-            <i class="ph ph-list tw-text-2xl"></i>
+            <i class="fa-solid fa-bars tw-text-xl"></i>
           </button>
         </div>
       </div>
@@ -132,5 +128,23 @@
         }
       }
     } catch(e) {}
+
+    // Controle do Header Fixo no Desktop ao rolar a página
+    function checkFixedHeader() {
+      var header = document.querySelector('.header.header-four');
+      if (!header) return;
+      if (window.innerWidth >= 992) {
+        if (window.scrollY >= 40) {
+          header.classList.add('fixed-header');
+        } else {
+          header.classList.remove('fixed-header');
+        }
+      } else {
+        header.classList.remove('fixed-header');
+      }
+    }
+    window.addEventListener('scroll', checkFixedHeader, { passive: true });
+    window.addEventListener('resize', checkFixedHeader);
+    checkFixedHeader();
   })();
 </script>
