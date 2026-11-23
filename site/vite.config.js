@@ -25,27 +25,37 @@ function generateProductCardHtml(p) {
   const altTag = segunda && segunda !== p.imagem
     ? `<img class="product-card-img-alt" src="${segunda}" alt="" loading="lazy" aria-hidden="true">`
     : '';
+  const badgeHtml = p.badge
+    ? `<div class="product-tag"><span class="badge bg-secondary">${p.badge}</span></div>`
+    : (p.desconto_pct ? `<div class="product-tag"><span class="badge bg-primary">${p.desconto_pct}% OFF</span></div>` : '');
+
+  const waText = encodeURIComponent(`Olá! Gostaria de saber mais sobre o produto ${p.nome}.`);
 
   return `
-    <a class="product-card reveal" data-id="${p.id}" href="produtos/${p.slug}" aria-label="Ver detalhes de ${p.nome}">
-      <div class="product-card-img">
-        ${imgTag}${altTag}
-      </div>
-      <div class="product-card-body">
-        <p class="product-card-cat">${p.categoria}</p>
-        <h3 class="product-card-name">${p.nome}</h3>
-        <p class="product-card-desc">${p.descricao_curta}</p>
-        <div class="product-card-footer">
-          <div class="product-price">
-            <span>${p.preco_label}</span>
-            <strong>${p.preco_formatado}</strong>
+    <div class="col-6 col-xl-4 col-lg-4 col-md-6 col-sm-6 m-b30">
+      <div class="shop-card style-1" data-id="${p.id}">
+        <div class="dz-media">
+          <a href="produtos/${p.slug}" aria-label="Ver detalhes de ${p.nome}">
+            ${imgTag}${altTag}
+          </a>
+          <div class="shop-meta">
+            <a href="produtos/${p.slug}" class="btn btn-secondary btn-md btn-rounded" aria-label="Ver detalhes de ${p.nome}">
+              <i class="fa-solid fa-eye d-md-none d-block"></i>
+              <span class="d-md-block d-none">Ver detalhes</span>
+            </a>
+            <a href="https://wa.me/5531988888888?text=${waText}" class="btn btn-primary meta-icon header-wa-link" target="_blank" rel="noopener noreferrer" title="Comprar pelo WhatsApp" aria-label="Comprar ${p.nome} pelo WhatsApp">
+              <i class="fa-brands fa-whatsapp"></i>
+            </a>
           </div>
-          <span class="product-card-btn">
-            Ver mais <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-          </span>
         </div>
+        <div class="dz-content">
+          <span class="product-category text-muted text-uppercase font-12">${p.categoria}</span>
+          <h5 class="title"><a href="produtos/${p.slug}">${p.nome}</a></h5>
+          <h5 class="price text-primary">${p.preco_formatado}</h5>
+        </div>
+        ${badgeHtml}
       </div>
-    </a>`;
+    </div>`;
 }
 
 // Função auxiliar que gera o HTML do card do post idêntico ao JS do cliente com URL amigável

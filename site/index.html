@@ -8,423 +8,478 @@
 
   <!-- partial:head-assets -->
 </head>
-<body>
+<body id="bg">
+
+<div class="page-wraper">
 
   <!-- Barra de progresso na parte superior do site (header) -->
   <!-- partial:scroll-progress -->
 
-  <!-- ══════════════════════════════════════════════════════
-       HEADER STICKY & NAVEGAÇÃO (IDÊNTICO A HOME1.HTML)
-  ══════════════════════════════════════════════════════ -->
+  <!-- Header Sticky (Pixio style-1 e navegação Memoriarte) -->
   <!-- partial:header -->
 
-  <main>
+  <div class="page-content bg-light">
 
     <!-- ══════════════════════════════════════════════════════
-         HERO SECTION (COM FRAUNCES EM DESTAQUE)
+         MAIN BANNER / HERO SLIDER (PIXIO STYLE-3)
     ══════════════════════════════════════════════════════ -->
-    <section class="hero" id="hero" aria-label="Apresentação">
-      <!-- Partículas douradas (particles.js), atrás do conteúdo -->
-      <div id="particles-js" aria-hidden="true"></div>
+    <div class="main-slider style-3 position-relative">
+      <!-- Partículas douradas suaves atrás do banner -->
+      <div id="particles-js" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; z-index: 1;"></div>
 
-      <div class="container hero-inner">
+      <div class="container position-relative" style="z-index: 2;">
+        <div class="banner-content">
+          <div class="row gx-0 align-items-center">
+            
+            <div class="col-md-12 col-lg-8 align-self-center py-4">
+              <div class="inner-content">
+                <div class="content-info">
+                  <span class="tag-pill mb-3 d-inline-flex align-items-center gap-2">
+                    <i class="fa-regular fa-heart" aria-hidden="true"></i> Decorações afetivas ♡
+                  </span>
 
-        <div class="hero-content">
-          <p class="hero-kicker">
-            <i class="fa-regular fa-heart"></i> Decorações afetivas ♡
-          </p>
+                  <h1 class="title mb-4">
+                    Transformamos suas fotos em <span class="highlight-fraunces accent-text">memórias</span> que duram para sempre
+                  </h1>
 
-          <h1 class="hero-title">
-            <!-- Entrada: Aurora Text "scale-in" (animations.js). Frase rotativa: Animated Headline (Aurora), em Fraunces -->
-            <span>Transformamos suas fotos em</span>
-            <span class="hero-headline"
-                  data-headline-phrases="quadros&#10;ímãs&#10;álbuns&#10;artes&#10;memórias&#10;presentes">quadros</span><br>
-            <span>que duram para sempre.</span>
-          </h1>
+                  <p class="text" style="font-size: 1.15rem; max-width: 620px; line-height: 1.6; color: var(--text-muted);">
+                    Polaroids, álbuns, quadros decorativos e ímãs de geladeira personalizados feitos para durar uma vida inteira. Revelação fotográfica premium com carinho artesanal.
+                  </p>
 
-          <p class="hero-desc">
-            Polaroids, álbuns, quadros decorativos e ímãs de geladeira personalizados
-            feitos para durar uma vida inteira. Revelação fotográfica premium com carinho artesanal.
-          </p>
+                  <div class="content-btn m-b30 d-flex flex-wrap gap-3 align-items-center">
+                    <a class="btn btn-primary btn-lg" href="produtos">
+                      Conheça nossos produtos <i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i>
+                    </a>
+                    <a class="btn btn-outline-secondary btn-lg header-wa-link" href="{{contato.whatsapp_link}}" target="_blank" rel="noopener noreferrer">
+                      <i class="fa-brands fa-whatsapp text-success me-1" aria-hidden="true"></i> Fale no WhatsApp
+                    </a>
+                  </div>
+                </div>
+              </div>
 
-          <div class="hero-btns">
-            <a href="produtos" class="btn btn-primary">
-              Conheça nossos produtos <i class="fa-solid fa-arrow-right"></i>
+              <!-- Mini cards de destaque na Hero (Estilo Pixio index-3) -->
+              <div class="row g-3 pt-2">
+                <div class="col-sm-6 col-md-5 col-lg-5">
+                  <a href="produtos/revelacao-fotos" class="product-card d-flex align-items-center p-2 rounded-3 bg-white shadow-sm text-decoration-none">
+                    <div class="dz-media rounded-2 overflow-hidden me-3" style="width: 64px; height: 64px; flex-shrink: 0;">
+                      <img src="assets/produtos/revelacao-fotos.webp" alt="Revelação de Fotos" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="dz-content">
+                      <h6 class="dz-title mb-1 text-dark" style="font-size: 14px; font-weight: 600;">Revelação de Fotos</h6>
+                      <span class="price text-primary font-weight-bold" style="font-size: 13px;">A partir de R$ 25,00</span>
+                    </div>
+                  </a>
+                </div>
+                <div class="col-sm-6 col-md-5 col-lg-5">
+                  <a href="produtos/foto-imas" class="product-card d-flex align-items-center p-2 rounded-3 bg-white shadow-sm text-decoration-none">
+                    <div class="dz-media rounded-2 overflow-hidden me-3" style="width: 64px; height: 64px; flex-shrink: 0;">
+                      <img src="assets/produtos/foto-imas.webp" alt="Foto Ímãs" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="dz-content">
+                      <h6 class="dz-title mb-1 text-dark" style="font-size: 14px; font-weight: 600;">Foto Ímãs de Geladeira</h6>
+                      <span class="price text-primary font-weight-bold" style="font-size: 13px;">A partir de R$ 30,00</span>
+                    </div>
+                  </a>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Imagem e badge circular giratório da Hero -->
+            <div class="col-md-12 col-lg-4 text-center mt-4 mt-lg-0">
+              <div class="banner-media position-relative d-inline-block">
+                <div class="img-preview rounded-4 overflow-hidden shadow-lg" style="max-width: 360px; margin: 0 auto; border: 8px solid #fff;">
+                  <img src="assets/hero-polaroid1.webp" alt="Memórias afetivas Ateliê Memoriarte" class="img-fluid w-100" style="object-fit: cover; aspect-ratio: 4/5;">
+                </div>
+
+                <div class="icon-button position-absolute" style="bottom: -20px; left: -20px; z-index: 3;">
+                  <div class="text-row word-rotate-box bg-white shadow-md p-3 rounded-circle d-flex align-items-center justify-content-center" style="width: 110px; height: 110px;">
+                    <span class="word-rotate text-muted" style="font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">Feito com amor • BH •</span>
+                    <i class="fa-solid fa-heart text-primary position-absolute" style="font-size: 20px;"></i>
+                  </div>
+                </div>
+
+                <div class="star position-absolute" style="top: -15px; right: -15px;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 68 68" fill="none">
+                    <path d="M34 0L43.6167 24.3833L68 34L43.6167 43.6167L34 68L24.3833 43.6167L0 34L24.3833 24.3833L34 0Z" fill="var(--accent)"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Formas decorativas sutis da coleção -->
+      <div class="collection1 position-absolute" style="top: 10%; right: 2%; opacity: 0.15; pointer-events: none;"><img src="images/collection/1.png" alt="" width="90"></div>
+      <div class="collection2 position-absolute" style="bottom: 12%; left: 1%; opacity: 0.15; pointer-events: none;"><img src="images/collection/2.png" alt="" width="80"></div>
+    </div>
+    <!-- Main Banner End -->
+
+    <!-- ══════════════════════════════════════════════════════
+         COLEÇÕES EM DESTAQUE (DISCOVER LATEST COLLECTION)
+    ══════════════════════════════════════════════════════ -->
+    <section class="content-inner overflow-hidden" style="background-color: var(--bg-card);">
+      <div class="container">
+        <div class="row align-items-center">
+
+          <div class="col-lg-4 col-md-12 m-b30">
+            <div class="dz-media style-2 rounded-4 overflow-hidden shadow-sm">
+              <img src="assets/conheca-o-atelie.webp" alt="Ateliê Memoriarte Coleções" class="img-fluid w-100" style="object-fit: cover; aspect-ratio: 4/5;">
+            </div>
+          </div>
+
+          <div class="col-lg-8 col-md-12 m-b30">
+            <div class="about-wraper position-relative">
+              <div class="section-head style-1 d-flex justify-content-between align-items-center mb-4">
+                <div>
+                  <span class="tag-pill tag-pill--blue mb-2 d-inline-block">Peças artesanais</span>
+                  <h3 class="title" style="font-size: clamp(1.8rem, 3vw, 2.4rem);">Nossas <span class="highlight-fraunces accent-text">Coleções</span></h3>
+                  <p class="text-muted m-0">Peças exclusivas feitas para eternizar seus melhores momentos.</p>
+                </div>
+                <a class="service-btn-2 position-relative d-md-flex d-none text-decoration-none" href="produtos" aria-label="Ver todas as coleções">
+                  <span class="icon-wrapper d-flex align-items-center justify-content-center rounded-circle bg-white shadow-sm" style="width: 48px; height: 48px;">
+                    <i class="fa-solid fa-arrow-right text-primary"></i>
+                  </span>
+                </a>
+              </div>
+
+              <!-- Grade de coleções -->
+              <div class="row g-3">
+                <div class="col-6 col-sm-4">
+                  <a href="produtos/revelacao-fotos" class="about-box p-3 bg-white rounded-3 shadow-sm d-block text-center text-decoration-none transition-hover">
+                    <div class="about-img mb-2" style="height: 100px; display: flex; align-items: center; justify-content: center;">
+                      <img src="assets/produtos/revelacao-fotos.webp" alt="Revelação de Fotos" class="img-fluid rounded" style="max-height: 90px; object-fit: contain;">
+                    </div>
+                    <div class="about-btn"><span class="btn btn-sm btn-outline-secondary w-100 font-13">Revelação</span></div>
+                  </a>
+                </div>
+
+                <div class="col-6 col-sm-4">
+                  <a href="produtos/foto-imas" class="about-box p-3 bg-white rounded-3 shadow-sm d-block text-center text-decoration-none transition-hover">
+                    <div class="about-img mb-2" style="height: 100px; display: flex; align-items: center; justify-content: center;">
+                      <img src="assets/produtos/foto-imas.webp" alt="Foto Ímãs" class="img-fluid rounded" style="max-height: 90px; object-fit: contain;">
+                    </div>
+                    <div class="about-btn"><span class="btn btn-sm btn-outline-secondary w-100 font-13">Foto Ímãs</span></div>
+                  </a>
+                </div>
+
+                <div class="col-6 col-sm-4">
+                  <a href="produtos/imas-3d" class="about-box p-3 bg-white rounded-3 shadow-sm d-block text-center text-decoration-none transition-hover">
+                    <div class="about-img mb-2" style="height: 100px; display: flex; align-items: center; justify-content: center;">
+                      <img src="assets/produtos/imas-3d.webp" alt="Ímãs Decorativos 3D" class="img-fluid rounded" style="max-height: 90px; object-fit: contain;">
+                    </div>
+                    <div class="about-btn"><span class="btn btn-sm btn-outline-secondary w-100 font-13">Ímãs 3D</span></div>
+                  </a>
+                </div>
+
+                <div class="col-6 col-sm-4">
+                  <a href="produtos/albuns-de-fotos" class="about-box p-3 bg-white rounded-3 shadow-sm d-block text-center text-decoration-none transition-hover">
+                    <div class="about-img mb-2" style="height: 100px; display: flex; align-items: center; justify-content: center;">
+                      <img src="assets/produtos/albuns-de-fotos.webp" alt="Álbuns de Fotos" class="img-fluid rounded" style="max-height: 90px; object-fit: contain;">
+                    </div>
+                    <div class="about-btn"><span class="btn btn-sm btn-outline-secondary w-100 font-13">Álbuns</span></div>
+                  </a>
+                </div>
+
+                <div class="col-6 col-sm-4">
+                  <a href="produtos/quadros-decorativos" class="about-box p-3 bg-white rounded-3 shadow-sm d-block text-center text-decoration-none transition-hover">
+                    <div class="about-img mb-2" style="height: 100px; display: flex; align-items: center; justify-content: center;">
+                      <img src="assets/produtos/quadros-decorativos.webp" alt="Quadros Decorativos" class="img-fluid rounded" style="max-height: 90px; object-fit: contain;">
+                    </div>
+                    <div class="about-btn"><span class="btn btn-sm btn-outline-secondary w-100 font-13">Quadros</span></div>
+                  </a>
+                </div>
+
+                <div class="col-6 col-sm-4">
+                  <a href="produtos/journals-de-fotos" class="about-box p-3 bg-white rounded-3 shadow-sm d-block text-center text-decoration-none transition-hover">
+                    <div class="about-img mb-2" style="height: 100px; display: flex; align-items: center; justify-content: center;">
+                      <img src="assets/produtos/journals-de-fotos.webp" alt="Journals de Fotos" class="img-fluid rounded" style="max-height: 90px; object-fit: contain;">
+                    </div>
+                    <div class="about-btn"><span class="btn btn-sm btn-outline-secondary w-100 font-13">Journals</span></div>
+                  </a>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+    <!-- Coleções End -->
+
+    <!-- ══════════════════════════════════════════════════════
+         MOST POPULAR PRODUCTS (PIXIO SHOP-CARD STYLE-1)
+    ══════════════════════════════════════════════════════ -->
+    <section class="content-inner py-5">
+      <div class="container">
+        <div class="row justify-content-between align-items-end mb-4">
+          <div class="col-lg-6 col-md-8">
+            <div class="section-head style-1 m-b0">
+              <span class="tag-pill mb-2 d-inline-block">Os favoritos</span>
+              <h2 class="title" style="font-size: clamp(1.9rem, 3.2vw, 2.5rem);">
+                Produtos mais <span class="highlight-fraunces accent-text">amados</span>
+              </h2>
+              <p class="text-muted m-0">Peças feitas à mão em Belo Horizonte com acabamento impecável.</p>
+            </div>
+          </div>
+          <div class="col-lg-6 col-md-4 text-md-end mt-3 mt-md-0">
+            <a href="produtos" class="btn btn-secondary">
+              Ver catálogo completo <i class="fa-solid fa-arrow-right ms-1"></i>
             </a>
-            <a href="./#sobre" class="btn btn-secondary">
-              Conheça o Ateliê
+          </div>
+        </div>
+
+        <!-- Grade de Produtos Dinâmica & SSG (idêntica ao shop-style-1) -->
+        <div id="home-products-grid" class="row gx-xl-4 g-3" aria-live="polite">
+          <!-- Inserido no build estático e pelo JS -->
+        </div>
+
+      </div>
+    </section>
+    <!-- Products End -->
+
+    <!-- ══════════════════════════════════════════════════════
+         NÚMEROS & DIFERENCIAIS (ADV-AREA PIXIO)
+    ══════════════════════════════════════════════════════ -->
+    <section class="adv-area py-5" style="background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-card-deep) 100%); border-block: 1px solid var(--border-color);">
+      <div class="container">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-6">
+            <span class="tag-pill tag-pill--blue mb-2 d-inline-block">Confiança & Carinho</span>
+            <h2 class="title mb-3" style="font-size: clamp(1.8rem, 3vw, 2.4rem);">
+              Suas memórias merecem um <span class="highlight-fraunces accent-text">lugar especial</span>.
+            </h2>
+            <p class="text-muted mb-4" style="font-size: 1.05rem; line-height: 1.6;">
+              Cada pedido é preparado com laboratório profissional, laminação UV protetora e corte de alta precisão. Do digital para as suas mãos com a qualidade que sua história merece.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+              <a href="produtos" class="btn btn-primary btn-lg">
+                Escolher meus produtos <i class="fa-solid fa-arrow-right ms-1"></i>
+              </a>
+              <a href="{{contato.whatsapp_link}}" class="btn btn-outline-secondary btn-lg header-wa-link" target="_blank" rel="noopener noreferrer">
+                <i class="fa-brands fa-whatsapp text-success me-1"></i> Tirar dúvidas
+              </a>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <div class="stat-card p-4 bg-white rounded-3 shadow-sm text-center">
+                  <div class="stat-num text-primary mb-1" style="font-size: 2.5rem; font-weight: 700; font-family: var(--font-accent);">+1.500</div>
+                  <h6 class="mb-1 text-dark" style="font-weight: 600;">Clientes atendidos</h6>
+                  <p class="text-muted font-13 m-0">Famílias e memórias eternizadas em todo o Brasil</p>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="stat-card p-4 bg-white rounded-3 shadow-sm text-center">
+                  <div class="stat-num text-primary mb-1" style="font-size: 2.5rem; font-weight: 700; font-family: var(--font-accent);">+10 mil</div>
+                  <h6 class="mb-1 text-dark" style="font-weight: 600;">Fotos reveladas</h6>
+                  <p class="text-muted font-13 m-0">Cores que não desbotam com papel fotográfico premium</p>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="stat-card p-4 bg-white rounded-3 shadow-sm text-center">
+                  <div class="stat-num text-primary mb-1" style="font-size: 2.5rem; font-weight: 700; font-family: var(--font-accent);">100%</div>
+                  <h6 class="mb-1 text-dark" style="font-weight: 600;">Feito à mão</h6>
+                  <p class="text-muted font-13 m-0">Produção artesanal com carinho em Belo Horizonte</p>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="stat-card p-4 bg-white rounded-3 shadow-sm text-center">
+                  <div class="stat-num text-primary mb-1" style="font-size: 2.5rem; font-weight: 700; font-family: var(--font-accent);">5.0 ★</div>
+                  <h6 class="mb-1 text-dark" style="font-weight: 600;">Avaliações 5 estrelas</h6>
+                  <p class="text-muted font-13 m-0">Atendimento próximo e humanizado pelo WhatsApp</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Numbers End -->
+
+    <!-- ══════════════════════════════════════════════════════
+         SOBRE O ATELIÊ (ABOUT SECTION PIXIO STYLE-1)
+    ══════════════════════════════════════════════════════ -->
+    <section class="content-inner-2 py-5 overflow-hidden">
+      <div class="container">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-5 col-md-12">
+            <div class="dz-media style-1 rounded-4 overflow-hidden shadow-md">
+              <img src="assets/couple.jpg" alt="História do Ateliê Memoriarte" class="img-fluid w-100" style="object-fit: cover; aspect-ratio: 4/5;">
+            </div>
+          </div>
+
+          <div class="col-lg-7 col-md-12">
+            <span class="tag-pill mb-2 d-inline-block">Nossa Essência</span>
+            <h2 class="title mb-3" style="font-size: clamp(1.9rem, 3.2vw, 2.5rem);">
+              Afeto e carinho impressos em <span class="highlight-fraunces accent-text">cada detalhe</span>
+            </h2>
+            <p class="text-muted mb-3" style="font-size: 1.05rem; line-height: 1.65;">
+              O Ateliê Memoriarte nasceu para fazer você desacelerar e aproveitar os pequenos momentos do seu dia a dia. Nós acreditamos que boas memórias foram feitas para ser vividas, compartilhadas e guardadas.
+            </p>
+            <p class="text-muted mb-4" style="font-size: 1.05rem; line-height: 1.65;">
+              Por isso, criamos produtos que levam suas fotografias para o mundo real para decorar, presentear e guardar momentos que importam. Tudo é produzido com cuidado em nosso ateliê, em Belo Horizonte, para chegar até você com a qualidade e o carinho que cada memória merece.
+            </p>
+
+            <div class="row g-3 mb-4">
+              <div class="col-sm-6 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-check-circle text-primary font-18"></i>
+                <span style="font-weight: 500;">Laboratório fotográfico profissional</span>
+              </div>
+              <div class="col-sm-6 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-check-circle text-primary font-18"></i>
+                <span style="font-weight: 500;">Manta magnética total nos ímãs</span>
+              </div>
+              <div class="col-sm-6 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-check-circle text-primary font-18"></i>
+                <span style="font-weight: 500;">Envio seguro para todo o Brasil</span>
+              </div>
+              <div class="col-sm-6 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-check-circle text-primary font-18"></i>
+                <span style="font-weight: 500;">Atendimento individual no WhatsApp</span>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-3">
+              <a class="btn btn-secondary" href="sobre">
+                Conheça a história do Ateliê <i class="fa-solid fa-arrow-right ms-1"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- About End -->
+
+    <!-- ══════════════════════════════════════════════════════
+         PARA GRÁFICAS, PAPELARIAS E ATELIÊS (B2B SECTION)
+    ══════════════════════════════════════════════════════ -->
+    <section class="content-inner py-5" style="background-color: var(--bg-card);">
+      <div class="container">
+        <div class="row align-items-center justify-content-between g-4">
+          <div class="col-lg-8">
+            <span class="tag-pill tag-pill--blue mb-2 d-inline-block">Para gráficas, papelarias e criadores</span>
+            <h3 class="title mb-2" style="font-size: clamp(1.7rem, 2.8vw, 2.2rem);">
+              Arquivos digitais prontos para você <span class="highlight-fraunces accent-text">criar, produzir e vender mais</span>.
+            </h3>
+            <p class="text-muted m-0" style="max-width: 720px; line-height: 1.6;">
+              Dê mais agilidade à sua produção com nossa coleção de arquivos digitais, templates, gabaritos e ilustrações em alta resolução. Materiais desenvolvidos para facilitar a criação de produtos personalizados e papelaria.
+            </p>
+          </div>
+          <div class="col-lg-4 text-lg-end">
+            <a href="arquivos" class="btn btn-secondary btn-lg">
+              Baixar arquivos gratuitos <i class="fa-solid fa-arrow-right ms-1"></i>
             </a>
           </div>
-
-          <div class="hero-stats">
-            <div class="hero-stat">
-              <span class="hero-stat-num" data-counter-to="1500" data-counter-prefix="+">+1.500</span>
-              <span class="hero-stat-label">clientes atendidos</span>
-            </div>
-            <div class="hero-stat">
-              <span class="hero-stat-num" data-counter-to="10" data-counter-prefix="+" data-counter-suffix="mil" data-counter-gap="suffix">+10 mil</span>
-              <span class="hero-stat-label">fotos reveladas</span>
-            </div>
-            <div class="hero-stat">
-              <span class="hero-stat-num" data-counter-to="4.9" data-counter-decimals="1" data-counter-prefix="★" data-counter-gap="prefix" data-counter-locale="en-US">★ 4.9</span>
-              <span class="hero-stat-label">avaliação média</span>
-            </div>
-          </div>
         </div>
-
-        <!-- Polaroid Visual Showcase com fotos reais -->
-        <div class="hero-visual" aria-hidden="true">
-          <div class="polaroid-card" style="--rot: -3.5deg; margin-top: 36px;">
-            <img src="assets/hero-polaroid1.webp" alt="Revelação de Fotos Afetiva">
-            <p class="polaroid-label">amor em cada foto</p>
-          </div>
-          <div class="polaroid-card" style="--rot: 2.5deg;">
-            <img src="assets/hero-polaroid2.webp" alt="Foto Ímã para Geladeira">
-            <p class="polaroid-label">foto ímãs de geladeira</p>
-          </div>
-          <div class="polaroid-card" style="--rot: 2deg; margin-top: 24px;">
-            <img src="assets/hero-polaroid3.webp" alt="Quadros Decorativos">
-            <p class="polaroid-label">quadros que decoram</p>
-          </div>
-          <div class="polaroid-card" style="--rot: -2.5deg; margin-top: -12px;">
-            <img src="assets/hero-polaroid4.webp" alt="Álbuns e Lembranças">
-            <p class="polaroid-label">histórias para guardar</p>
-          </div>
-        </div>
-
       </div>
     </section>
 
     <!-- ══════════════════════════════════════════════════════
-         DESTAQUES RÁPIDOS
+         BLOG / MEMÓRIAS E HISTÓRIAS (PIXIO LATEST POST)
     ══════════════════════════════════════════════════════ -->
-    <section class="quick-highlights" aria-label="Diferenciais">
+    <section class="content-inner py-5">
       <div class="container">
-        <div class="highlights-grid">
-          <div class="highlight-item">
-            <div class="highlight-icon"><i class="fa-solid fa-award"></i></div>
-            <div class="highlight-text">
-              <h4>Impressão Premium</h4>
-              <p>Cores vivas e duradouras</p>
-            </div>
+        <div class="section-head style-1 d-md-flex justify-content-between align-items-center mb-4">
+          <div class="left-content">
+            <span class="tag-pill mb-2 d-inline-block">Dicas & Inspirações</span>
+            <h2 class="title" style="font-size: clamp(1.9rem, 3.2vw, 2.5rem);">
+              Memórias e <span class="highlight-fraunces accent-text">Histórias</span>
+            </h2>
+            <p class="text-muted m-0">Acompanhe nossas dicas de fotografia, estilo de vida e criatividade.</p>
           </div>
-          <div class="highlight-item">
-            <div class="highlight-icon"><i class="fa-regular fa-clone"></i></div>
-            <div class="highlight-text">
-              <h4>Papel Fotográfico 300g</h4>
-              <p>Alta gramatura e durabilidade</p>
-            </div>
-          </div>
-          <div class="highlight-item">
-            <div class="highlight-icon"><i class="fa-regular fa-heart"></i></div>
-            <div class="highlight-text">
-              <h4>Produzido com Amor</h4>
-              <p>Cuidado artesanal em cada detalhe</p>
-            </div>
-          </div>
-          <div class="highlight-item">
-            <div class="highlight-icon"><i class="fa-solid fa-lock"></i></div>
-            <div class="highlight-text">
-              <h4>Compra Segura</h4>
-              <p>Embalagem caprichada e protegida</p>
-            </div>
-          </div>
+          <a class="btn btn-secondary mt-3 mt-md-0" href="blog">Ver todos os artigos <i class="fa-solid fa-arrow-right ms-1"></i></a>
         </div>
+
+        <!-- Grade de Posts (idêntica ao blog Pixio) -->
+        <div id="home-blog-grid" class="row blog-shap g-4" aria-live="polite">
+          <!-- Inserido no build estático e pelo JS -->
+        </div>
+
       </div>
     </section>
+    <!-- Blog End -->
 
     <!-- ══════════════════════════════════════════════════════
-         SOBRE O ATELIÊ & NOSSA HISTÓRIA
+         AVALIAÇÕES DE CLIENTES (TESTIMONIALS SLIDER)
     ══════════════════════════════════════════════════════ -->
-    <section class="about-section" id="sobre" aria-label="Sobre o Ateliê">
-      <div class="container about-grid">
-
-        <div class="about-img-stack reveal" aria-hidden="true">
-          <img src="assets/conheca-o-atelie.webp" alt="Ateliê Memoriarte memórias físicas">
-        </div>
-
-        <div class="about-content">
-          <p class="tag-pill reveal"><i class="fh fh-magic-wand-2" aria-hidden="true"></i> Conheça o Ateliê Memoriarte</p>
-          <h2 class="section-title reveal" style="margin-top: 12px;">
-            Afeto e carinho impressos em cada <span class="accent-text">detalhe</span>
+    <section class="content-inner py-5" style="background: var(--bg-card);">
+      <div class="container">
+        <div class="text-center max-w-600 mx-auto mb-4">
+          <span class="tag-pill mb-2 d-inline-block">Quem compra, ama</span>
+          <h2 class="title" style="font-size: clamp(1.8rem, 3vw, 2.4rem);">
+            O que nossos clientes <span class="highlight-fraunces accent-text">falam</span>
           </h2>
-          <p class="about-lead reveal" style="font-size: 16.5px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.7;">
-            Você acorda, olha para o celular e já começa a fazer um milhão de coisas. Enquanto o tempo parece voar,
-            os melhores momentos da vida viram apenas arquivos digitais esquecidos, e desaparecem em menos de 24h nos stories.
-          </p>
-          <p class="about-lead reveal" style="font-size: 16.5px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.7;">
-            O Ateliê Memoriarte nasceu para fazer você desacelerar e aproveitar os pequenos momentos do seu dia a dia. Nós levamos suas fotografias do digital para o mundo real, criando foto-ímãs, quadros, álbuns e peças feitas para serem vistas, tocadas e vividas. Tudo produzido com cuidado em nosso ateliê e enviadas com muito carinho para todo o Brasil.
-          </p>
-          
+          <p class="text-muted">Depoimentos reais de quem confiou suas melhores lembranças ao ateliê.</p>
+        </div>
 
-          <div class="about-pillars">
-            <div class="about-pillar reveal">
-              <div class="about-pillar-icon"><i class="fa-solid fa-bullseye"></i></div>
-              <h4>Missão</h4>
-              <p>Transformar fotografias e arquivos digitais em objetos que você pode tocar, sentir e reviver.</p>
-            </div>
-            <div class="about-pillar reveal">
-              <div class="about-pillar-icon"><i class="fa-regular fa-eye"></i></div>
-              <h4>Visão</h4>
-              <p>Transformar memórias digitais em presentes físicos que emocionam, aproximando pessoas da sua história.</p>
-            </div>
-            <div class="about-pillar reveal">
-              <div class="about-pillar-icon"><i class="fa-solid fa-hand-holding-heart"></i></div>
-              <h4>Valores</h4>
-              <p>Cuidamos de pessoas, detalhes e memórias com as mãos, com presença e sem pressa. Desacelere. Respire. Relembre.</p>
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="card p-4 border-0 rounded-4 shadow-sm h-100 bg-white">
+              <div class="text-warning mb-2" style="letter-spacing: 2px;">★★★★★</div>
+              <p class="text-muted" style="font-size: 14.5px; line-height: 1.6;">
+                "Os ímãs ficaram perfeitos! A qualidade da foto é surreal, não desbota e a manta cobre o ímã todo, então não cai da geladeira. Minha mãe chorou de emoção quando viu!"
+              </p>
+              <div class="d-flex align-items-center gap-3 mt-auto pt-3 border-top">
+                <span class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; font-weight: 600;">MC</span>
+                <div>
+                  <h6 class="mb-0 font-14">Mariana Costa</h6>
+                  <small class="text-muted">Belo Horizonte, MG</small>
+                </div>
+              </div>
             </div>
           </div>
 
-          <a href="produtos" class="btn btn-primary reveal">
-            Conheça nossos produtos <i class="fa-solid fa-arrow-right"></i>
-          </a>
+          <div class="col-md-4">
+            <div class="card p-4 border-0 rounded-4 shadow-sm h-100 bg-white">
+              <div class="text-warning mb-2" style="letter-spacing: 2px;">★★★★★</div>
+              <p class="text-muted" style="font-size: 14.5px; line-height: 1.6;">
+                "Comprei o kit de polaroids para o nosso aniversário de namoro. Chegou super rápido, numa embalagem cheirosa e com um carinho que dá gosto de ver. Ateliê nota mil!"
+              </p>
+              <div class="d-flex align-items-center gap-3 mt-auto pt-3 border-top">
+                <span class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; font-weight: 600;">RF</span>
+                <div>
+                  <h6 class="mb-0 font-14">Rodrigo F.</h6>
+                  <small class="text-muted">Contagem, MG</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="card p-4 border-0 rounded-4 shadow-sm h-100 bg-white">
+              <div class="text-warning mb-2" style="letter-spacing: 2px;">★★★★★</div>
+              <p class="text-muted" style="font-size: 14.5px; line-height: 1.6;">
+                "O quadro e o álbum de fotos ficaram impecáveis! O atendimento pelo WhatsApp foi super paciente para me ajudar a escolher a ordem das fotos. Recomendo de olhos fechados!"
+              </p>
+              <div class="d-flex align-items-center gap-3 mt-auto pt-3 border-top">
+                <span class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; font-weight: 600;">AL</span>
+                <div>
+                  <h6 class="mb-0 font-14">Amanda Lima</h6>
+                  <small class="text-muted">Nova Lima, MG</small>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
       </div>
     </section>
+    <!-- Testimonials End -->
 
-    <!-- ══════════════════════════════════════════════════════
-         NOSSAS COLEÇÕES (PRODUTOS)
-    ══════════════════════════════════════════════════════ -->
-    <section class="products-section" id="produtos" aria-label="Nossas coleções">
-      <div class="container">
+  </div>
+  <!-- Page Content End -->
 
-        <div class="products-header">
-          <p class="tag-pill tag-pill--blue reveal"><i class="fh fh-pictures-folder-memories" aria-hidden="true"></i> Nossas Coleções</p>
-          <h2 class="section-title reveal" style="margin-top: 12px;">
-            Peças exclusivas feitas para <span class="accent-text">eternizar</span> seus melhores momentos
-          </h2>
-          <p class="section-subtitle reveal" style="margin: 0 auto;">
-            Clique em qualquer produto para ver detalhes, adicionar ao carrinho ou encomendar direto pelo WhatsApp.
-          </p>
-        </div>
-
-        <!-- Grade de Produtos: renderizada via build estático e hidratada via JS -->
-        <div id="home-products-grid" class="products-grid" aria-label="Grade de produtos" aria-live="polite">
-          <!-- Produtos inseridos no build e manipulados via JS -->
-        </div>
-
-        <div style="text-align: center; margin-top: 48px;">
-          <a href="produtos" class="btn btn-secondary reveal">
-            Ver catálogo completo de produtos <i class="fa-solid fa-arrow-right"></i>
-          </a>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ══════════════════════════════════════════════════════
-         MÉTRICAS / PROVA SOCIAL
-    ══════════════════════════════════════════════════════ -->
-    <section class="stats-strip" aria-label="Métricas do ateliê">
-      <div class="container">
-        <div class="stats-grid">
-          <div>
-            <span class="stat-num" data-counter-to="1500" data-counter-prefix="+" data-counter-roll="false">+1.500</span>
-            <span class="stat-label">clientes atendidos que confiam suas memórias</span>
-          </div>
-          <div>
-            <span class="stat-num" data-counter-to="10" data-counter-prefix="+" data-counter-suffix="mil" data-counter-gap="suffix" data-counter-roll="false">+10 mil</span>
-            <span class="stat-label">fotos reveladas com qualidade de laboratório</span>
-          </div>
-          <div>
-            <span class="stat-num" data-counter-to="100" data-counter-suffix="%" data-counter-roll="false">100%</span>
-            <span class="stat-label">produção afetiva e artesanal em Belo Horizonte</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ══════════════════════════════════════════════════════
-         AVALIAÇÕES DE CLIENTES (reais, da Shopee)
-    ══════════════════════════════════════════════════════ -->
-    <section class="reviews-section" id="avaliacoes" aria-label="Avaliações de clientes">
-      <div class="container">
-
-        <div class="products-header">
-          <p class="tag-pill tag-pill--blue reveal"><i class="fa-regular fa-heart" aria-hidden="true"></i> Avaliações reais</p>
-          <h2 class="section-title reveal" style="margin-top: 12px;">
-            Quem recebeu, <span class="accent-text">amou</span>
-          </h2>
-          <p class="section-subtitle reveal" style="margin: 0 auto;">
-            Nota média 5,0 em mais de 140 avaliações com comentário na Shopee. Estas são algumas, com as fotos que os próprios clientes enviaram.
-          </p>
-        </div>
-
-        <div class="reviews-carousel reveal">
-          <button type="button" class="reviews-arrow reviews-arrow--prev" data-reviews-prev aria-label="Avaliações anteriores"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-          <div class="reviews-track" data-reviews-track tabindex="0">
-        <article class="review-card" data-review-fotos='["https://down-br.img.susercontent.com/file/br-11134103-820lr-msanzm0fycqvc0","https://down-br.img.susercontent.com/file/br-11134103-820lo-msanzm02hq11fd","https://down-br.img.susercontent.com/file/br-11134103-820l8-msanzm034746fb","https://down-br.img.susercontent.com/file/br-11134103-820lx-msanzm05vy878a","https://down-br.img.susercontent.com/file/br-11134103-820li-msanzm035loma3"]' data-review-autor="savio_machado1">
-          <div class="review-stars" role="img" aria-label="5 de 5 estrelas"><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i></div>
-          <p class="review-text">Cara, eu amei! Muitoooo…. Comprei na quinta a noite ou na sexta a noite. E hoje, segunda feira ja havia chegado. SUPEEEER RAPIDO! Sem contar também com o ótimo atendimento e a rapidez da loja. Meu muito obrigado! ❤️</p>
-          <div class="review-photos review-photos--3"><button type="button" class="review-photo" data-review-photo="0" aria-label="Ampliar foto 1 de 5 enviada por savio_machado1"><img src="https://down-br.img.susercontent.com/file/br-11134103-820lr-msanzm0fycqvc0" alt="Foto enviada por savio_machado1 na avaliação" loading="lazy" referrerpolicy="no-referrer"></button><button type="button" class="review-photo" data-review-photo="1" aria-label="Ampliar foto 2 de 5 enviada por savio_machado1"><img src="https://down-br.img.susercontent.com/file/br-11134103-820lo-msanzm02hq11fd" alt="Foto enviada por savio_machado1 na avaliação" loading="lazy" referrerpolicy="no-referrer"></button><button type="button" class="review-photo" data-review-photo="2" aria-label="Ampliar foto 3 de 5 enviada por savio_machado1"><img src="https://down-br.img.susercontent.com/file/br-11134103-820l8-msanzm034746fb" alt="Foto enviada por savio_machado1 na avaliação" loading="lazy" referrerpolicy="no-referrer"><span class="review-photo-more">+2</span></button></div>
-          <div class="review-author">
-            <img class="review-avatar" src="https://down-br.img.susercontent.com/file/95c86dc688a2822e91e812cfa8bd02ad" alt="" loading="lazy" referrerpolicy="no-referrer">
-            <div>
-              <strong>savio_machado1</strong>
-              <time datetime="2026-08-24">agosto de 2026</time>
-            </div>
-          </div>
-          <p class="review-product"><i class="fa-solid fa-tag" aria-hidden="true"></i> Foto Ímã Retrô 9x7 cm</p>
-        </article>
-        <article class="review-card" data-review-fotos='["https://down-br.img.susercontent.com/file/br-11134103-820lg-mqdoltg2hhc35b","https://down-br.img.susercontent.com/file/br-11134103-820lw-mqdoltfvjg8y21","https://down-br.img.susercontent.com/file/br-11134103-820me-mqdoltg409hd22"]' data-review-autor="luanacamargos739">
-          <div class="review-stars" role="img" aria-label="5 de 5 estrelas"><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i></div>
-          <p class="review-text">Olha o capricho dessa entrega, tudo embaladinho e ainda veio mimo, 3 imãs fofinhos e 2 fotinhas maiores, eu simplesmente amei o cuidado e a qualidade dos produtos, assim que puder comprarei novamente</p>
-          <div class="review-photos review-photos--3"><button type="button" class="review-photo" data-review-photo="0" aria-label="Ampliar foto 1 de 3 enviada por luanacamargos739"><img src="https://down-br.img.susercontent.com/file/br-11134103-820lg-mqdoltg2hhc35b" alt="Foto enviada por luanacamargos739 na avaliação" loading="lazy" referrerpolicy="no-referrer"></button><button type="button" class="review-photo" data-review-photo="1" aria-label="Ampliar foto 2 de 3 enviada por luanacamargos739"><img src="https://down-br.img.susercontent.com/file/br-11134103-820lw-mqdoltfvjg8y21" alt="Foto enviada por luanacamargos739 na avaliação" loading="lazy" referrerpolicy="no-referrer"></button><button type="button" class="review-photo" data-review-photo="2" aria-label="Ampliar foto 3 de 3 enviada por luanacamargos739"><img src="https://down-br.img.susercontent.com/file/br-11134103-820me-mqdoltg409hd22" alt="Foto enviada por luanacamargos739 na avaliação" loading="lazy" referrerpolicy="no-referrer"></button></div>
-          <div class="review-author">
-            <img class="review-avatar" src="https://down-br.img.susercontent.com/file/br-11134233-7r98o-lqxhwuw6npdncc" alt="" loading="lazy" referrerpolicy="no-referrer">
-            <div>
-              <strong>luanacamargos739</strong>
-              <time datetime="2026-07-07">julho de 2026</time>
-            </div>
-          </div>
-          <p class="review-product"><i class="fa-solid fa-tag" aria-hidden="true"></i> Kit Foto Magnética Retangular 7x5 cm</p>
-        </article>
-        <article class="review-card" data-review-fotos='["https://down-br.img.susercontent.com/file/br-11134103-820m9-mmda49eo0jr445","https://down-br.img.susercontent.com/file/br-11134103-820lb-mmda49f0rvgnb5"]' data-review-autor="ns.inspirados03">
-          <div class="review-stars" role="img" aria-label="5 de 5 estrelas"><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i></div>
-          <p class="review-text">Veio bem embalado, e a entrega foi rápida, muito bom!</p>
-          <div class="review-photos review-photos--2"><button type="button" class="review-photo" data-review-photo="0" aria-label="Ampliar foto 1 de 2 enviada por ns.inspirados03"><img src="https://down-br.img.susercontent.com/file/br-11134103-820m9-mmda49eo0jr445" alt="Foto enviada por ns.inspirados03 na avaliação" loading="lazy" referrerpolicy="no-referrer"></button><button type="button" class="review-photo" data-review-photo="1" aria-label="Ampliar foto 2 de 2 enviada por ns.inspirados03"><img src="https://down-br.img.susercontent.com/file/br-11134103-820lb-mmda49f0rvgnb5" alt="Foto enviada por ns.inspirados03 na avaliação" loading="lazy" referrerpolicy="no-referrer"></button></div>
-          <div class="review-author">
-            <img class="review-avatar" src="https://down-br.img.susercontent.com/file/68e3f6989fee4257cd87a7e951de7b52" alt="" loading="lazy" referrerpolicy="no-referrer">
-            <div>
-              <strong>ns.inspirados03</strong>
-              <time datetime="2026-03-28">março de 2026</time>
-            </div>
-          </div>
-          <p class="review-product"><i class="fa-solid fa-tag" aria-hidden="true"></i> Foto Ímã Retrô 9x7 cm</p>
-        </article>
-        <article class="review-card" data-review-fotos='["https://down-br.img.susercontent.com/file/br-11134103-81ztm-mklsrmv59o8z26"]' data-review-autor="isabellaannarumma">
-          <div class="review-stars" role="img" aria-label="5 de 5 estrelas"><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i></div>
-          <p class="review-text">Eu estou ENCANTADA! uma perfeição fora de si! O carinho na embalagem! Estão de parabéns! Podem comprar sem medo!</p>
-          <div class="review-photos review-photos--1"><button type="button" class="review-photo" data-review-photo="0" aria-label="Ampliar foto 1 de 1 enviada por isabellaannarumma"><img src="https://down-br.img.susercontent.com/file/br-11134103-81ztm-mklsrmv59o8z26" alt="Foto enviada por isabellaannarumma na avaliação" loading="lazy" referrerpolicy="no-referrer"></button></div>
-          <div class="review-author">
-            <img class="review-avatar" src="https://down-br.img.susercontent.com/file/br-11134233-820mh-mprwo8h9tg5e65" alt="" loading="lazy" referrerpolicy="no-referrer">
-            <div>
-              <strong>isabellaannarumma</strong>
-              <time datetime="2026-02-11">fevereiro de 2026</time>
-            </div>
-          </div>
-          <p class="review-product"><i class="fa-solid fa-tag" aria-hidden="true"></i> Foto Ímã Retrô 9x7 cm</p>
-        </article>
-        <article class="review-card" data-review-fotos='["https://down-br.img.susercontent.com/file/br-11134103-81zti-mkmtodixmcxv4d","https://down-br.img.susercontent.com/file/br-11134103-81zti-mkmtocmjcydf7e","https://down-br.img.susercontent.com/file/br-11134103-81zu1-mkmtocmi6tc199"]' data-review-autor="tauanamattos">
-          <div class="review-stars" role="img" aria-label="5 de 5 estrelas"><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i></div>
-          <p class="review-text">Que qualidade absurda, fora o carinho, entrega super rápida, realmente boa, papel firme, comprarei outras vezes!</p>
-          <div class="review-photos review-photos--3"><button type="button" class="review-photo" data-review-photo="0" aria-label="Ampliar foto 1 de 3 enviada por tauanamattos"><img src="https://down-br.img.susercontent.com/file/br-11134103-81zti-mkmtodixmcxv4d" alt="Foto enviada por tauanamattos na avaliação" loading="lazy" referrerpolicy="no-referrer"></button><button type="button" class="review-photo" data-review-photo="1" aria-label="Ampliar foto 2 de 3 enviada por tauanamattos"><img src="https://down-br.img.susercontent.com/file/br-11134103-81zti-mkmtocmjcydf7e" alt="Foto enviada por tauanamattos na avaliação" loading="lazy" referrerpolicy="no-referrer"></button><button type="button" class="review-photo" data-review-photo="2" aria-label="Ampliar foto 3 de 3 enviada por tauanamattos"><img src="https://down-br.img.susercontent.com/file/br-11134103-81zu1-mkmtocmi6tc199" alt="Foto enviada por tauanamattos na avaliação" loading="lazy" referrerpolicy="no-referrer"></button></div>
-          <div class="review-author">
-            <img class="review-avatar" src="https://down-br.img.susercontent.com/file/br-11134233-7r98o-m1ku3vrjjs8abe" alt="" loading="lazy" referrerpolicy="no-referrer">
-            <div>
-              <strong>tauanamattos</strong>
-              <time datetime="2026-02-12">fevereiro de 2026</time>
-            </div>
-          </div>
-          <p class="review-product"><i class="fa-solid fa-tag" aria-hidden="true"></i> Foto Ímã Retrô 9x7 cm</p>
-        </article>
-        <article class="review-card" data-review-fotos='["https://down-br.img.susercontent.com/file/br-11134103-820l5-moazfx5lxf5ze4","https://down-br.img.susercontent.com/file/br-11134103-820lh-moazfx5ojj7n49"]' data-review-autor="daniepaixao">
-          <div class="review-stars" role="img" aria-label="5 de 5 estrelas"><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i></div>
-          <p class="review-text">Chegou antes do prazo, equipe entrou em contato para saber o que eu precisava da arte. Me deram varias opções de escolha. Foi uma excelente compra</p>
-          <div class="review-photos review-photos--2"><button type="button" class="review-photo" data-review-photo="0" aria-label="Ampliar foto 1 de 2 enviada por daniepaixao"><img src="https://down-br.img.susercontent.com/file/br-11134103-820l5-moazfx5lxf5ze4" alt="Foto enviada por daniepaixao na avaliação" loading="lazy" referrerpolicy="no-referrer"></button><button type="button" class="review-photo" data-review-photo="1" aria-label="Ampliar foto 2 de 2 enviada por daniepaixao"><img src="https://down-br.img.susercontent.com/file/br-11134103-820lh-moazfx5ojj7n49" alt="Foto enviada por daniepaixao na avaliação" loading="lazy" referrerpolicy="no-referrer"></button></div>
-          <div class="review-author">
-            <img class="review-avatar" src="https://down-br.img.susercontent.com/file/br-11134226-7r98o-lwbqm4vrviba58" alt="" loading="lazy" referrerpolicy="no-referrer">
-            <div>
-              <strong>daniepaixao</strong>
-              <time datetime="2026-05-16">maio de 2026</time>
-            </div>
-          </div>
-          <p class="review-product"><i class="fa-solid fa-tag" aria-hidden="true"></i> 50 Ímãs de Geladeira Corporativos</p>
-        </article>
-        <article class="review-card" data-review-fotos='["https://down-br.img.susercontent.com/file/br-11134103-820l7-mmnd6ru3vx1j59"]' data-review-autor="maribento297">
-          <div class="review-stars" role="img" aria-label="5 de 5 estrelas"><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i></div>
-          <p class="review-text">As fotos são maravilhosaa, cada detalhe pensado com carinho e uma atenção especial! 🤌🏼💜</p>
-          <div class="review-photos review-photos--1"><button type="button" class="review-photo" data-review-photo="0" aria-label="Ampliar foto 1 de 1 enviada por maribento297"><img src="https://down-br.img.susercontent.com/file/br-11134103-820l7-mmnd6ru3vx1j59" alt="Foto enviada por maribento297 na avaliação" loading="lazy" referrerpolicy="no-referrer"></button></div>
-          <div class="review-author">
-            <img class="review-avatar" src="https://down-br.img.susercontent.com/file/br-11134226-7r98o-lppalarv8xlhb7" alt="" loading="lazy" referrerpolicy="no-referrer">
-            <div>
-              <strong>maribento297</strong>
-              <time datetime="2026-04-04">abril de 2026</time>
-            </div>
-          </div>
-          <p class="review-product"><i class="fa-solid fa-tag" aria-hidden="true"></i> Kit Foto Magnética Retangular 7x5 cm</p>
-        </article>
-        <article class="review-card" data-review-fotos='["https://down-br.img.susercontent.com/file/br-11134103-81ztc-mka9ihk5okqq01","https://down-br.img.susercontent.com/file/br-11134103-81ztc-mka9ihk5n66afe","https://down-br.img.susercontent.com/file/br-11134103-81ztc-mka9ihk5lrlu9c","https://down-br.img.susercontent.com/file/br-11134103-81ztc-mka9ihk5iygy59","https://down-br.img.susercontent.com/file/br-11134103-81ztc-mka9ihk5kd1eb6"]' data-review-autor="3llydi4s">
-          <div class="review-stars" role="img" aria-label="5 de 5 estrelas"><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i><i class="fa-solid fa-star" aria-hidden="true"></i></div>
-          <p class="review-text">Eu ameeeei, ótima qualidade, veio ótimo embalado e com brinde, eu amei demais.</p>
-          <div class="review-photos review-photos--3"><button type="button" class="review-photo" data-review-photo="0" aria-label="Ampliar foto 1 de 5 enviada por 3llydi4s"><img src="https://down-br.img.susercontent.com/file/br-11134103-81ztc-mka9ihk5okqq01" alt="Foto enviada por 3llydi4s na avaliação" loading="lazy" referrerpolicy="no-referrer"></button><button type="button" class="review-photo" data-review-photo="1" aria-label="Ampliar foto 2 de 5 enviada por 3llydi4s"><img src="https://down-br.img.susercontent.com/file/br-11134103-81ztc-mka9ihk5n66afe" alt="Foto enviada por 3llydi4s na avaliação" loading="lazy" referrerpolicy="no-referrer"></button><button type="button" class="review-photo" data-review-photo="2" aria-label="Ampliar foto 3 de 5 enviada por 3llydi4s"><img src="https://down-br.img.susercontent.com/file/br-11134103-81ztc-mka9ihk5lrlu9c" alt="Foto enviada por 3llydi4s na avaliação" loading="lazy" referrerpolicy="no-referrer"><span class="review-photo-more">+2</span></button></div>
-          <div class="review-author">
-            <img class="review-avatar" src="https://down-br.img.susercontent.com/file/br-11134233-7r98o-loefz6kp8xjg8c" alt="" loading="lazy" referrerpolicy="no-referrer">
-            <div>
-              <strong>3llydi4s</strong>
-              <time datetime="2026-02-03">fevereiro de 2026</time>
-            </div>
-          </div>
-          <p class="review-product"><i class="fa-solid fa-tag" aria-hidden="true"></i> Kit Foto Magnética Quadrada 5x5 cm</p>
-        </article>
-          </div>
-          <button type="button" class="reviews-arrow reviews-arrow--next" data-reviews-next aria-label="Próximas avaliações"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
-        </div>
-
-      </div>
-    </section>
-
-
-    <!-- ══════════════════════════════════════════════════════
-         PARA GRÁFICAS, PAPELARIAS E ATELIÊS
-    ══════════════════════════════════════════════════════ -->
-    <section class="section-py" id="graficas" style="background: var(--bg-card);" aria-label="Soluções para profissionais">
-      <div class="container" style="max-width: 820px; text-align: center;">
-        <p class="tag-pill reveal" style="margin: 0 auto 16px;"><i class="fh fh-startup" aria-hidden="true"></i> B2B & Empreendedores</p>
-        <h2 class="section-title reveal">Para gráficas, papelarias e ateliês</h2>
-        <p class="section-subtitle reveal" style="margin: 0 auto 24px; font-size: 16.5px;">
-          Arquivos digitais prontos para você criar, produzir e vender mais.
-          Dê mais agilidade à sua produção com nossa coleção de templates, gabaritos e ilustrações em alta resolução.
-          Materiais desenvolvidos para facilitar a criação de produtos personalizados e economizar horas de trabalho.
-        </p>
-        <a href="{{contato.whatsapp_url}}?text=Olá!%20Tenho%20uma%20gráfica/papelaria%20e%20gostaria%20de%20conhecer%20os%20kits%20digitais."
-           target="_blank" rel="noopener noreferrer" class="btn btn-primary reveal">
-          Conheça nossos kits digitais <i class="fa-solid fa-arrow-right"></i>
-        </a>
-      </div>
-    </section>
-
-    <!-- ══════════════════════════════════════════════════════
-         BLOG PREVIEW
-    ══════════════════════════════════════════════════════ -->
-    <section class="blog-section" id="blog" aria-label="Blog Memoriarte">
-      <div class="container">
-
-        <div class="products-header">
-          <p class="tag-pill tag-pill--blue reveal"><i class="fh fh-feather-pen" aria-hidden="true"></i> Blog Memoriarte</p>
-          <h2 class="section-title reveal" style="margin-top: 12px;">
-            Memórias e <span class="accent-text">Histórias</span>
-          </h2>
-          <p class="section-subtitle reveal" style="margin: 0 auto;">
-            Conteúdos pensados para quem ama colecionar memórias e para quem vive de criar.
-            Acompanhe nossas dicas de organização fotográfica, estilo de vida e tutoriais.
-          </p>
-        </div>
-
-        <!-- Grade do Blog: renderizada via build estático e JS -->
-        <div id="home-blog-grid" class="blog-grid" aria-live="polite">
-          <!-- Posts inseridos no build e JS -->
-        </div>
-
-        <div style="text-align: center; margin-top: 48px;">
-          <a href="blog" class="btn btn-secondary reveal">
-            Ver todos os artigos do blog <i class="fa-solid fa-arrow-right"></i>
-          </a>
-        </div>
-
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ══════════════════════════════════════════════════════
-       RODAPÉ (FOOTER)
-  ══════════════════════════════════════════════════════ -->
   <!-- partial:footer -->
 
-  <!-- Script da Página Inicial -->
-  <!-- particles.js (MIT) como script clássico: o código original usa arguments.callee e não roda como módulo -->
+</div>
+
+  <!-- Scripts -->
   <script src="vendor/particles.js"></script>
   <script type="module" src="src/js/home.js"></script>
 

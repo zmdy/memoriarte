@@ -1,0 +1,116 @@
+<!-- 
+  TEMPLATE DE POPUP DO CARRINHO (CART DRAWER / MODAL)
+  Baseado no mockup aprovado do Ateliê Memoriarte e Pixio eCommerce.
+  Atualmente inativo por solicitação, pronto para integração direta quando desejado.
+-->
+<div class="modal fade cart-drawer-modal" id="cartDrawerModal" tabindex="-1" aria-labelledby="cartDrawerModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden" style="background-color: var(--bg-light);">
+      
+      <div class="modal-header border-0 pb-2 p-4">
+        <div>
+          <h3 class="modal-title font-weight-bold text-dark d-flex align-items-center gap-2 mb-1" id="cartDrawerModalLabel" style="font-family: var(--font-accent); font-size: 1.5rem;">
+            <i class="fa-solid fa-cart-shopping text-primary font-20"></i> Seu Carrinho
+          </h3>
+          <p class="text-muted font-12 m-0">2 produtos escolhidos</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+
+      <div class="modal-body p-4 pt-2">
+        
+        <!-- Lista de Itens do Carrinho -->
+        <div class="cart-items-wrapper d-flex flex-column gap-3 mb-4">
+          
+          <!-- Item 1 -->
+          <div class="cart-item-row d-flex align-items-center gap-3 p-3 bg-white rounded-3 shadow-sm border">
+            <div class="cart-item-thumb rounded-2 overflow-hidden" style="width: 64px; height: 64px; flex-shrink: 0;">
+              <img src="assets/produtos/foto-imas.webp" alt="Foto Ímãs" class="w-100 h-100 object-fit-cover">
+            </div>
+            <div class="flex-grow-1">
+              <h5 class="font-14 font-weight-bold mb-1 text-dark">Foto Ímãs de Geladeira</h5>
+              <p class="text-muted font-12 mb-1">Kit com 6 ímãs • 5x5cm</p>
+              <strong class="text-primary font-14">R$ 30,00</strong>
+            </div>
+            <div class="d-flex align-items-center border rounded-3 p-1">
+              <button type="button" class="btn btn-sm btn-light border-0 py-0 px-2">−</button>
+              <span class="px-2 font-13 font-weight-bold">1</span>
+              <button type="button" class="btn btn-sm btn-light border-0 py-0 px-2">+</button>
+            </div>
+            <button type="button" class="btn btn-sm text-danger border-0" title="Remover item">
+              <i class="fa-regular fa-trash-can"></i>
+            </button>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="cart-item-row d-flex align-items-center gap-3 p-3 bg-white rounded-3 shadow-sm border">
+            <div class="cart-item-thumb rounded-2 overflow-hidden" style="width: 64px; height: 64px; flex-shrink: 0;">
+              <img src="assets/produtos/quadros-decorativos.webp" alt="Quadros Decorativos" class="w-100 h-100 object-fit-cover">
+            </div>
+            <div class="flex-grow-1">
+              <h5 class="font-14 font-weight-bold mb-1 text-dark">Quadros Decorativos Fine Art</h5>
+              <p class="text-muted font-12 mb-1">Tamanho 20x30cm</p>
+              <strong class="text-primary font-14">R$ 50,00</strong>
+            </div>
+            <div class="d-flex align-items-center border rounded-3 p-1">
+              <button type="button" class="btn btn-sm btn-light border-0 py-0 px-2">−</button>
+              <span class="px-2 font-13 font-weight-bold">1</span>
+              <button type="button" class="btn btn-sm btn-light border-0 py-0 px-2">+</button>
+            </div>
+            <button type="button" class="btn btn-sm text-danger border-0" title="Remover item">
+              <i class="fa-regular fa-trash-can"></i>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Aviso de Frete -->
+        <div class="alert p-3 rounded-3 mb-4 d-flex align-items-center gap-3" style="background-color: var(--accent-lighter); border: 1px solid var(--accent-light); color: var(--accent-dark);">
+          <i class="fa-solid fa-truck font-20 text-primary"></i>
+          <div>
+            <h6 class="mb-0 font-13 font-weight-bold">Frete calculado pelo seu CEP</h6>
+            <p class="m-0 font-12 text-muted">Confirmamos a melhor opção de envio pelo WhatsApp.</p>
+          </div>
+          <i class="fa-solid fa-chevron-right ms-auto font-12 text-muted"></i>
+        </div>
+
+        <!-- Resumo de Valores -->
+        <div class="p-3 bg-white rounded-3 border mb-4 font-14">
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted">Subtotal (2 produtos)</span>
+            <span class="font-weight-bold">R$ 80,00</span>
+          </div>
+          <div class="d-flex justify-content-between mb-3">
+            <span class="text-muted">Frete</span>
+            <span class="text-muted font-12">Calculado pelo seu CEP</span>
+          </div>
+          <div class="d-flex justify-content-between pt-2 border-top font-18 font-weight-bold">
+            <span>Total dos produtos</span>
+            <span class="text-primary font-20" style="font-family: var(--font-accent);">R$ 80,00</span>
+          </div>
+        </div>
+
+        <!-- Botão Principal de Checkout no WhatsApp -->
+        <a href="https://wa.me/5531988888888" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-lg w-100 py-3 mb-2 d-flex align-items-center justify-content-center gap-2" style="background-color: var(--accent-wa); border-color: var(--accent-wa); font-size: 1.05rem;">
+          <i class="fa-brands fa-whatsapp font-20"></i> Continuar pedido no WhatsApp <i class="fa-solid fa-arrow-right font-14"></i>
+        </a>
+
+        <p class="text-center text-muted font-12 mb-4">
+          <i class="fa-solid fa-lock me-1"></i> Você poderá confirmar fotos, personalização, frete e prazo antes de finalizar.
+        </p>
+
+        <!-- Ações do Rodapé -->
+        <div class="d-flex justify-content-between font-13 pt-3 border-top">
+          <button type="button" class="btn btn-sm btn-link text-muted text-decoration-none p-0">
+            <i class="fa-regular fa-trash-can me-1"></i> Limpar carrinho
+          </button>
+          <button type="button" class="btn btn-sm btn-link text-dark text-decoration-none p-0" data-bs-dismiss="modal">
+            <i class="fa-solid fa-arrow-left me-1"></i> Continuar comprando
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>

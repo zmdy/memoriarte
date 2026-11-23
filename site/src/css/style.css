@@ -1,10 +1,10 @@
 /* ==========================================================================
    ATELIÊ MEMORIARTE — DESIGN SYSTEM COMPLETO
-   Fonte Padrão (Títulos, Parágrafos, Menus, UI): Outfit
+   Fonte Padrão (Títulos, Parágrafos, Menus, UI): Parkinsans
    Fonte de Destaque (itálicos, ênfases e palavras-chave): Fraunces
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=Outfit:wght@300..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=Parkinsans:wght@300..800&display=swap');
 
 /* ────────────────────────────────────────────────────────
    Tokens e Variáveis (Brand Guide)
@@ -68,10 +68,12 @@
   --radius-pill:    100px;
 
   /* Tipografia:
-     Padrão = Outfit
+     Padrão = Parkinsans
      Destaques = Fraunces */
-  --font-body:      'Outfit', system-ui, -apple-system, sans-serif;
-  --font-accent:    'Fraunces', Georgia, serif;
+  --font-body:        'Parkinsans', system-ui, -apple-system, sans-serif;
+  --font-family-base: 'Parkinsans', system-ui, -apple-system, sans-serif;
+  --font-title:       'Parkinsans', sans-serif;
+  --font-accent:      'Fraunces', Georgia, serif;
 
   /* Transições */
   --transition-smooth: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -178,7 +180,7 @@ ul { list-style: none; }
   left: 0;
   height: 3.5px;
   width: 0%;
-  background: linear-gradient(90deg, var(--accent), var(--progress-end));
+  background: linear-gradient(90deg, var(--accent) 0%, #e8a06a 50%, var(--accent-hover) 100%);
   z-index: 10002;
   transition: width 0.08s ease-out;
   box-shadow: 0 0 10px rgba(201, 124, 84, 0.4);
