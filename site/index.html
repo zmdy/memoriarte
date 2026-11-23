@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="ecommex/css/bootstrap.min.css">
   <link rel="stylesheet" href="ecommex/css/aos.css">
   <link rel="stylesheet" href="ecommex/css/main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <!-- Memoriarte Brand Overrides & Design System -->
   <link rel="stylesheet" href="css/memoriarte-ecommex.css">
@@ -41,81 +42,8 @@
     </svg>
   </div>
 
-  <!-- ==================== Mobile Menu Drawer Start ==================== -->
-  <div class="mobile-menu d-lg-none d-block scroll-sm position-fixed bg-white tw-w-300-px tw-h-screen overflow-y-auto tw-p-6 tw-z-999 tw--translate-x-full tw-pb-68">
-    <button type="button" aria-label="Fechar menu" class="close-button position-absolute tw-end-0 top-0 tw-me-2 tw-mt-2 tw-w-605 tw-h-605 rounded-circle d-flex justify-content-center align-items-center text-neutral-900 bg-neutral-200 hover-bg-neutral-900 hover-text-white">
-      <i class="ph ph-x"></i>
-    </button>
-
-    <div class="mobile-menu__inner">
-      <a href="./" class="mobile-menu__logo d-inline-block tw-mb-6">
-        <img src="logo-horizontal.svg" alt="Ateliê Memoriarte" style="max-height: 40px; width: auto;">
-      </a>
-      <div class="mobile-menu__menu">
-        <ul class="nav-menu d-flex flex-column tw-gap-2">
-          <li class="nav-menu__item"><a href="./" class="nav-menu__link active fw-semibold text-main-600">Início</a></li>
-          <li class="nav-menu__item"><a href="produtos" class="nav-menu__link text-slate-800">Produtos</a></li>
-          <li class="nav-menu__item"><a href="blog" class="nav-menu__link text-slate-800">Blog</a></li>
-          <li class="nav-menu__item"><a href="sobre" class="nav-menu__link text-slate-800">Sobre o Ateliê</a></li>
-          <li class="nav-menu__item"><a href="arquivos" class="nav-menu__link text-slate-800">Para Gráficas</a></li>
-        </ul>
-        <div class="tw-mt-8 d-flex flex-column tw-gap-3">
-          <a href="produtos" class="btn btn-outline-main d-flex align-items-center justify-content-center tw-gap-2 rounded-pill py-2">
-            <i class="ph ph-shopping-cart-simple"></i>
-            <span>Ver Carrinho</span>
-          </a>
-          <a href="https://wa.me/5531988888888?text=Ol%C3%A1!%20Gostaria%20de%20fazer%20um%20pedido%20no%20Ateli%C3%AA%20Memoriarte" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp-header d-flex align-items-center justify-content-center tw-gap-2 rounded-pill py-2 header-wa-link">
-            <i class="ph ph-whatsapp-logo"></i>
-            <span>Falar no WhatsApp</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
-  <!-- ==================== Mobile Menu Drawer End ==================== -->
-
-  <!-- ==================== Header Four Start Here ==================== -->
-  <header class="header header-four tw-transition-all tw-z-99">
-    <div class="header-four__bar bg-white border-bottom border-slate-100">
-      <div class="container container-two">
-        <div class="header-four__inner d-flex align-items-center justify-content-between tw-gap-6">
-          <div class="d-flex align-items-center tw-gap-8">
-            <div class="logo flex-shrink-0">
-              <a href="./" class="link d-flex align-items-center" aria-label="Ateliê Memoriarte - Início">
-                <img src="logo-horizontal.svg" alt="Ateliê Memoriarte" style="max-height: 48px; width: auto;">
-              </a>
-            </div>
-            <div class="header-menu header-four__menu d-lg-block d-none">
-              <ul class="nav-menu d-lg-flex align-items-center header-four__nav list-unstyled mb-0">
-                <li class="nav-menu__item"><a href="./" class="nav-menu__link active">Início</a></li>
-                <li class="nav-menu__item"><a href="produtos" class="nav-menu__link">Produtos</a></li>
-                <li class="nav-menu__item"><a href="blog" class="nav-menu__link">Blog</a></li>
-                <li class="nav-menu__item"><a href="sobre" class="nav-menu__link">Sobre o Ateliê</a></li>
-                <li class="nav-menu__item"><a href="arquivos" class="nav-menu__link">Para Gráficas</a></li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="d-flex align-items-center tw-gap-4 flex-shrink-0">
-            <div class="header-actions d-flex align-items-center">
-              <a href="produtos" class="header-action tw-w-11 tw-h-11 bg-white border border-slate-100 rounded-circle d-flex justify-content-center align-items-center text-heading tw-text-xl position-relative hover-bg-main-600 hover-text-white" aria-label="Carrinho">
-                <i class="ph ph-shopping-cart-simple"></i>
-                <span class="header-action__badge tw-w-6 tw-h-6 rounded-circle text-white d-flex justify-content-center align-items-center position-absolute font-heading fw-semibold tw-text-sm" id="cart-counter">0</span>
-              </a>
-            </div>
-            <a href="https://wa.me/5531988888888?text=Ol%C3%A1!%20Gostaria%20de%20fazer%20um%20pedido%20no%20Ateli%C3%AA%20Memoriarte" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp-header d-sm-inline-flex d-none header-wa-link">
-              <i class="ph ph-whatsapp-logo tw-text-lg"></i>
-              <span>WhatsApp</span>
-            </a>
-            <button type="button" class="toggle-mobileMenu d-lg-none tw-leading-none text-heading tw-text-9 tw-ms-2 border-0 bg-transparent" aria-label="Abrir menu">
-              <i class="ph ph-list tw-text-2xl"></i>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </header>
-  <!-- ==================== Header Four End Here ==================== -->
+  <!-- Header Padronizado com Top Bar de Avisos/Promoções e Menu Refinado -->
+  <!-- partial:header -->
 
   <!-- ======================================== Hero five start =================================== -->
   <section class="hero-five">
@@ -707,102 +635,8 @@
   </section>
   <!-- ======================================== FAQ with support card end =================================== -->
 
-  <!-- ==================== Footer Five Start Here ==================== -->
-  <footer class="footer footer--five bg-main-two-600 mt-auto">
-    <!-- Logo + socials -->
-    <div class="footer__top-row py-4">
-      <div class="container container-two">
-        <div class="d-flex align-items-center justify-content-between flex-wrap tw-gap-4">
-          <a href="./" class="footer__logo d-inline-flex" aria-label="Ateliê Memoriarte">
-            <img src="logo-horizontal.svg" alt="Ateliê Memoriarte" style="max-height: 42px; width: auto; filter: brightness(0) invert(1);">
-          </a>
-          <ul class="footer__socials d-flex align-items-center list-unstyled mb-0 tw-gap-2">
-            <li>
-              <a href="https://wa.me/5531988888888" target="_blank" rel="noopener noreferrer" class="footer__social tw-w-10 tw-h-10 rounded-circle d-flex align-items-center justify-content-center text-decoration-none" aria-label="WhatsApp">
-                <i class="ph ph-whatsapp-logo tw-text-xl"></i>
-              </a>
-            </li>
-            <li>
-              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="footer__social tw-w-10 tw-h-10 rounded-circle d-flex align-items-center justify-content-center text-decoration-none" aria-label="Instagram">
-                <i class="ph ph-instagram-logo tw-text-xl"></i>
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <!-- Main footer -->
-    <div class="footer__main py-5">
-      <div class="container container-two">
-        <div class="footer__cols">
-          <div>
-            <h2 class="footer__title h4">Atendimento</h2>
-            <ul class="footer__contact-list d-flex flex-column list-unstyled mb-0 tw-gap-3">
-              <li class="d-flex align-items-center tw-gap-2">
-                <i class="ph-fill ph-whatsapp-logo text-main-600 tw-text-lg"></i>
-                <a href="https://wa.me/5531988888888" target="_blank" rel="noopener noreferrer" class="text-white text-decoration-none header-wa-link">(31) 98888-8888</a>
-              </li>
-              <li class="d-flex align-items-center tw-gap-2">
-                <i class="ph-fill ph-envelope-simple text-main-600 tw-text-lg"></i>
-                <a href="mailto:contato@memoriarte.design" class="text-white text-decoration-none">contato@memoriarte.design</a>
-              </li>
-              <li class="d-flex align-items-center tw-gap-2">
-                <i class="ph-fill ph-map-pin text-main-600 tw-text-lg"></i>
-                <span class="text-white">Belo Horizonte - MG</span>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h2 class="footer__title h4">Coleções</h2>
-            <ul class="footer__links list-unstyled mb-0 d-flex flex-column tw-gap-2">
-              <li><a href="produtos/foto-imas" class="text-decoration-none">Foto Ímãs de Geladeira</a></li>
-              <li><a href="produtos/revelacao-fotos" class="text-decoration-none">Revelação de Polaroids</a></li>
-              <li><a href="produtos/quadros-decorativos" class="text-decoration-none">Quadros Fine Art</a></li>
-              <li><a href="produtos/albuns-de-fotos" class="text-decoration-none">Álbuns & Journals</a></li>
-              <li><a href="produtos/imas-3d" class="text-decoration-none">Ímãs Decorativos 3D</a></li>
-            </ul>
-          </div>
-
-          <div>
-            <h2 class="footer__title h4">O Ateliê</h2>
-            <ul class="footer__links list-unstyled mb-0 d-flex flex-column tw-gap-2">
-              <li><a href="sobre" class="text-decoration-none">Nossa História</a></li>
-              <li><a href="blog" class="text-decoration-none">Blog & Dicas</a></li>
-              <li><a href="arquivos" class="text-decoration-none">Para Gráficas & Criadores</a></li>
-              <li><a href="produtos" class="text-decoration-none">Todos os Produtos</a></li>
-            </ul>
-          </div>
-
-          <div>
-            <h2 class="footer__title h4">Compre com Tranquilidade</h2>
-            <p class="text-slate-300 tw-text-sm" style="line-height: 1.6;">
-              Cada pedido é preparado com amor e cuidado artesanal em nosso ateliê para chegar até você com a qualidade e o afeto que sua história merece.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bottom bar -->
-    <div class="footer__bottom py-3">
-      <div class="container container-two">
-        <div class="footer__bottom-inner d-flex align-items-center justify-content-between flex-wrap tw-gap-3">
-          <p class="text-white tw-text-sm mb-0">
-            &copy; 2026 Ateliê Memoriarte. Todos os direitos reservados.
-          </p>
-          <ul class="footer__payments d-flex align-items-center flex-wrap tw-gap-2 list-unstyled mb-0">
-            <li><img src="ecommex/images/icons/payments-light/visa.png" alt="Visa"></li>
-            <li><img src="ecommex/images/icons/payments-light/mastercard.png" alt="Mastercard"></li>
-            <li><img src="ecommex/images/icons/payments-light/paypal.png" alt="PayPal"></li>
-            <li><img src="ecommex/images/icons/payments-light/gpay.png" alt="Google Pay"></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </footer>
-  <!-- ==================== Footer Five End Here ==================== -->
+  <!-- Rodapé Afetivo Memoriarte Padronizado com Todas as Páginas -->
+  <!-- partial:footer -->
 
   <!-- Ecommex Core Scripts -->
   <script src="ecommex/js/jquery-3.7.1.min.js"></script>

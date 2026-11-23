@@ -1,51 +1,136 @@
-<header id="main-header">
-    <div class="container nav-container">
-
-      <a href="./" class="logo" id="header-logo" aria-label="Ateliê Memoriarte — Início">
-        <img src="logo-horizontal.svg" alt="Ateliê Memoriarte" width="705" height="83">
-      </a>
-
-      <nav aria-label="Navegação principal" id="main-nav">
-        <!-- Cabeçalho do menu lateral (aparece só no mobile/tablet) -->
-        <div class="nav-drawer-head">
-          <a href="./" class="nav-drawer-logo" aria-label="Ateliê Memoriarte — Início">
-            <img src="logo-horizontal.svg" alt="Ateliê Memoriarte" width="705" height="83">
-          </a>
-          <button type="button" class="nav-drawer-close" id="btn-close-menu" aria-label="Fechar menu">
-            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-          </button>
-        </div>
-        <ul>
-          <li><a href="./">Início</a></li>
-          <li><a href="sobre">Quem somos</a></li>
-          <li><a href="produtos">Produtos</a></li>
-          <li><a href="arquivos">Arquivos gratuitos</a></li>
-          <li><a href="blog">Blog</a></li>
-        </ul>
-
-        <!-- Ações no final do menu lateral (só mobile/tablet) -->
-        <div class="nav-drawer-actions">
-          <a href="produtos" class="open-cart-trigger nav-drawer-btn nav-drawer-btn--cart">
-            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Carrinho
-          </a>
-          <a href="{{contato.whatsapp_link}}" class="header-wa-link nav-drawer-btn nav-drawer-btn--wa"
-             target="_blank" rel="noopener noreferrer">
-            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Fale conosco
-          </a>
-        </div>
-      </nav>
-
-      <div class="header-actions">
-        <a href="produtos" class="icon-btn icon-btn--cart" id="btn-cart" aria-label="Carrinho de compras">
-          <i class="fa-solid fa-cart-shopping"></i>
-          <span class="cart-badge" id="cart-counter">0</span>
+<!-- ==================== Mobile Menu Drawer Start ==================== -->
+<div class="mobile-menu d-lg-none d-block scroll-sm position-fixed bg-white tw-w-300-px tw-h-screen overflow-y-auto tw-p-6 tw-z-999 tw--translate-x-full tw-pb-68">
+  <button type="button" aria-label="Fechar menu" class="close-button position-absolute tw-end-0 top-0 tw-me-2 tw-mt-2 tw-w-605 tw-h-605 rounded-circle d-flex justify-content-center align-items-center text-neutral-900 bg-neutral-200 hover-bg-neutral-900 hover-text-white border-0"> 
+    <i class="ph ph-x"></i>
+  </button>
+  <div class="mobile-menu__inner">
+    <a href="./" class="mobile-menu__logo d-inline-block tw-mb-6">
+      <img src="logo-horizontal.svg" alt="Ateliê Memoriarte" style="max-height: 40px; width: auto;">
+    </a>
+    <div class="mobile-menu__menu">
+      <ul class="nav-menu d-flex flex-column tw-gap-2 list-unstyled mb-0">
+        <li class="nav-menu__item"><a href="./" class="nav-menu__link text-slate-800">Início</a></li>
+        <li class="nav-menu__item"><a href="produtos" class="nav-menu__link text-slate-800">Produtos</a></li>
+        <li class="nav-menu__item"><a href="blog" class="nav-menu__link text-slate-800">Blog</a></li>
+        <li class="nav-menu__item"><a href="sobre" class="nav-menu__link text-slate-800">Sobre o Ateliê</a></li>
+        <li class="nav-menu__item"><a href="arquivos" class="nav-menu__link text-slate-800">Para Gráficas</a></li>
+      </ul>
+      <div class="tw-mt-8 d-flex flex-column tw-gap-3">
+        <a href="produtos" class="btn btn-outline-main d-flex align-items-center justify-content-center tw-gap-2 rounded-pill py-2">
+          <i class="ph ph-shopping-cart-simple"></i>
+          <span>Ver Carrinho</span>
         </a>
-        <button class="menu-trigger icon-btn" id="btn-mobile-menu" aria-label="Abrir menu" aria-controls="main-nav" aria-expanded="false">
-          <i class="fa-solid fa-bars"></i>
-        </button>
+        <a href="{{contato.whatsapp_url}}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp-header d-flex align-items-center justify-content-center tw-gap-2 rounded-pill py-2 header-wa-link">
+          <i class="ph ph-whatsapp-logo"></i>
+          <span>Falar no WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ==================== Mobile Menu Drawer End ==================== -->
+
+<!-- ============================ Top header Start ============================ -->
+<div class="top-header top-header--memoriarte">
+  <div class="container container-two">
+    <div class="top-header__inner d-flex align-items-center justify-content-between tw-gap-4">
+      <div class="d-flex align-items-center tw-gap-4">
+        <a href="tel:{{contato.whatsapp}}" class="top-header__link d-flex align-items-center tw-gap-2 text-white">
+          <i class="ph ph-phone-call tw-text-base"></i>
+          <span>(31) 98888-8888</span>
+        </a>
+        <a href="mailto:{{contato.email}}" class="top-header__link d-md-flex d-none align-items-center tw-gap-2 text-white">
+          <i class="ph ph-envelope-open tw-text-base"></i>
+          <span>{{contato.email}}</span>
+        </a>
       </div>
 
-      <div class="nav-overlay" id="nav-overlay" aria-hidden="true"></div>
+      <a href="produtos" class="top-header__promo d-xl-flex d-none align-items-center tw-gap-2 text-white text-decoration-none">
+        <span>Frete fixo para todo o Brasil • Envio com carinho em até 48h</span>
+        <i class="ph ph-arrow-up-right tw-text-base"></i>
+      </a>
 
+      <div class="d-flex align-items-center tw-gap-4">
+        <span class="top-header__link d-sm-flex d-none align-items-center tw-gap-2 text-white">
+          <i class="ph ph-truck tw-text-lg"></i>
+          <span>Envio para todo o Brasil</span>
+        </span>
+        <span class="top-header__divider d-sm-block d-none"></span>
+        <span class="top-header__link d-flex align-items-center tw-gap-1 text-white">
+          <i class="ph ph-map-pin tw-text-base"></i>
+          <span>Belo Horizonte - MG</span>
+        </span>
+      </div>
     </div>
-  </header>
+  </div>
+</div>
+<!-- ============================ Top header End ============================ -->
+
+<!-- ==================== Header Four Start Here ==================== -->
+<header class="header header-four tw-transition-all tw-z-99">
+  <div class="header-four__bar bg-white border-bottom border-slate-100">
+    <div class="container container-two">
+      <div class="header-four__inner d-flex align-items-center justify-content-between tw-gap-6">
+        <div class="d-flex align-items-center tw-gap-8">
+          <div class="logo flex-shrink-0">
+            <a href="./" class="link d-flex align-items-center" aria-label="Ateliê Memoriarte — Início">
+              <img src="logo-horizontal.svg" alt="Ateliê Memoriarte" style="max-height: 42px; width: auto;">
+            </a>
+          </div>
+          <div class="header-menu header-four__menu d-lg-block d-none">
+            <ul class="nav-menu d-lg-flex align-items-center header-four__nav list-unstyled mb-0">
+              <li class="nav-menu__item"><a href="./" class="nav-menu__link" data-nav="home">Início</a></li>
+              <li class="nav-menu__item"><a href="produtos" class="nav-menu__link" data-nav="produtos">Produtos</a></li>
+              <li class="nav-menu__item"><a href="blog" class="nav-menu__link" data-nav="blog">Blog</a></li>
+              <li class="nav-menu__item"><a href="sobre" class="nav-menu__link" data-nav="sobre">Sobre o Ateliê</a></li>
+              <li class="nav-menu__item"><a href="arquivos" class="nav-menu__link" data-nav="arquivos">Para Gráficas</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center tw-gap-3 flex-shrink-0">
+          <div class="header-actions d-flex align-items-center tw-gap-2">
+            <a href="produtos" class="header-action tw-w-10 tw-h-10 bg-white border border-slate-200 rounded-circle d-flex justify-content-center align-items-center text-heading tw-text-lg position-relative hover-bg-main-600 hover-text-white" aria-label="Buscar produtos">
+              <i class="ph ph-magnifying-glass"></i>
+            </a>
+            <a href="produtos" class="header-action tw-w-10 tw-h-10 bg-white border border-slate-200 rounded-circle d-flex justify-content-center align-items-center text-heading tw-text-lg position-relative hover-bg-main-600 hover-text-white" aria-label="Carrinho">
+              <i class="ph ph-shopping-cart-simple"></i>
+              <span class="header-action__badge tw-w-5 tw-h-5 rounded-circle text-white d-flex justify-content-center align-items-center position-absolute font-heading fw-semibold tw-text-xs" id="cart-counter">0</span>
+            </a>
+          </div>
+          <a href="{{contato.whatsapp_url}}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp-header d-sm-inline-flex d-none align-items-center justify-content-center tw-gap-2 rounded-pill tw-h-10 tw-px-5 py-0 font-heading fw-semibold tw-text-13-px header-wa-link">
+            <i class="ph ph-whatsapp-logo tw-text-base"></i>
+            <span>WhatsApp</span>
+          </a>
+          <button type="button" class="toggle-mobileMenu d-lg-none tw-leading-none text-heading tw-text-9 tw-ms-2 border-0 bg-transparent" aria-label="Abrir menu">
+            <i class="ph ph-list tw-text-2xl"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+<!-- ==================== Header Four End Here ==================== -->
+
+<script>
+  (function() {
+    try {
+      var p = window.location.pathname.replace(/\/+$/, '');
+      var links = document.querySelectorAll('.header-four__nav .nav-menu__link');
+      var matched = false;
+      links.forEach(function(l) {
+        var h = l.getAttribute('href');
+        if (h && h !== './' && (p.endsWith('/' + h) || p.indexOf('/' + h + '/') !== -1 || p.indexOf('/' + h + '.') !== -1)) {
+          l.classList.add('active');
+          matched = true;
+        }
+      });
+      if (!matched) {
+        var homeLink = document.querySelector('.header-four__nav .nav-menu__link[data-nav="home"]');
+        if (homeLink && (p.endsWith('/site') || p.endsWith('/site/index.html') || p === '' || p.endsWith('/site_memoriarte/site'))) {
+          homeLink.classList.add('active');
+        }
+      }
+    } catch(e) {}
+  })();
+</script>

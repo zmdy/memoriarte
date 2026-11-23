@@ -30,7 +30,17 @@ body {
   font-family: var(--body-font) !important;
   color: #26282a !important;
   background-color: #fdfcfb !important;
-  padding-top: 72px !important; /* Espaço para o header sticky fixo no topo */
+  padding-top: 0 !important; /* Header sticky integrado com top-header sem sobreposição */
+}
+
+/* Força container widescreen (1560px) como na referência Ecommex index-5 */
+.container.container-two,
+.container-two,
+.hero-five .container-two,
+.header-four .container-two,
+.top-header .container-two {
+  max-width: 1560px !important;
+  width: 100% !important;
 }
 
 h1, h2, h3, h4, h5, h6,
@@ -66,11 +76,61 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* ─────────────────────────────────────────────────────────
-   HEADER STICKY & MENU PERSONALIZADO
-   (Fixo no topo da página; sem preenchimento no hover/ativo, apenas texto e borda inferior)
+   TOP HEADER (ABA SUPERIOR PARA PROMOÇÕES E AVISOS)
+   Fundo: Gradiente terracota oficial da marca, texto branco
+   ───────────────────────────────────────────────────────── */
+.top-header.top-header--memoriarte {
+  background: #c97c54 linear-gradient(90deg, #c97c54 0%, #e8a06a 50%, #b86b43 100%) !important;
+  font-family: var(--body-font) !important;
+  font-size: 0.8125rem !important;
+  color: #ffffff !important;
+  position: relative;
+  z-index: 1001;
+}
+
+.top-header--memoriarte .top-header__inner {
+  min-height: 42px !important;
+}
+
+.top-header--memoriarte .top-header__link {
+  color: #ffffff !important;
+  text-decoration: none !important;
+  font-size: 0.8125rem !important;
+  font-weight: 400 !important;
+  opacity: 0.95;
+  transition: opacity 0.2s ease;
+}
+
+.top-header--memoriarte .top-header__link:hover {
+  opacity: 1;
+  color: #ffffff !important;
+}
+
+.top-header--memoriarte .top-header__promo {
+  color: #ffffff !important;
+  font-size: 0.8125rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em;
+  transition: opacity 0.2s ease;
+}
+
+.top-header--memoriarte .top-header__promo:hover {
+  opacity: 0.9;
+  color: #ffffff !important;
+}
+
+.top-header--memoriarte .top-header__divider {
+  width: 1px !important;
+  height: 16px !important;
+  background-color: rgba(255, 255, 255, 0.35) !important;
+}
+
+/* ─────────────────────────────────────────────────────────
+   HEADER STICKY & MENU PADRONIZADO E REFINADO
+   (Fixo/Sticky no topo; menu mais fino: font-size 14px, font-weight 450)
    ───────────────────────────────────────────────────────── */
 .header.header-four {
-  position: fixed !important;
+  position: sticky !important;
   top: 0 !important;
   left: 0 !important;
   right: 0 !important;
@@ -81,22 +141,23 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .header-four__bar {
-  padding-block: 10px;
+  padding-block: 8px !important;
 }
 
 .header-four__nav {
-  gap: 8px;
+  gap: 16px !important;
 }
 
 .header-four__nav .nav-menu__link {
-  font-family: var(--heading-font);
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: #26282a !important;
-  padding: 10px 16px !important;
+  font-family: var(--body-font) !important;
+  font-size: 0.875rem !important; /* 14px - mais fino e delicado */
+  font-weight: 450 !important; /* Peso sutil e refinado como na referência */
+  color: #334155 !important;
+  padding: 8px 12px !important;
   background: transparent !important;
   border-bottom: 2px solid transparent !important;
   border-radius: 0 !important;
+  letter-spacing: 0.01em;
   transition: color 0.2s ease, border-color 0.2s ease !important;
 }
 
@@ -110,11 +171,14 @@ h1, h2, h3, h4, h5, h6,
   color: #c97c54 !important;
   background: transparent !important;
   border-bottom: 2px solid #c97c54 !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
 }
 
 /* Ações do Header */
 .header-action {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
   transition: all 0.2s ease;
 }
 
@@ -126,6 +190,9 @@ h1, h2, h3, h4, h5, h6,
 
 .header-action__badge {
   background-color: #c97c54 !important;
+  width: 20px !important;
+  height: 20px !important;
+  font-size: 0.75rem !important;
 }
 
 .btn-whatsapp-header {
@@ -133,13 +200,14 @@ h1, h2, h3, h4, h5, h6,
   color: #ffffff !important;
   border: 1px solid #25D366 !important;
   border-radius: 100px;
-  font-family: var(--heading-font);
+  font-family: var(--body-font);
   font-weight: 600;
-  font-size: 0.875rem;
-  padding: 8px 18px;
+  font-size: 0.8125rem !important;
+  height: 40px;
+  padding: 0 18px;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   text-decoration: none;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -153,151 +221,181 @@ h1, h2, h3, h4, h5, h6,
 
 /* ─────────────────────────────────────────────────────────
    HERO FIVE SLIDER (ECOMMEX INDEX-5)
+   Proporção Widescreen idêntica à referência: 2.67:1 (1361x509px)
    ───────────────────────────────────────────────────────── */
 .hero-five {
-  padding-block: 24px 16px;
+  --notch-r: 16px;
+  padding-block: 20px 0 !important;
 }
 
 .hero-five__slider {
-  border-radius: 20px;
-  overflow: hidden;
-  box-shadow: 0 10px 30px rgba(38, 25, 20, 0.08);
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  box-shadow: 0 10px 30px rgba(38, 25, 20, 0.08) !important;
 }
 
 .hero-five__slide {
-  min-height: 520px;
-  padding: 70px 40px 60px 110px;
-  position: relative;
-  background-color: #2b1c15;
-  display: flex;
-  align-items: center;
+  height: 509px !important;
+  min-height: 509px !important;
+  max-height: 509px !important;
+  padding: 85px 40px 40px 137px !important;
+  position: relative !important;
+  background-color: #2a1c14 !important;
+  display: block !important;
+  overflow: hidden !important;
 }
 
 @media (max-width: 991px) {
   .hero-five__slide {
-    padding: 60px 24px 80px 24px;
-    min-height: 480px;
+    height: 480px !important;
+    min-height: 480px !important;
+    max-height: 480px !important;
+    padding: 60px 24px 60px 85px !important;
+  }
+}
+
+@media (max-width: 575px) {
+  .hero-five__slide {
+    height: 480px !important;
+    min-height: 480px !important;
+    max-height: 480px !important;
+    padding: 40px 20px 80px 24px !important;
   }
 }
 
 .hero-five__art {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 75% center;
-  z-index: 0;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: 70% center !important;
+  z-index: 0 !important;
 }
 
 /* Overlay suave para legibilidade perfeita do texto */
 .hero-five__overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(35, 22, 17, 0.94) 0%, rgba(35, 22, 17, 0.84) 52%, rgba(35, 22, 17, 0.3) 100%);
-  z-index: 1;
-  pointer-events: none;
+  position: absolute !important;
+  inset: 0 !important;
+  background: linear-gradient(90deg, rgba(35, 22, 17, 0.94) 0%, rgba(35, 22, 17, 0.82) 48%, rgba(35, 22, 17, 0.25) 82%, transparent 100%) !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
 }
 
 @media (max-width: 767px) {
   .hero-five__overlay {
-    background: linear-gradient(180deg, rgba(35, 22, 17, 0.9) 0%, rgba(35, 22, 17, 0.85) 100%);
+    background: linear-gradient(180deg, rgba(35, 22, 17, 0.92) 0%, rgba(35, 22, 17, 0.88) 100%) !important;
   }
 }
 
 .hero-five__content {
-  position: relative;
-  z-index: 2;
-  max-width: 480px;
+  position: relative !important;
+  z-index: 2 !important;
+  max-width: 480px !important;
 }
 
 .hero-five__badge {
-  background: #ffffff;
+  background: #ffffff !important;
   color: #c97c54 !important;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  padding: 6px 14px;
-  border-radius: 100px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+  height: 34px !important;
+  padding-inline: 14px 16px !important;
+  border-radius: 100px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;
+  margin-bottom: 12px !important;
 }
 
 .hero-five__title {
-  font-family: var(--heading-font);
-  font-size: clamp(2rem, 3.8vw, 3rem);
-  font-weight: 700;
-  line-height: 1.15;
+  font-family: var(--heading-font) !important;
+  font-size: 2.75rem !important;
+  line-height: 1.15 !important;
+  font-weight: 700 !important;
   color: #ffffff !important;
-  margin-block: 16px 12px;
+  max-width: 460px !important;
+  margin-block: 0 10px !important;
 }
 
 .hero-five__title .highlight-fraunces {
   font-family: var(--font-accent) !important;
   font-style: italic !important;
+  font-weight: 400 !important;
   color: #e8a06a !important;
 }
 
 .hero-five__desc {
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.88) !important;
-  margin-bottom: 20px;
+  font-size: 0.875rem !important;
+  line-height: 1.55 !important;
+  color: #f1ede8 !important;
+  max-width: 430px !important;
+  margin-block-end: 18px !important;
 }
 
 .hero-five__price {
-  font-size: 0.9375rem;
-  color: rgba(255, 255, 255, 0.9);
-  margin-bottom: 24px;
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
+  font-size: 0.875rem !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  margin-bottom: 22px !important;
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 8px !important;
+  line-height: 1 !important;
 }
 
 .hero-five__amount {
-  font-family: var(--font-accent);
-  font-size: 1.85rem;
-  font-weight: 700;
+  font-family: var(--font-accent) !important;
+  font-size: 1.85rem !important;
+  font-weight: 700 !important;
   color: #e8a06a !important;
 }
 
 .hero-five__buttons {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  flex-wrap: wrap !important;
 }
 
 .hero-five__btn-primary {
   background-color: #ffffff !important;
-  color: #26282a !important;
-  font-weight: 600;
-  border-radius: 100px;
-  padding: 10px 24px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  text-decoration: none;
-  transition: all 0.2s ease;
+  color: #c97c54 !important;
+  font-family: var(--heading-font) !important;
+  font-weight: 600 !important;
+  font-size: 0.8125rem !important;
+  height: 42px !important;
+  border-radius: 100px !important;
+  padding: 0 24px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease !important;
 }
 
 .hero-five__btn-primary:hover {
   background-color: #c97c54 !important;
   color: #ffffff !important;
+  transform: translateY(-1px);
 }
 
 .hero-five__btn-wa {
   background-color: #25D366 !important;
   color: #ffffff !important;
-  font-weight: 600;
-  border-radius: 100px;
-  padding: 10px 22px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  text-decoration: none;
-  transition: all 0.2s ease;
+  font-family: var(--heading-font) !important;
+  font-weight: 600 !important;
+  font-size: 0.8125rem !important;
+  height: 42px !important;
+  border-radius: 100px !important;
+  padding: 0 20px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease !important;
 }
 
 .hero-five__btn-wa:hover {
@@ -869,45 +967,171 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* ─────────────────────────────────────────────────────────
-   FOOTER (TERRACOTA / DARK CHOCOLATE BRANDING)
+   SITE FOOTER (PADRONIZADO CONFORME SITE/PRODUTOS)
+   Cores Oficiais: Fundo Creme (#f5efe6), Detalhes Terracota (#b86b43 / #c97c54)
    ───────────────────────────────────────────────────────── */
-.footer--five {
-  background-color: #20140e !important;
-  color: #ffffff;
+.site-footer {
+  background-color: #f5efe6 !important;
+  background-image: url("../assets/bg_footer.webp") !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  color: #26282a !important;
+  padding-block: 72px 32px !important;
+  font-family: var(--body-font) !important;
 }
 
-.footer__top-row {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+.footer-grid {
+  display: grid !important;
+  grid-template-columns: 1.8fr 1fr 1fr 1fr !important;
+  gap: 48px !important;
+  margin-bottom: 48px !important;
 }
 
-.footer__title {
-  font-family: var(--heading-font);
-  color: #ffffff;
-  font-size: 1.15rem;
-  margin-bottom: 18px;
+.footer-brand-logo {
+  display: inline-block !important;
+  width: min(100%, 320px) !important;
+  margin-bottom: 18px !important;
 }
 
-.footer__social {
-  background-color: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-  transition: all 0.2s ease;
+.footer-brand-logo img {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
 }
 
-.footer__social:hover {
-  background-color: #c97c54;
-  color: #ffffff;
+.footer-brand-desc {
+  font-size: 14px !important;
+  line-height: 1.7 !important;
+  margin-bottom: 24px !important;
+  max-width: 320px !important;
+  color: #475569 !important;
 }
 
-.footer__links a {
-  color: rgba(255, 255, 255, 0.75);
-  transition: color 0.2s ease;
+.footer-social {
+  display: flex !important;
+  gap: 12px !important;
+  align-items: center !important;
 }
 
-.footer__links a:hover {
-  color: #e8a06a;
+.footer-social a.social-icon {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 50% !important;
+  background: #b86b43 !important;
+  border: 1px solid #b86b43 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #ffffff !important;
+  font-size: 16px !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease !important;
 }
 
-.footer__bottom {
-  background-color: #170e0a !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+.footer-social a.social-icon:hover {
+  background: #c97c54 !important;
+  border-color: #c97c54 !important;
+  transform: translateY(-2px) !important;
+  color: #ffffff !important;
+}
+
+.footer-col h4 {
+  font-family: var(--heading-font) !important;
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  color: #b86b43 !important;
+  margin-bottom: 18px !important;
+}
+
+.footer-col ul {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 11px !important;
+  list-style: none !important;
+  padding-left: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.footer-col ul li a {
+  font-size: 14px !important;
+  color: #334155 !important;
+  text-decoration: none !important;
+  transition: color 0.2s ease !important;
+}
+
+.footer-col ul li a:hover {
+  color: #c97c54 !important;
+  text-decoration: underline !important;
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(184, 107, 67, 0.2) !important;
+  padding-top: 28px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  font-size: 13px !important;
+  color: #64748b !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+}
+
+@media (max-width: 900px) {
+  .footer-grid {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 36px !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .site-footer {
+    background-image: url("../assets/bg_footer_mobile.webp") !important;
+    background-position: center !important;
+  }
+  .footer-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .footer-bottom {
+    flex-direction: column !important;
+    gap: 10px !important;
+    text-align: center !important;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────
+   BOTÃO FLUTUANTE WHATSAPP (WA-FLOAT)
+   ───────────────────────────────────────────────────────── */
+.wa-float {
+  position: fixed !important;
+  right: 22px !important;
+  bottom: 22px !important;
+  z-index: 999 !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 58px !important;
+  height: 58px !important;
+  border-radius: 50% !important;
+  background: #25D366 !important;
+  color: #ffffff !important;
+  font-size: 30px !important;
+  box-shadow: 0 8px 24px rgba(37, 211, 102, 0.4), 0 2px 6px rgba(0, 0, 0, 0.18) !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+  text-decoration: none !important;
+}
+
+.wa-float:hover {
+  transform: scale(1.08) !important;
+  box-shadow: 0 12px 30px rgba(37, 211, 102, 0.5), 0 3px 8px rgba(0, 0, 0, 0.2) !important;
+  color: #ffffff !important;
+}
+
+@media (max-width: 600px) {
+  .wa-float {
+    right: 16px !important;
+    bottom: 16px !important;
+    width: 52px !important;
+    height: 52px !important;
+    font-size: 26px !important;
+  }
 }
