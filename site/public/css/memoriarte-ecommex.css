@@ -123,6 +123,7 @@ h1, h2, h3, h4, h5, h6,
   display: inline-flex !important;
   align-items: center !important;
   gap: 8px !important;
+  white-space: nowrap !important;
   transition: opacity 0.2s ease;
 }
 
@@ -140,6 +141,7 @@ h1, h2, h3, h4, h5, h6,
   align-items: center !important;
   gap: 8px !important;
   text-decoration: none !important;
+  white-space: nowrap !important;
   transition: opacity 0.2s ease;
 }
 
@@ -153,6 +155,32 @@ h1, h2, h3, h4, h5, h6,
   height: 16px !important;
   background-color: rgba(255, 255, 255, 0.35) !important;
   display: inline-block !important;
+}
+
+/* Top Header no Mobile: Exibir APENAS a mensagem de Frete Fixo centralizada */
+@media (max-width: 991px) {
+  .top-header.top-header--memoriarte {
+    min-height: 34px !important;
+    padding-block: 5px !important;
+  }
+  .top-header--memoriarte .container,
+  .top-header--memoriarte .container-two {
+    padding-inline: 12px !important;
+  }
+  .top-header--memoriarte .top-header__inner {
+    min-height: 34px !important;
+    justify-content: center !important;
+    gap: 0 !important;
+  }
+  .top-header--memoriarte .top-header__promo {
+    width: 100% !important;
+    font-size: 0.78rem !important;
+    font-weight: 500 !important;
+    text-align: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    letter-spacing: 0.01em !important;
+  }
 }
 
 /* ─────────────────────────────────────────────────────────
@@ -208,10 +236,177 @@ h1, h2, h3, h4, h5, h6,
     animation: none !important;
     transform: none !important;
   }
+  .header-four__bar {
+    padding-block: 6px !important;
+  }
+  .header-four__inner {
+    min-height: 48px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+  }
+  .toggle-mobileMenu {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 8px !important;
+    color: #26282a !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+  }
+  .toggle-mobileMenu:hover {
+    background-color: #f8fafc !important;
+  }
+  .header-logo-img {
+    max-height: 32px !important;
+    width: auto !important;
+  }
+  .header-action {
+    width: 38px !important;
+    height: 38px !important;
+  }
+  .btn-whatsapp-header {
+    display: none !important;
+  }
+  .header-action[aria-label="Buscar produtos"] {
+    display: none !important;
+  }
   .header-four__menu,
   .header-menu {
     display: none !important;
   }
+}
+
+/* ─────────────────────────────────────────────────────────
+   MENU LATERAL MOBILE (DRAWER) — ESTILO REFERÊNCIA
+   ───────────────────────────────────────────────────────── */
+.side-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: rgba(15, 23, 42, 0.55) !important;
+  backdrop-filter: blur(2px) !important;
+  -webkit-backdrop-filter: blur(2px) !important;
+  z-index: 9998 !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transition: opacity 0.25s ease, visibility 0.25s ease !important;
+  pointer-events: none;
+}
+
+.side-overlay.active {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+.mobile-menu {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 310px !important;
+  max-width: 85vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  background: #ffffff !important;
+  z-index: 9999 !important;
+  transform: translateX(-100%) !important;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  box-shadow: 4px 0 25px rgba(0, 0, 0, 0.15) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+}
+
+.mobile-menu.active {
+  transform: translateX(0) !important;
+}
+
+.mobile-menu__header {
+  background: #ffffff !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+.mobile-menu__header .close-button {
+  width: 36px !important;
+  height: 36px !important;
+  cursor: pointer !important;
+  border-radius: 50% !important;
+  transition: background 0.2s ease;
+}
+
+.mobile-menu__header .close-button:hover {
+  background: #f1f5f9 !important;
+}
+
+.mobile-search-input {
+  border-radius: 8px !important;
+  border: 1px solid #e2e8f0 !important;
+  font-size: 0.875rem !important;
+  height: 42px !important;
+  padding-inline: 14px 40px !important;
+  background: #f8fafc !important;
+}
+
+.mobile-search-input:focus {
+  background: #ffffff !important;
+  border-color: #c97c54 !important;
+  box-shadow: 0 0 0 3px rgba(201, 124, 84, 0.15) !important;
+}
+
+.mobile-search-btn {
+  width: 36px !important;
+  height: 36px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+}
+
+.mobile-menu__nav .mobile-menu__link {
+  font-family: var(--body-font) !important;
+  font-size: 0.875rem !important;
+  color: #1e293b !important;
+  padding-block: 13px !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  transition: color 0.2s ease, padding-inline-start 0.2s ease !important;
+}
+
+.mobile-menu__nav .mobile-menu__link:hover,
+.mobile-menu__nav .mobile-menu__link.active {
+  color: #c97c54 !important;
+  padding-inline-start: 4px !important;
+}
+
+.mobile-menu__sublink {
+  font-size: 0.8125rem !important;
+  color: #64748b !important;
+  padding-block: 8px !important;
+  border-bottom: 1px dashed #f1f5f9 !important;
+  transition: color 0.2s ease !important;
+}
+
+.mobile-menu__sublink:hover {
+  color: #c97c54 !important;
+}
+
+.btn-whatsapp-drawer {
+  background-color: #25D366 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  font-size: 0.875rem !important;
+  border: none !important;
+  box-shadow: 0 2px 8px rgba(37, 211, 102, 0.25) !important;
+}
+
+.btn-whatsapp-drawer:hover {
+  background-color: #1eb956 !important;
+  color: #ffffff !important;
 }
 
 /* Reset total do .header-menu do Pixio para nunca gerar overlay escuro em páginas internas */
@@ -354,28 +549,36 @@ h1, h2, h3, h4, h5, h6,
   line-height: 1 !important;
 }
 
-.btn-whatsapp-header {
-  background-color: #25D366 !important;
-  color: #ffffff !important;
-  border: 1px solid #25D366 !important;
-  border-radius: 100px !important;
-  font-family: var(--body-font) !important;
-  font-weight: 600 !important;
-  font-size: 0.8125rem !important;
-  height: 40px !important;
-  padding: 0 18px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-  text-decoration: none !important;
-  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+@media (min-width: 992px) {
+  .btn-whatsapp-header {
+    background-color: #25D366 !important;
+    color: #ffffff !important;
+    border: 1px solid #25D366 !important;
+    border-radius: 100px !important;
+    font-family: var(--body-font) !important;
+    font-weight: 600 !important;
+    font-size: 0.8125rem !important;
+    height: 40px !important;
+    padding: 0 18px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    text-decoration: none !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+  }
+
+  .btn-whatsapp-header:hover {
+    background-color: #20bd5a !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(37, 211, 102, 0.25) !important;
+  }
 }
 
-.btn-whatsapp-header:hover {
-  background-color: #20bd5a !important;
-  color: #ffffff !important;
-  transform: translateY(-1px) !important;
-  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.25) !important;
+@media (max-width: 991px) {
+  .btn-whatsapp-header {
+    display: none !important;
+  }
 }
 
 .toggle-mobileMenu {
@@ -422,6 +625,23 @@ h1, h2, h3, h4, h5, h6,
   box-shadow: 0 10px 30px rgba(38, 25, 20, 0.08) !important;
 }
 
+.hero-five__picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.hero-five__picture .hero-five__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
 .hero-five__slide {
   height: 509px !important;
   min-height: 509px !important;
@@ -447,7 +667,11 @@ h1, h2, h3, h4, h5, h6,
 
 @media (max-width: 767px) {
   .hero-five {
-    padding-block: 8px 12px !important;
+    padding-block: 8px 16px !important;
+  }
+  .hero-five .container,
+  .hero-five .container-two {
+    padding-inline: 12px !important;
   }
   .hero-five__notch--start,
   .hero-five__notch--end {
@@ -455,12 +679,13 @@ h1, h2, h3, h4, h5, h6,
   }
   .hero-five__slider {
     border-radius: 16px !important;
+    overflow: hidden !important;
   }
   .hero-five__slide {
     height: auto !important;
     min-height: auto !important;
     max-height: none !important;
-    padding: 14px 14px 18px 14px !important;
+    padding: 0 !important;
     background: #ffffff !important;
     border: 1px solid rgba(38, 40, 42, 0.08) !important;
     box-shadow: 0 4px 18px rgba(38, 25, 20, 0.05) !important;
@@ -468,42 +693,67 @@ h1, h2, h3, h4, h5, h6,
     flex-direction: column !important;
     justify-content: flex-start !important;
     border-radius: 16px !important;
+    overflow: hidden !important;
   }
-  .hero-five__art {
+  .hero-five__slide::before {
+    display: none !important;
+    content: none !important;
+  }
+
+  /* LINHA 1: Imagem dedicada para o mobile (nítida, sem overlay, visual mobile-first) */
+  .hero-five__picture {
     position: relative !important;
     inset: auto !important;
     width: 100% !important;
-    height: 220px !important;
+    height: 235px !important;
+    display: block !important;
+    overflow: hidden !important;
+    background-color: #f7efe6 !important;
+    order: 1 !important;
+    z-index: 1 !important;
+  }
+  .hero-five__picture .hero-five__art {
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: 100% !important;
     object-fit: cover !important;
     object-position: center !important;
-    border-radius: 12px !important;
-    order: 1 !important;
-    margin-bottom: 12px !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+    display: block !important;
   }
   .hero-five__overlay {
     display: none !important; /* Foto 100% visível, nítida e iluminada no mobile! */
   }
+
+  /* LINHA 2: Detalhes, textos e botões de conversão */
   .hero-five__content {
     position: relative !important;
     order: 2 !important;
-    max-width: 100% !important;
-    padding: 0 !important;
+    width: 100% !important;
+    padding: 16px 14px 18px 14px !important;
+    background: #ffffff !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    z-index: 2 !important;
   }
   .hero-five__badge {
     background: #fdf6ee !important;
     color: #c97c54 !important;
     border: 1px solid rgba(201, 124, 84, 0.25) !important;
     height: 26px !important;
-    font-size: 0.75rem !important;
+    font-size: 0.72rem !important;
     font-weight: 600 !important;
     padding: 2px 10px !important;
     margin-bottom: 8px !important;
     box-shadow: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
   }
   .hero-five__title {
-    font-size: 1.35rem !important;
-    line-height: 1.22 !important;
+    font-size: 1.3rem !important;
+    line-height: 1.25 !important;
     color: #26282a !important;
     margin-block: 0 6px !important;
     max-width: 100% !important;
@@ -641,73 +891,154 @@ h1, h2, h3, h4, h5, h6,
   margin-bottom: 12px !important;
 }
 
-.hero-five__title {
-  font-family: var(--heading-font) !important;
-  font-size: 2.75rem !important;
-  line-height: 1.15 !important;
-  font-weight: 700 !important;
-  color: #ffffff !important;
-  max-width: 460px !important;
-  margin-block: 0 10px !important;
+@media (min-width: 768px) {
+  .hero-five__title {
+    font-family: var(--heading-font) !important;
+    font-size: 2.75rem !important;
+    line-height: 1.15 !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    max-width: 460px !important;
+    margin-block: 0 10px !important;
+  }
+
+  .hero-five__title .highlight-fraunces {
+    font-family: var(--font-accent) !important;
+    font-style: italic !important;
+    font-weight: 400 !important;
+    color: #e8a06a !important;
+  }
+
+  .hero-five__desc {
+    font-size: 0.875rem !important;
+    line-height: 1.55 !important;
+    color: #f1ede8 !important;
+    max-width: 430px !important;
+    margin-block-end: 18px !important;
+  }
+
+  .hero-five__price {
+    font-size: 0.875rem !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    margin-bottom: 22px !important;
+    display: flex !important;
+    align-items: baseline !important;
+    gap: 8px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+
+  .hero-five__price span,
+  .hero-five__price del,
+  .hero-five__amount {
+    white-space: nowrap !important;
+  }
+
+  .hero-five__amount {
+    font-family: var(--font-accent) !important;
+    font-size: 1.85rem !important;
+    font-weight: 700 !important;
+    color: #e8a06a !important;
+  }
+
+  .hero-five__buttons {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    flex-wrap: wrap !important;
+  }
+
+  .hero-five__btn-primary {
+    background-color: #ffffff !important;
+    color: #c97c54 !important;
+    font-family: var(--heading-font) !important;
+    font-weight: 600 !important;
+    font-size: 0.8125rem !important;
+    height: 42px !important;
+    border-radius: 100px !important;
+    padding: 0 24px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
 }
 
-.hero-five__title .highlight-fraunces {
-  font-family: var(--font-accent) !important;
-  font-style: italic !important;
-  font-weight: 400 !important;
-  color: #e8a06a !important;
+@media (max-width: 767px) {
+  .hero-five__title {
+    font-family: var(--heading-font) !important;
+    font-size: 1.3rem !important;
+    line-height: 1.25 !important;
+    color: #26282a !important;
+    margin-block: 0 6px !important;
+    max-width: 100% !important;
+  }
+  .hero-five__title .highlight-fraunces {
+    font-family: var(--font-accent) !important;
+    color: #c97c54 !important;
+    font-weight: 600 !important;
+    font-style: normal !important;
+  }
+  .hero-five__desc {
+    font-size: 0.8125rem !important;
+    line-height: 1.45 !important;
+    color: #475569 !important;
+    margin-block-end: 10px !important;
+    max-width: 100% !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+  .hero-five__price {
+    display: flex !important;
+    align-items: baseline !important;
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+    font-size: 0.8125rem !important;
+    color: #64748b !important;
+  }
+  .hero-five__price span,
+  .hero-five__price .tw-text-15-px {
+    color: #64748b !important;
+    font-size: 0.8125rem !important;
+  }
+  .hero-five__price del {
+    color: #94a3b8 !important;
+    font-size: 0.8125rem !important;
+  }
+  .hero-five__amount {
+    font-size: 1.35rem !important;
+    font-weight: 700 !important;
+    color: #c97c54 !important;
+  }
+  .hero-five__buttons {
+    display: flex !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  .hero-five__btn-primary {
+    background-color: #c97c54 !important;
+    color: #ffffff !important;
+    border: 1px solid #c97c54 !important;
+    flex: 1 1 50% !important;
+    height: 42px !important;
+    font-size: 0.8125rem !important;
+    border-radius: 100px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-decoration: none !important;
+  }
+  .hero-five__btn-wa {
+    flex: 1 1 50% !important;
+    height: 42px !important;
+    font-size: 0.8125rem !important;
+    border-radius: 100px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-decoration: none !important;
+  }
 }
-
-.hero-five__desc {
-  font-size: 0.875rem !important;
-  line-height: 1.55 !important;
-  color: #f1ede8 !important;
-  max-width: 430px !important;
-  margin-block-end: 18px !important;
-}
-
-.hero-five__price {
-  font-size: 0.875rem !important;
-  color: rgba(255, 255, 255, 0.9) !important;
-  margin-bottom: 22px !important;
-  display: flex !important;
-  align-items: baseline !important;
-  gap: 8px !important;
-  line-height: 1 !important;
-  white-space: nowrap !important;
-}
-
-.hero-five__price span,
-.hero-five__price del,
-.hero-five__amount {
-  white-space: nowrap !important;
-}
-
-.hero-five__amount {
-  font-family: var(--font-accent) !important;
-  font-size: 1.85rem !important;
-  font-weight: 700 !important;
-  color: #e8a06a !important;
-}
-
-.hero-five__buttons {
-  display: flex !important;
-  align-items: center !important;
-  gap: 12px !important;
-  flex-wrap: wrap !important;
-}
-
-.hero-five__btn-primary {
-  background-color: #ffffff !important;
-  color: #c97c54 !important;
-  font-family: var(--heading-font) !important;
-  font-weight: 600 !important;
-  font-size: 0.8125rem !important;
-  height: 42px !important;
-  border-radius: 100px !important;
-  padding: 0 24px !important;
-  display: inline-flex !important;
-  align-items: center !important;
   justify-content: center !important;
   gap: 8px !important;
   text-decoration: none !important;
