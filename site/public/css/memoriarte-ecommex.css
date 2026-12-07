@@ -86,6 +86,47 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* ─────────────────────────────────────────────────────────
+   COMPATIBILIDADE DO HEADER / TOP-BAR / DRAWER EM PÁGINAS INTERNAS
+   Replica as classes utilitárias de ecommex/css/main.css usadas em header.html
+   de forma estritamente isolada, sem afetar o conteúdo das páginas internas.
+   ───────────────────────────────────────────────────────── */
+.top-header--memoriarte .tw-gap-1 { gap: 0.25rem; }
+.top-header--memoriarte .tw-gap-2 { gap: 0.5rem; }
+.top-header--memoriarte .tw-gap-4 { gap: 1rem; }
+.top-header--memoriarte .tw-text-base { font-size: 1rem; }
+.top-header--memoriarte .tw-text-lg { font-size: 1.125rem; }
+
+.header-four .tw-gap-2 { gap: 0.5rem; }
+.header-four .tw-gap-3 { gap: 0.75rem; }
+.header-four .tw-w-10 { width: 2.5rem; }
+.header-four .tw-h-10 { height: 2.5rem; }
+.header-four .tw-w-5 { width: 1.25rem; }
+.header-four .tw-h-5 { height: 1.25rem; }
+.header-four .tw-px-5 { padding-inline: 1.25rem; }
+.header-four .tw-text-xs { font-size: 0.75rem; }
+.header-four .tw-text-13-px { font-size: 0.8125rem; }
+.header-four .tw-text-base { font-size: 1rem; }
+.header-four .tw-text-xl { font-size: 1.25rem; }
+.header-four .tw-leading-none { line-height: 1; }
+.header-four .tw-z-99 { z-index: 99; }
+.header-four .border-slate-100 { border-color: #f0f0f3 !important; }
+.header-four .border-slate-200 { border-color: #e3e4e7 !important; }
+.header-four .text-heading { color: #26282a; }
+.header-four .hover-bg-main-600:hover { background-color: var(--main-600) !important; }
+.header-four .hover-text-white:hover { color: #ffffff !important; }
+.header-four .btn { line-height: 1; }
+
+.mobile-menu .tw-gap-2 { gap: 0.5rem; }
+.mobile-menu .tw-text-xs { font-size: 0.75rem; }
+.mobile-menu .tw-text-sm { font-size: 0.875rem; }
+.mobile-menu .tw-text-lg { font-size: 1.125rem; }
+.mobile-menu .tw-text-xl { font-size: 1.25rem; }
+.mobile-menu .text-slate-500 { color: #6a7283; }
+.mobile-menu .text-slate-600 { color: #404a60; }
+.mobile-menu .text-slate-800 { color: #222e48; }
+.mobile-menu .btn { line-height: 1; }
+
+/* ─────────────────────────────────────────────────────────
    TOP HEADER (ABA SUPERIOR PARA PROMOÇÕES E AVISOS)
    Fundo: Gradiente terracota oficial da marca, texto branco
    ───────────────────────────────────────────────────────── */
