@@ -14,7 +14,7 @@ export function fotosDoProduto(produto) {
   return fotos.filter(Boolean);
 }
 
-const ESTRELAS = '<i class="fa-solid fa-star" aria-hidden="true"></i>'.repeat(5);
+const ESTRELAS = '<i class="ai ai-star" aria-hidden="true"></i>'.repeat(5);
 
 /** Galeria + informações de compra (preço, quantidade, carrinho e WhatsApp). */
 export function buildProdutoCompraHtml(produto) {
@@ -28,8 +28,8 @@ export function buildProdutoCompraHtml(produto) {
         <div class="produto-foto">
           <img src="${escapar(fotos[0] || '')}" alt="${nome}" id="produto-imagem-ativa">
           ${fotos.length > 1 ? `
-          <button type="button" class="produto-seta produto-seta--prev" data-gallery-step="-1" aria-label="Foto anterior"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-          <button type="button" class="produto-seta produto-seta--next" data-gallery-step="1" aria-label="Próxima foto"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>` : ''}
+          <button type="button" class="produto-seta produto-seta--prev" data-gallery-step="-1" aria-label="Foto anterior"><i class="ai ai-chevron-left" aria-hidden="true"></i></button>
+          <button type="button" class="produto-seta produto-seta--next" data-gallery-step="1" aria-label="Próxima foto"><i class="ai ai-chevron-right" aria-hidden="true"></i></button>` : ''}
         </div>
         ${fotos.length > 1 ? `
         <div class="produto-miniaturas" role="group" aria-label="Fotos do produto">
@@ -41,7 +41,7 @@ export function buildProdutoCompraHtml(produto) {
       </div>
 
       <div class="produto-info">
-        <p class="tag-pill tag-pill--blue"><i class="fh fh-pictures-folder-memories" aria-hidden="true"></i> ${escapar(produto.badge || 'Produção artesanal')}</p>
+        <p class="tag-pill tag-pill--blue"><i class="ai ai-image" aria-hidden="true"></i> ${escapar(produto.badge || 'Produção artesanal')}</p>
 
         ${produto.rating ? `
         <p class="produto-avaliacao">
@@ -72,16 +72,16 @@ export function buildProdutoCompraHtml(produto) {
               <input type="text" id="input-product-qty" value="1 ${escapar(produto.unidade_label || 'un.')}" readonly aria-label="Quantidade">
               <button type="button" id="btn-qty-plus" aria-label="Aumentar quantidade">+</button>
             </div>
-            ${produto.detalhe_kit ? `<p class="produto-kit"><i class="fa-regular fa-images" aria-hidden="true"></i> ${produto.detalhe_kit}</p>` : ''}
+            ${produto.detalhe_kit ? `<p class="produto-kit"><i class="ai ai-image" aria-hidden="true"></i> ${produto.detalhe_kit}</p>` : ''}
           </div>
         </div>
 
         <div class="produto-acoes">
           <button type="button" class="btn btn-primary" id="btn-modal-add-cart">
-            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Adicionar ao carrinho
+            <i class="ai ai-cart" aria-hidden="true"></i> Adicionar ao carrinho
           </button>
           <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa" id="btn-modal-buy-wpp">
-            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Comprar no WhatsApp
+            <i class="ai ai-whatsapp-fill" aria-hidden="true"></i> Comprar no WhatsApp
           </a>
         </div>
 

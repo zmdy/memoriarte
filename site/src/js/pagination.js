@@ -40,16 +40,16 @@ export function buildPagination(totalPaginas, atual) {
     `<li><a class="pagination-link${extra}" href="${n === 1 ? '?' : '?pagina=' + n}" data-pagina="${n}"${aria}>${rotulo}</a></li>`;
   const item = [];
   item.push(atual > 1
-    ? link(atual - 1, '<i class="fa-solid fa-chevron-left" aria-hidden="true"></i>', ' pagination-nav', ' aria-label="Página anterior"')
-    : '<li><span class="pagination-link pagination-nav is-disabled" aria-hidden="true"><i class="fa-solid fa-chevron-left"></i></span></li>');
+    ? link(atual - 1, '<i class="ai ai-chevron-left" aria-hidden="true"></i>', ' pagination-nav', ' aria-label="Página anterior"')
+    : '<li><span class="pagination-link pagination-nav is-disabled" aria-hidden="true"><i class="ai ai-chevron-left"></i></span></li>');
   janela(atual, totalPaginas).forEach(n => {
     if (n === null) item.push('<li><span class="pagination-gap" aria-hidden="true">…</span></li>');
     else if (n === atual) item.push(`<li><span class="pagination-link is-active" aria-current="page">${n}</span></li>`);
     else item.push(link(n, n, '', ` aria-label="Página ${n}"`));
   });
   item.push(atual < totalPaginas
-    ? link(atual + 1, '<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>', ' pagination-nav', ' aria-label="Próxima página"')
-    : '<li><span class="pagination-link pagination-nav is-disabled" aria-hidden="true"><i class="fa-solid fa-chevron-right"></i></span></li>');
+    ? link(atual + 1, '<i class="ai ai-chevron-right" aria-hidden="true"></i>', ' pagination-nav', ' aria-label="Próxima página"')
+    : '<li><span class="pagination-link pagination-nav is-disabled" aria-hidden="true"><i class="ai ai-chevron-right"></i></span></li>');
   return `<nav aria-label="Paginação"><ul class="pagination-list">${item.join('')}</ul></nav>`;
 }
 

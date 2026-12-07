@@ -41,7 +41,7 @@ function generateProductCardHtml(p) {
             <strong>${p.preco_formatado}</strong>
           </div>
           <span class="product-card-btn">
-            Ver mais <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            Ver mais <i class="ai ai-arrow-right" aria-hidden="true"></i>
           </span>
         </div>
       </div>
@@ -63,11 +63,11 @@ function generateFashionCardHtml(p) {
         </a>
         ${badgeHtml}
         <div class="fashion-card__actions position-absolute d-flex flex-column">
-          <a href="produtos/${p.slug}" class="fashion-card__action" aria-label="Ver detalhes de ${p.nome}"><i class="ph ph-eye"></i></a>
-          <a href="https://wa.me/5531988888888?text=${waText}" class="fashion-card__action header-wa-link" target="_blank" rel="noopener noreferrer" aria-label="Pedir ${p.nome} no WhatsApp"><i class="ph ph-whatsapp-logo"></i></a>
+          <a href="produtos/${p.slug}" class="fashion-card__action" aria-label="Ver detalhes de ${p.nome}"><i class="ai ai-eye-open"></i></a>
+          <a href="https://wa.me/5531988888888?text=${waText}" class="fashion-card__action header-wa-link" target="_blank" rel="noopener noreferrer" aria-label="Pedir ${p.nome} no WhatsApp"><i class="ai ai-whatsapp-fill"></i></a>
         </div>
         <a href="produtos/${p.slug}" class="fashion-card__cart position-absolute d-inline-flex align-items-center justify-content-center tw-gap-2 bg-white rounded-pill text-main-600 font-heading fw-semibold">
-          <i class="ph ph-eye tw-text-base"></i>
+          <i class="ai ai-eye-open tw-text-base"></i>
           Ver Detalhes
         </a>
       </div>
@@ -77,11 +77,11 @@ function generateFashionCardHtml(p) {
         </h2>
         <div class="d-flex align-items-center justify-content-center tw-gap-1">
           <span class="fashion-card__stars d-flex align-items-center text-yellow-600" role="img" aria-label="Avaliação 5.0">
-            <i class="ph-fill ph-star"></i>
-            <i class="ph-fill ph-star"></i>
-            <i class="ph-fill ph-star"></i>
-            <i class="ph-fill ph-star"></i>
-            <i class="ph-fill ph-star"></i>
+            <i class="ai ai-star"></i>
+            <i class="ai ai-star"></i>
+            <i class="ai ai-star"></i>
+            <i class="ai ai-star"></i>
+            <i class="ai ai-star"></i>
           </span>
           <span class="fashion-card__count text-slate-600">(${p.reviews_count || 82})</span>
         </div>

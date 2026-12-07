@@ -1914,12 +1914,16 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .dz-bnr-inr .breadcrumb-item + .breadcrumb-item::before {
-  content: "\f105" !important;
-  font-family: "Font Awesome 6 Free" !important;
-  font-weight: 900 !important;
-  font-size: 0.85rem !important;
-  color: rgba(255, 255, 255, 0.8) !important;
-  padding-inline: 4px 10px !important;
+  content: "" !important;
+  display: inline-block !important;
+  width: 0.78rem !important;
+  height: 0.78rem !important;
+  background-color: rgba(255, 255, 255, 0.8) !important;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%222%22%20d%3D%22m8%204l8%208l-8%208%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat !important;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%222%22%20d%3D%22m8%204l8%208l-8%208%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat !important;
+  padding: 0 !important;
+  margin: 0 8px 0 4px !important;
+  vertical-align: -0.1em !important;
   float: none !important;
 }
 

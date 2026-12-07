@@ -14,7 +14,7 @@ cta_titulo: Ilustrações *para criar* com carinho.
 cta_texto: Baixe outros kits e use nos seus álbuns, journals e peças personalizadas.
 cta_botao: Ver todos os arquivos
 cta_link: arquivos
-cta_icone: fa-regular fa-images
+cta_icone: ai ai-image
 ---
 
 *Arquivo de exemplo: troque este texto, a imagem e o link de download pelos do seu arquivo.*

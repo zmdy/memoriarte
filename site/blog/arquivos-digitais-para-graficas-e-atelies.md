@@ -15,7 +15,7 @@ cta_titulo: Sua produção *mais rápida* e profissional.
 cta_texto: Conheça nossa linha completa de templates, gabaritos e artes prontas para gráficas e ateliês.
 cta_botao: Ver nossos produtos
 cta_link: produtos
-cta_icone: fa-regular fa-images
+cta_icone: ai ai-image
 ---
 
 Quem trabalha com personalizados e papelaria sabe o quanto o tempo de preparação de arquivos e gabaritos pode pesar na rotina produtiva.
