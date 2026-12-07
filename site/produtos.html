@@ -8,20 +8,17 @@
 
   <!-- partial:head-assets -->
 </head>
-<body id="bg">
-
-<div class="page-wraper">
+<body>
 
   <!-- Barra de progresso na parte superior do site (header) -->
   <!-- partial:scroll-progress -->
 
-  <!-- Header Sticky (Pixio style-1 e navegação Memoriarte) -->
   <!-- partial:header -->
 
-  <div class="page-content bg-light">
+  <main>
 
     <!-- ══════════════════════════════════════════════════════
-         BANNER MEDIUM (PIXIO BANNER-MEDIUM)
+         BANNER DO CABEÇALHO COM IMAGEM PRÓPRIA
     ══════════════════════════════════════════════════════ -->
     <div class="dz-bnr-inr bg-secondary overlay-black-light dz-bnr-inr-md" style="background-image:url('assets/header/header_produtos.webp');">
       <div class="container">
@@ -36,43 +33,26 @@
         </div>
       </div>
     </div>
-    <!-- Banner End -->
 
     <!-- ══════════════════════════════════════════════════════
-         SHOP STYLE 1: FILTROS & GRADE DE PRODUTOS
+         FILTROS POR CATEGORIA & GRADE DE PRODUTOS
     ══════════════════════════════════════════════════════ -->
-    <section class="content-inner-1 z-index-unset py-5" aria-label="Catálogo de produtos">
+    <section class="products-section" aria-label="Catálogo de produtos">
       <div class="container">
 
-        <!-- Barra de Filtros no estilo Pixio Shop -->
-        <div class="site-filters clearfix style-1 text-center mb-5">
-          <ul class="filters d-inline-flex flex-wrap gap-2 justify-content-center p-0 m-0 list-unstyled" role="group" aria-label="Filtrar por categoria">
-            <li class="btn filter-btn active" data-cat="all">
-              <a href="javascript:void(0);">Todos os produtos</a>
-            </li>
-            <li class="btn filter-btn" data-cat="revelacao">
-              <a href="javascript:void(0);">Revelação de Fotos</a>
-            </li>
-            <li class="btn filter-btn" data-cat="imas">
-              <a href="javascript:void(0);">Foto Ímãs</a>
-            </li>
-            <li class="btn filter-btn" data-cat="albuns">
-              <a href="javascript:void(0);">Álbuns</a>
-            </li>
-            <li class="btn filter-btn" data-cat="quadros">
-              <a href="javascript:void(0);">Quadros</a>
-            </li>
-            <li class="btn filter-btn" data-cat="journals">
-              <a href="javascript:void(0);">Journals</a>
-            </li>
-            <li class="btn filter-btn" data-cat="chaveiros">
-              <a href="javascript:void(0);">Chaveiros</a>
-            </li>
-          </ul>
+        <!-- Barra de filtros -->
+        <div class="filter-bar" role="group" aria-label="Filtrar por categoria">
+          <button class="filter-btn active" data-cat="all">Todos os produtos</button>
+          <button class="filter-btn" data-cat="revelacao">Revelação de Fotos</button>
+          <button class="filter-btn" data-cat="imas">Foto Ímãs</button>
+          <button class="filter-btn" data-cat="albuns">Álbuns</button>
+          <button class="filter-btn" data-cat="quadros">Quadros</button>
+          <button class="filter-btn" data-cat="journals">Journals</button>
+          <button class="filter-btn" data-cat="chaveiros">Chaveiros</button>
         </div>
 
-        <!-- Grade de Produtos: renderizada via build estático e hidratada via JS (Shop Card Style 1) -->
-        <div id="produtos-grid" class="row gx-xl-4 g-3 mb-xl-0 mb-md-0 mb-3" aria-label="Produtos" aria-live="polite">
+        <!-- Grade de Produtos: renderizada via build estático e hidratada via JS -->
+        <div id="produtos-grid" class="products-grid" aria-label="Produtos" aria-live="polite">
           <!-- Produtos inseridos no build e manipulados via JS -->
         </div>
 
@@ -80,61 +60,31 @@
     </section>
 
     <!-- ══════════════════════════════════════════════════════
-         DIFERENCIAIS DO ATELIÊ
-    ══════════════════════════════════════════════════════ -->
-    <section class="py-5" style="background: var(--bg-card); border-top: 1px solid var(--border-color);">
-      <div class="container">
-        <div class="row g-4 text-center">
-          <div class="col-md-4">
-            <div class="p-3">
-              <div class="text-primary mb-2" style="font-size: 2rem;"><i class="fa-solid fa-truck"></i></div>
-              <h5 class="mb-1">Envio para todo o Brasil</h5>
-              <p class="text-muted font-14 m-0">Embalado com todo carinho para chegar perfeito na sua casa.</p>
-            </div>
-          </div>
-          <div class="col-md-4">
-            <div class="p-3">
-              <div class="text-primary mb-2" style="font-size: 2rem;"><i class="fa-solid fa-camera-retro"></i></div>
-              <h5 class="mb-1">Revelação Química Premium</h5>
-              <p class="text-muted font-14 m-0">Fotos com fidelidade de cores e proteção UV que duram décadas.</p>
-            </div>
-          </div>
-          <div class="col-md-4">
-            <div class="p-3">
-              <div class="text-primary mb-2" style="font-size: 2rem;"><i class="fa-brands fa-whatsapp"></i></div>
-              <h5 class="mb-1">Atendimento Afetivo</h5>
-              <p class="text-muted font-14 m-0">Conversamos no WhatsApp para conferir cada detalhe do seu pedido.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ══════════════════════════════════════════════════════
          PARA GRÁFICAS, PAPELARIAS E ATELIÊS
     ══════════════════════════════════════════════════════ -->
-    <section class="section-py py-5" style="border-top: 1px solid var(--border-color);" aria-label="Arquivos digitais para profissionais">
+    <section class="section-py" style="background: var(--bg-card); border-top: 1px solid var(--border-color);" aria-label="Arquivos digitais para profissionais">
       <div class="container" style="max-width: 800px; text-align: center;">
-        <span class="tag-pill tag-pill--blue mb-3 d-inline-block"><i class="fa-solid fa-folder-open me-1" aria-hidden="true"></i> Para gráficas, papelarias e ateliês</span>
-        <h2 class="section-title mb-3">Arquivos digitais prontos para você <span class="highlight-fraunces accent-text">criar, produzir e vender mais</span></h2>
-        <p class="section-subtitle mb-4" style="margin: 0 auto; line-height: 1.6;">
+        <p class="tag-pill reveal" style="margin: 0 auto 16px;"><i class="fh fh-store-factory" aria-hidden="true"></i> Para gráficas, papelarias e ateliês</p>
+        <h2 class="section-title reveal">Arquivos digitais prontos para você criar, produzir e vender mais</h2>
+        <p class="section-subtitle reveal" style="margin: 0 auto 28px;">
           Dê mais agilidade à sua produção com nossa coleção de arquivos digitais, templates, gabaritos e ilustrações em alta resolução.
           Materiais desenvolvidos para facilitar a criação de produtos personalizados e economizar seu tempo.
         </p>
-        <a href="arquivos" class="btn btn-secondary btn-lg">
-          Conheça nossos kits digitais <i class="fa-solid fa-arrow-right ms-1"></i>
+        <a href="{{contato.whatsapp_url}}?text=Olá!%20Gostaria%20de%20conhecer%20os%20kits%20digitais%20para%20gráficas."
+           target="_blank" rel="noopener noreferrer" class="btn btn-primary reveal">
+          Conheça nossos kits digitais <i class="fa-solid fa-arrow-right"></i>
         </a>
       </div>
     </section>
 
     <!-- faq:produtos -->
 
-  </div>
-  <!-- Page Content End -->
+  </main>
 
+  <!-- ══════════════════════════════════════════════════════
+       RODAPÉ (FOOTER)
+  ══════════════════════════════════════════════════════ -->
   <!-- partial:footer -->
-
-</div>
 
   <!-- Script da Página de Produtos -->
   <script type="module" src="src/js/pageProdutos.js"></script>

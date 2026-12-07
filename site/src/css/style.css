@@ -1700,7 +1700,7 @@ nav ul li a.active {
    Stats Strip
 ───────────────────────────────────────────────────────── */
 .stats-strip {
-  background: var(--text-main) url("../../../assets/bg_counter_section.webp") center / cover no-repeat;
+  background: var(--text-main) url("../assets/bg_counter_section.webp") center / cover no-repeat;
   color: #ffffff;
   padding-block: 68px;
 }
@@ -3356,7 +3356,7 @@ a.product-card {
 /* Destaques da página de produto: seção própria, com imagem de fundo e cores próprias.
    Classes exclusivas (não alteram os diferenciais da home). */
 .destaques-produto {
-  background: var(--bg-card) url("../../../assets/bg_destaques_produtos.webp") center / cover no-repeat;
+  background: var(--bg-card) url("../assets/bg_destaques_produtos.webp") center / cover no-repeat;
   padding-block: 56px;
 }
 .destaques-produto-grid {

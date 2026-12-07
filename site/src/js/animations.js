@@ -217,6 +217,8 @@ function animarPolaroids() {
 function initSecoes() {
   animarPolaroids();
   document.querySelectorAll('main > section').forEach(secao => {
+    // Catálogo de produtos e bloco de compra não devem iniciar ocultos antes do scroll
+    if (secao.matches('.products-section, .produto-section')) return;
     animarFilhos(secao.querySelector(':scope > .container') || secao);
   });
   document.querySelectorAll('.site-footer > .container').forEach(c => animarFilhos(c, { stagger: 90, distance: 20 }));

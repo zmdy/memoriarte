@@ -11,26 +11,24 @@
 
   <!-- partial:head-assets -->
 </head>
-<body id="bg">
-
-<div class="page-wraper">
+<body>
 
   <!--
-    TEMPLATE DAS PÁGINAS DE PRODUTO (PADRÃO PIXIO PRODUCT-FULL-WIDTH)
+    TEMPLATE DAS PÁGINAS DE PRODUTO
     Não é uma página publicada: no `npm run build`, o plugin memoriarte-produtos
     gera dist/produtos/<slug>.html para cada produto de src/data/produtos.json usando este modelo.
+    Placeholders (chaves duplas): seo_titulo, seo_descricao, seo_head, nome, nome_html, descricao_curta,
+    categoria, imagem, id, compra e associados.
   -->
 
-  <!-- Barra de progresso na parte superior do site (header) -->
   <!-- partial:scroll-progress -->
 
-  <!-- Header Sticky (Pixio style-1 e navegação Memoriarte) -->
   <!-- partial:header -->
 
-  <div class="page-content bg-light">
+  <main>
 
     <!-- ══════════════════════════════════════════════════════
-         BANNER MEDIUM (PIXIO BANNER-MEDIUM)
+         BANNER DO CABEÇALHO COM IMAGEM PRÓPRIA DO PRODUTO
     ══════════════════════════════════════════════════════ -->
     <div class="dz-bnr-inr bg-secondary overlay-black-light dz-bnr-inr-md" style="background-image:url('{{imagem}}');">
       <div class="container">
@@ -46,81 +44,67 @@
         </div>
       </div>
     </div>
-    <!-- Banner End -->
 
-    <!-- ══════════════════════════════════════════════════════
-         SEÇÃO PRINCIPAL: PRODUCT FULL WIDTH (PIXIO)
-    ══════════════════════════════════════════════════════ -->
-    <section class="content-inner py-5" aria-label="Detalhes e compra de {{nome}}">
+    <section class="produto-section" aria-label="Detalhes e compra de {{nome}}">
       <div class="container">
-        <div class="row produto-compra gx-xl-5 g-4" data-produto-id="{{id}}">
+        <div class="produto-compra" data-produto-id="{{id}}">
 {{compra}}
         </div>
       </div>
     </section>
 
-    <!-- ══════════════════════════════════════════════════════
-         DIFERENCIAIS DO PRODUTO & ATELIÊ
-    ══════════════════════════════════════════════════════ -->
-    <section class="py-5" style="background: var(--bg-card); border-block: 1px solid var(--border-color);" aria-label="Diferenciais do ateliê">
+    <section class="destaques-produto" aria-label="Diferenciais do ateliê">
       <div class="container">
-        <div class="row g-4 text-center">
-          <div class="col-md-4">
-            <div class="p-3">
-              <div class="text-primary mb-2" style="font-size: 2rem;"><i class="fa-solid fa-truck"></i></div>
-              <h5 class="mb-1">Envio para todo o Brasil</h5>
-              <p class="text-muted font-14 m-0">Com carinho, segurança e rastreio completo.</p>
+        <div class="destaques-produto-grid">
+          <div class="destaque-produto">
+            <div class="destaque-produto-icone"><i class="fa-solid fa-truck" aria-hidden="true"></i></div>
+            <div class="destaque-produto-texto">
+              <h4>Envio para todo o Brasil</h4>
+              <p>Com carinho e segurança</p>
             </div>
           </div>
-          <div class="col-md-4">
-            <div class="p-3">
-              <div class="text-primary mb-2" style="font-size: 2rem;"><i class="fa-regular fa-credit-card"></i></div>
-              <h5 class="mb-1">Pagamento Seguro</h5>
-              <p class="text-muted font-14 m-0">Pix ou Cartão de crédito alinhados no WhatsApp.</p>
+          <div class="destaque-produto">
+            <div class="destaque-produto-icone"><i class="fa-regular fa-credit-card" aria-hidden="true"></i></div>
+            <div class="destaque-produto-texto">
+              <h4>Pagamento seguro</h4>
+              <p>Opções confirmadas via WhatsApp</p>
             </div>
           </div>
-          <div class="col-md-4">
-            <div class="p-3">
-              <div class="text-primary mb-2" style="font-size: 2rem;"><i class="fa-solid fa-headset"></i></div>
-              <h5 class="mb-1">Atendimento Personalizado</h5>
-              <p class="text-muted font-14 m-0">Ajudamos você a conferir suas fotos antes de produzir.</p>
+          <div class="destaque-produto">
+            <div class="destaque-produto-icone"><i class="fa-solid fa-headset" aria-hidden="true"></i></div>
+            <div class="destaque-produto-texto">
+              <h4>Atendimento personalizado</h4>
+              <p>Alinhamos cada detalhe com você</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ══════════════════════════════════════════════════════
-         PRODUTOS ASSOCIADOS (SHOP CARD STYLE 1)
-    ══════════════════════════════════════════════════════ -->
-    <section class="content-inner py-5" aria-label="Produtos associados">
+    <section class="section-py" style="background: var(--bg-card); border-top: 1px solid var(--border-color);" aria-label="Produtos associados">
       <div class="container">
 
-        <div class="section-head style-1 text-center mb-5">
-          <span class="tag-pill tag-pill--blue mb-2 d-inline-block"><i class="fa-solid fa-heart me-1" aria-hidden="true"></i> Combina com</span>
-          <h2 class="title" style="margin-top: 8px;">
-            Produtos <span class="highlight-fraunces accent-text">associados</span>
+        <div class="products-header">
+          <p class="tag-pill tag-pill--blue"><i class="fh fh-pictures-folder-memories" aria-hidden="true"></i> Combina com</p>
+          <h2 class="section-title" style="margin-top: 12px;">
+            Produtos <span class="accent-text">associados</span>
           </h2>
-          <p class="text-muted" style="margin: 0 auto; max-width: 600px;">
-            Outras peças do ateliê feitas para transformar suas fotografias em presentes inesquecíveis.
+          <p class="section-subtitle" style="margin: 0 auto;">
+            Outras peças do ateliê que combinam com a sua escolha.
           </p>
         </div>
 
-        <div class="row gx-xl-4 g-3 products-grid" aria-label="Produtos associados">
+        <div class="products-grid" aria-label="Produtos associados">
 {{associados}}
         </div>
 
       </div>
     </section>
 
-  </div>
-  <!-- Page Content End -->
+  </main>
 
   <!-- partial:footer -->
 
-</div>
-
-  <!-- Script da Página do Produto -->
   <script type="module" src="src/js/pageProduto.js"></script>
 
 </body>

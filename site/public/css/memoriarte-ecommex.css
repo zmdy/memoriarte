@@ -1802,96 +1802,125 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* ─────────────────────────────────────────────────────────
-   PÁGINAS INTERNAS (PRODUTOS) — CARDS & BANNER
+   BANNER DE PÁGINAS INTERNAS (.dz-bnr-inr)
+   Mantém o estilo banner com imagem própria inline + overlay afetivo terracota
    ───────────────────────────────────────────────────────── */
-/* Card de produtos - fotos alinhadas com transição suave em hover */
-.shop-card.style-1 .dz-media {
-  position: relative !important;
-  overflow: hidden !important;
-  border-radius: 12px !important;
-  height: 280px !important;
-  background-color: #f5efe6 !important;
-}
-
-.shop-card.style-1 .dz-media a {
-  display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-  position: relative !important;
-}
-
-.shop-card.style-1 .dz-media img {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
-}
-
-.shop-card.style-1 .dz-media .product-card-img-alt {
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
-  opacity: 0 !important;
-  transition: opacity 0.35s ease !important;
-}
-
-.shop-card.style-1:hover .dz-media .product-card-img-alt {
-  opacity: 1 !important;
-}
-
-/* Badges de produtos legíveis em terracota oficial */
-.shop-card .product-tag {
-  position: absolute !important;
-  top: 12px !important;
-  left: 12px !important;
-  z-index: 5 !important;
-}
-
-.shop-card .product-tag .badge,
-.shop-card .product-tag .badge.bg-secondary {
-  background-color: #c97c54 !important;
-  color: #ffffff !important;
-  font-family: var(--body-font) !important;
-  font-size: 0.72rem !important;
-  font-weight: 700 !important;
-  padding: 5px 10px !important;
-  border-radius: 6px !important;
-  letter-spacing: 0.5px !important;
-  text-transform: uppercase !important;
-}
-
-.shop-card .product-tag .badge.bg-primary {
-  background-color: #26282a !important;
-  color: #ffffff !important;
-}
-
-/* Banner de páginas internas: mantém a imagem própria inline com overlay afetivo terracota */
 .dz-bnr-inr {
+  --dz-banner-height: 450px;
+  min-height: var(--dz-banner-height) !important;
+  width: 100% !important;
   background-color: #261914 !important;
   background-size: cover !important;
   background-position: center !important;
   background-repeat: no-repeat !important;
-  min-height: 220px !important;
   position: relative !important;
+  z-index: 2;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.dz-bnr-inr.dz-bnr-inr-md {
+  --dz-banner-height: 450px;
+}
+
+@media (max-width: 991px) {
+  .dz-bnr-inr.dz-bnr-inr-md {
+    --dz-banner-height: 360px;
+  }
+}
+
+@media (max-width: 575px) {
+  .dz-bnr-inr.dz-bnr-inr-md {
+    --dz-banner-height: 280px;
+  }
 }
 
 .dz-bnr-inr.overlay-black-light::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
   background: linear-gradient(135deg, rgba(38, 25, 20, 0.72) 0%, rgba(184, 107, 67, 0.78) 100%) !important;
   opacity: 1 !important;
+  z-index: 0 !important;
 }
 
-.dz-bnr-inr h1 {
+.dz-bnr-inr .container {
+  position: relative !important;
+  z-index: 1 !important;
+  width: 100% !important;
+}
+
+.dz-bnr-inr .dz-bnr-inr-entry {
+  padding: 60px 0 !important;
+  text-align: center !important;
+}
+
+.dz-bnr-inr h1,
+.dz-bnr-inr .h1 {
   font-family: var(--heading-font) !important;
+  font-size: 2.5rem !important;
+  line-height: 1.25 !important;
   color: #ffffff !important;
   font-weight: 700 !important;
+  margin-bottom: 12px !important;
 }
 
-.dz-bnr-inr .breadcrumb-item,
-.dz-bnr-inr .breadcrumb-item a {
-  color: rgba(255, 255, 255, 0.85) !important;
+.dz-bnr-inr h1 .accent-text,
+.dz-bnr-inr h1 em {
+  font-family: var(--font-accent) !important;
+  font-style: italic !important;
+  font-weight: 500 !important;
+  color: #f7ba8a !important;
+}
+
+@media (max-width: 767px) {
+  .dz-bnr-inr h1,
+  .dz-bnr-inr .h1 {
+    font-size: 1.85rem !important;
+  }
+}
+
+.dz-bnr-inr .breadcrumb-row ul.breadcrumb {
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  list-style: none !important;
+  background: transparent !important;
+}
+
+.dz-bnr-inr .breadcrumb-item {
+  display: inline-flex !important;
+  align-items: center !important;
   font-family: var(--body-font) !important;
+  font-size: 1rem !important;
+  font-weight: 500 !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.dz-bnr-inr .breadcrumb-item a {
+  color: rgba(255, 255, 255, 0.9) !important;
+  text-decoration: none !important;
+  font-family: var(--body-font) !important;
+}
+
+.dz-bnr-inr .breadcrumb-item a:hover {
+  color: #ffffff !important;
+  text-decoration: underline !important;
+}
+
+.dz-bnr-inr .breadcrumb-item + .breadcrumb-item::before {
+  content: "\f105" !important;
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  font-size: 0.85rem !important;
+  color: rgba(255, 255, 255, 0.8) !important;
+  padding-inline: 4px 10px !important;
+  float: none !important;
 }
 
 .dz-bnr-inr .breadcrumb-item.active {

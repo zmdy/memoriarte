@@ -324,37 +324,27 @@ function buildProductCard(produto) {
   const altTag = segunda && segunda !== produto.imagem
     ? `<img class="product-card-img-alt" src="${segunda}" alt="" loading="lazy" aria-hidden="true">`
     : '';
-  const badgeHtml = produto.badge
-    ? `<div class="product-tag"><span class="badge bg-secondary">${produto.badge}</span></div>`
-    : (produto.desconto_pct ? `<div class="product-tag"><span class="badge bg-primary">${produto.desconto_pct}% OFF</span></div>` : '');
-
-  const waText = encodeURIComponent(`Olá! Gostaria de saber mais sobre o produto ${produto.nome}.`);
 
   return `
-    <div class="col-6 col-xl-4 col-lg-4 col-md-6 col-sm-6 m-b30">
-      <div class="shop-card style-1" data-id="${produto.id}">
-        <div class="dz-media">
-          <a href="produtos/${produto.slug}" aria-label="Ver detalhes de ${produto.nome}">
-            ${imgTag}${altTag}
-          </a>
-          <div class="shop-meta">
-            <a href="produtos/${produto.slug}" class="btn btn-secondary btn-md btn-rounded" aria-label="Ver detalhes de ${produto.nome}">
-              <i class="fa-solid fa-eye d-md-none d-block"></i>
-              <span class="d-md-block d-none">Ver detalhes</span>
-            </a>
-            <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${waText}" class="btn btn-primary meta-icon header-wa-link" target="_blank" rel="noopener noreferrer" title="Comprar pelo WhatsApp" aria-label="Comprar ${produto.nome} pelo WhatsApp">
-              <i class="fa-brands fa-whatsapp"></i>
-            </a>
-          </div>
-        </div>
-        <div class="dz-content">
-          <span class="product-category text-muted text-uppercase font-12">${produto.categoria}</span>
-          <h5 class="title"><a href="produtos/${produto.slug}">${produto.nome}</a></h5>
-          <h5 class="price text-primary">${produto.preco_formatado}</h5>
-        </div>
-        ${badgeHtml}
+    <a class="product-card reveal visible" data-id="${produto.id}" href="produtos/${produto.slug}" aria-label="Ver detalhes de ${produto.nome}">
+      <div class="product-card-img">
+        ${imgTag}${altTag}
       </div>
-    </div>
+      <div class="product-card-body">
+        <p class="product-card-cat">${produto.categoria}</p>
+        <h3 class="product-card-name">${produto.nome}</h3>
+        <p class="product-card-desc">${produto.descricao_curta}</p>
+        <div class="product-card-footer">
+          <div class="product-price">
+            <span>${produto.preco_label}</span>
+            <strong>${produto.preco_formatado}</strong>
+          </div>
+          <span class="product-card-btn">
+            Ver mais <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          </span>
+        </div>
+      </div>
+    </a>
   `;
 }
 
