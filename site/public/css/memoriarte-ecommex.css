@@ -1867,10 +1867,19 @@ h1, h2, h3, h4, h5, h6,
   color: #ffffff !important;
 }
 
-/* Banner de páginas internas com gradiente afetivo terracota */
+/* Banner de páginas internas: mantém a imagem própria inline com overlay afetivo terracota */
 .dz-bnr-inr {
-  background: linear-gradient(135deg, rgba(38, 25, 20, 0.75) 0%, rgba(201, 124, 84, 0.85) 100%), url('../assets/sunset.jpg') center/cover no-repeat !important;
+  background-color: #261914 !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
   min-height: 220px !important;
+  position: relative !important;
+}
+
+.dz-bnr-inr.overlay-black-light::before {
+  background: linear-gradient(135deg, rgba(38, 25, 20, 0.72) 0%, rgba(184, 107, 67, 0.78) 100%) !important;
+  opacity: 1 !important;
 }
 
 .dz-bnr-inr h1 {
