@@ -672,16 +672,44 @@ h1, h2, h3, h4, h5, h6,
 
 .hero-five__slider .snap-slider__track {
   display: grid !important;
-  grid-auto-flow: column !important;
-  grid-auto-columns: 100% !important;
+  grid-template-columns: 100% !important;
+  grid-template-rows: 1fr !important;
   gap: 0 !important;
-  overflow-x: auto !important;
-  scroll-snap-type: x mandatory !important;
-  scrollbar-width: none !important;
+  overflow: hidden !important;
 }
 
-.hero-five__slider .snap-slider__track::-webkit-scrollbar {
-  display: none !important;
+.hero-five__slider[data-transition="fade"] .snap-slider__slide {
+  grid-area: 1 / 1 !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.75s !important;
+}
+
+.hero-five__slider[data-transition="fade"] .snap-slider__slide.is-active {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  z-index: 2 !important;
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s !important;
+}
+
+.hero-five__slider[data-transition="fade"] .snap-slider__slide .hero-five__art {
+  transform: scale(1.035);
+  transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.hero-five__slider[data-transition="fade"] .snap-slider__slide.is-active .hero-five__art {
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-five__slider[data-transition="fade"] .snap-slider__slide,
+  .hero-five__slider[data-transition="fade"] .snap-slider__slide .hero-five__art {
+    transition: none !important;
+    transform: none !important;
+  }
 }
 
 .hero-five__slide {
@@ -691,9 +719,7 @@ h1, h2, h3, h4, h5, h6,
   height: 470px !important;
   padding: 0 !important;
   background-color: #f7efe6 !important;
-  display: grid !important;
-  grid-template-columns: 50% 50% !important;
-  align-items: stretch !important;
+  display: block !important;
   overflow: hidden !important;
 }
 
@@ -703,10 +729,13 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .hero-five__content-wrap {
-  background-color: #f7efe6 !important;
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: linear-gradient(90deg, rgba(247, 239, 230, 0.96) 0%, rgba(247, 239, 230, 0.9) 34%, rgba(247, 239, 230, 0.45) 54%, rgba(247, 239, 230, 0) 74%) !important;
   display: flex !important;
   align-items: center !important;
-  justify-content: flex-end !important;
+  justify-content: flex-start !important;
   padding: 40px 44px 56px max(68px, calc((100vw - 1512px) / 2 + 24px)) !important;
   z-index: 2 !important;
 }
@@ -857,8 +886,8 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .hero-five__picture {
-  position: relative !important;
-  inset: auto !important;
+  position: absolute !important;
+  inset: 0 !important;
   width: 100% !important;
   height: 100% !important;
   margin: 0 !important;
@@ -973,7 +1002,6 @@ h1, h2, h3, h4, h5, h6,
 /* Tablet (768px a 1199px) */
 @media (max-width: 1199px) and (min-width: 768px) {
   .hero-five__slide {
-    grid-template-columns: 50% 50% !important;
     min-height: 420px !important;
     height: 420px !important;
   }
@@ -1015,6 +1043,8 @@ h1, h2, h3, h4, h5, h6,
 
   /* LINHA 1: Imagem limpa em largura total */
   .hero-five__picture {
+    position: relative !important;
+    inset: auto !important;
     order: 1 !important;
     width: 100% !important;
     height: 225px !important;
@@ -1024,9 +1054,12 @@ h1, h2, h3, h4, h5, h6,
 
   /* LINHA 2: Bloco complementar creme com textos centralizados */
   .hero-five__content-wrap {
+    position: relative !important;
     order: 2 !important;
     width: 100% !important;
+    height: auto !important;
     flex: 1 1 auto !important;
+    background: #f7efe6 !important;
     padding: 20px 18px 44px 18px !important;
     align-items: center !important;
     justify-content: center !important;

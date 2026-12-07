@@ -289,6 +289,7 @@
       let track = $slider.find(".snap-slider__track")[0];
       let $dots = $slider.find(".snap-slider__dots");
       let slides = track.children;
+      let isFade = $slider.attr("data-transition") === "fade";
       let reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       let index = Number($slider.data("start") || 0);
       let autoplay;
@@ -299,8 +300,8 @@
         let cs = getComputedStyle(track);
         return track.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       };
-      let perView = () => Math.max(1, Math.round((viewWidth() + 20) / step()));
-      let positions = () => Math.max(1, slides.length - perView() + 1);
+      let perView = () => isFade ? 1 : Math.max(1, Math.round((viewWidth() + 20) / step()));
+      let positions = () => isFade ? Math.max(1, slides.length) : Math.max(1, slides.length - perView() + 1);
       let rtl = () => getComputedStyle(track).direction === "rtl" ? -1 : 1;
 
       function renderDots() {
@@ -310,48 +311,77 @@
             type: "button",
             class: "snap-slider__dot" + (i === index ? " active" : ""),
             role: "tab",
-            "aria-label": "Go to slide " + (i + 1),
+            "aria-label": "Ir para o slide " + (i + 1),
             "aria-selected": i === index,
           }).appendTo($dots);
         }
       }
 
-      // active dot, "is-center" on the middle visible slide and "is-start" on the first (used by the testimonial cards)
+      // active dot, "is-active" for fade slides, "is-center" and "is-start" for scroll-snap cards
       function markActive() {
         $dots.children().removeClass("active").attr("aria-selected", "false").eq(index).addClass("active").attr("aria-selected", "true");
+        $(slides).removeClass("is-active").eq(index).addClass("is-active");
         $(slides).removeClass("is-center").eq(index + Math.floor(perView() / 2)).addClass("is-center");
         $(slides).removeClass("is-start").eq(index).addClass("is-start");
       }
 
       function goTo(i, smooth) {
-        index = Math.min(Math.max(i, 0), positions() - 1);
-        track.scrollTo({ left: index * step() * rtl(), behavior: smooth && !reduceMotion ? "smooth" : "auto" });
+        let total = positions();
+        if (isFade) {
+          index = ((i % total) + total) % total;
+        } else {
+          index = Math.min(Math.max(i, 0), total - 1);
+          track.scrollTo({ left: index * step() * rtl(), behavior: smooth && !reduceMotion ? "smooth" : "auto" });
+        }
         markActive();
       }
 
       $dots.on("click", ".snap-slider__dot", function () {
         goTo($(this).index(), true);
+        play();
       });
 
-      // optional prev / next buttons (wrap around at the ends)
+      // optional prev / next buttons (endless wrap around at the ends)
       $slider.find(".snap-slider__prev").on("click", function () {
         goTo(index > 0 ? index - 1 : positions() - 1, true);
+        play();
       });
       $slider.find(".snap-slider__next").on("click", function () {
         goTo(index + 1 < positions() ? index + 1 : 0, true);
+        play();
       });
 
-      let scrollTimer;
-      track.addEventListener("scroll", function () {
-        clearTimeout(scrollTimer);
-        scrollTimer = setTimeout(function () {
-          let i = Math.round(Math.abs(track.scrollLeft) / step());
-          if (i !== index) {
-            index = i;
-            markActive();
+      if (isFade) {
+        let touchStartX = 0;
+        let touchStartY = 0;
+        track.addEventListener("touchstart", function (e) {
+          if (e.touches.length !== 1) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+        track.addEventListener("touchend", function (e) {
+          if (!e.changedTouches.length) return;
+          let dx = e.changedTouches[0].clientX - touchStartX;
+          let dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+            if (dx < 0) goTo(index + 1, true);
+            else goTo(index - 1, true);
+            play();
           }
-        }, 80);
-      });
+        }, { passive: true });
+      } else {
+        let scrollTimer;
+        track.addEventListener("scroll", function () {
+          clearTimeout(scrollTimer);
+          scrollTimer = setTimeout(function () {
+            let i = Math.round(Math.abs(track.scrollLeft) / step());
+            if (i !== index) {
+              index = i;
+              markActive();
+            }
+          }, 80);
+        });
+      }
 
       function play() {
         if (reduceMotion) return;
