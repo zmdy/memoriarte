@@ -64,7 +64,7 @@ function generateFashionCardHtml(p) {
         ${badgeHtml}
         <div class="fashion-card__actions position-absolute d-flex flex-column">
           <a href="produtos/${p.slug}" class="fashion-card__action" aria-label="Ver detalhes de ${p.nome}"><i class="ai ai-eye-open"></i></a>
-          <a href="https://wa.me/5531988888888?text=${waText}" class="fashion-card__action header-wa-link" target="_blank" rel="noopener noreferrer" aria-label="Pedir ${p.nome} no WhatsApp"><i class="ai ai-whatsapp-fill"></i></a>
+          <a href="https://wa.me/553173167771?text=${waText}" class="fashion-card__action header-wa-link" target="_blank" rel="noopener noreferrer" aria-label="Pedir ${p.nome} no WhatsApp"><i class="ai ai-whatsapp-fill"></i></a>
         </div>
         <a href="produtos/${p.slug}" class="fashion-card__cart position-absolute d-inline-flex align-items-center justify-content-center tw-gap-2 bg-white rounded-pill text-main-600 font-heading fw-semibold">
           <i class="ai ai-eye-open tw-text-base"></i>

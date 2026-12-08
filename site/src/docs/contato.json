@@ -1,7 +1,7 @@
 {
-  "nome": "Ateliê Memoriarte",
-  "whatsapp": "5531999999999",
-  "whatsapp_mensagem": "Olá! Gostaria de falar com o Ateliê Memoriarte.",
+  "nome": "Memoriarte Ateliê e Design",
+  "whatsapp": "553173167771",
+  "whatsapp_mensagem": "Olá! Gostaria de falar com a Memoriarte Ateliê e Design.",
   "formulario_whatsapp": {
     "interesse_carrinho": "Quero comprar esses itens",
     "interesses": [
@@ -15,8 +15,8 @@
       "Outro assunto"
     ]
   },
-  "email": "",
-  "telefone": "",
+  "email": "memoriarte.design@gmail.com",
+  "telefone": "(31) 7316-7771",
   "endereco": {
     "rua": "",
     "bairro": "",
@@ -27,10 +27,10 @@
   },
   "horario_atendimento": "",
   "redes": {
-    "instagram": "",
-    "tiktok": "",
+    "instagram": "https://www.instagram.com/memoriarte.design/",
+    "tiktok": "https://www.tiktok.com/@memoriarte.design",
     "pinterest": "",
-    "facebook": "",
+    "facebook": "https://www.facebook.com/profile.php?id=61590184095904",
     "youtube": ""
   }
 }
