@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="css/akar-icons.css">
 
   <!-- Memoriarte Brand Overrides & Design System -->
-  <link rel="stylesheet" href="css/memoriarte-ecommex.css?v=11">
+  <link rel="stylesheet" href="css/memoriarte-ecommex.css?v=13">
 </head>
 
 <body>
@@ -76,7 +76,6 @@
               </div>
             </div>
             <picture class="hero-five__picture">
-              <source media="(max-width: 767px)" srcset="assets/produtos/produto-revelacao-polaroids2.webp">
               <img src="assets/produtos/produto-revelacao-polaroids-slider.webp" alt="Revelação de Fotos Polaroid" class="hero-five__art">
             </picture>
           </div>
@@ -113,7 +112,6 @@
               </div>
             </div>
             <picture class="hero-five__picture">
-              <source media="(max-width: 767px)" srcset="assets/produtos/produto-fotoimas2.webp">
               <img src="assets/produtos/produto-fotoimas-slider.webp" alt="Foto Ímãs de Geladeira" class="hero-five__art">
             </picture>
           </div>
@@ -150,7 +148,6 @@
               </div>
             </div>
             <picture class="hero-five__picture">
-              <source media="(max-width: 767px)" srcset="assets/produtos/produto-quadros-decorativos2.webp">
               <img src="assets/produtos/produto-quadros-decorativos-slider.webp" alt="Quadros Decorativos Fine Art" class="hero-five__art">
             </picture>
           </div>
@@ -221,8 +218,8 @@
         <p class="best-selling__sub text-slate-600">Peças artesanais feitas sob medida para decorar, presentear e guardar suas memórias.</p>
       </div>
 
-      <!-- Grade dos Mais Vendidos (Renderizada em SSG e JS com fashion-card) -->
-      <div class="best-selling__grid" id="home-products-grid">
+      <!-- Grade dos Mais Vendidos (Renderizada em SSG e JS com o card padrão .product-card) -->
+      <div class="products-grid" id="home-products-grid">
         <!-- Cards gerados estaticamente no build -->
       </div>
 

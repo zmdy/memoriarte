@@ -255,10 +255,8 @@ export function renderProdutos(containerSelector, options = {}) {
     produtos = produtos.slice(0, limite);
   }
 
-  const isFashionGrid = container.classList.contains('best-selling__grid') || containerSelector === '#home-products-grid';
-
   if (container.children.length === 0 || forceReRender) {
-    container.innerHTML = produtos.map(produto => isFashionGrid ? buildFashionCard(produto) : buildProductCard(produto)).join('');
+    container.innerHTML = produtos.map(produto => buildProductCard(produto)).join('');
   }
 
   bindCartTriggers();

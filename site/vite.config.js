@@ -116,9 +116,9 @@ function memoriarteStaticBuildPlugin() {
 
       let output = html;
 
-      // 1. Renderiza produtos na Home no formato Ecommex fashion-card
+      // 1. Renderiza produtos na Home com o mesmo card padrão da página de Produtos
       if (output.includes('id="home-products-grid"')) {
-        const homeCards = produtos.slice(0, 6).map(generateFashionCardHtml).join('\n');
+        const homeCards = produtos.slice(0, 6).map(generateProductCardHtml).join('\n');
         output = output.replace(
           /(<div [^>]*id="home-products-grid"[^>]*>)[\s\S]*?(<\/div>)/,
           `$1\n${homeCards}\n$2`

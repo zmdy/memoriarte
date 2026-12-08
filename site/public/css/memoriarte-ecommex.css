@@ -1047,7 +1047,7 @@ h1, h2, h3, h4, h5, h6,
     inset: auto !important;
     order: 1 !important;
     width: 100% !important;
-    height: 225px !important;
+    height: 195px !important;
     flex-shrink: 0 !important;
     border-radius: 0 !important;
   }
@@ -1880,7 +1880,7 @@ h1, h2, h3, h4, h5, h6,
    Mantém o estilo banner com imagem própria inline + overlay afetivo terracota
    ───────────────────────────────────────────────────────── */
 .dz-bnr-inr {
-  --dz-banner-height: 450px;
+  --dz-banner-height: 260px;
   min-height: var(--dz-banner-height) !important;
   width: 100% !important;
   background-color: #261914 !important;
@@ -1895,18 +1895,18 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .dz-bnr-inr.dz-bnr-inr-md {
-  --dz-banner-height: 450px;
+  --dz-banner-height: 260px;
 }
 
 @media (max-width: 991px) {
   .dz-bnr-inr.dz-bnr-inr-md {
-    --dz-banner-height: 360px;
+    --dz-banner-height: 210px;
   }
 }
 
 @media (max-width: 575px) {
   .dz-bnr-inr.dz-bnr-inr-md {
-    --dz-banner-height: 280px;
+    --dz-banner-height: 170px;
   }
 }
 
@@ -1926,7 +1926,7 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .dz-bnr-inr .dz-bnr-inr-entry {
-  padding: 60px 0 !important;
+  padding: 28px 0 !important;
   text-align: center !important;
 }
 
@@ -1949,9 +1949,13 @@ h1, h2, h3, h4, h5, h6,
 }
 
 @media (max-width: 767px) {
+  .dz-bnr-inr .dz-bnr-inr-entry {
+    padding: 20px 0 !important;
+  }
   .dz-bnr-inr h1,
   .dz-bnr-inr .h1 {
-    font-size: 1.85rem !important;
+    font-size: 1.75rem !important;
+    margin-bottom: 6px !important;
   }
 }
 
