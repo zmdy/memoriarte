@@ -85,10 +85,12 @@
   <div class="toggle-row">
     <div>
       <strong>Resposta automática de avaliações</strong>
-      <span>Preenche a resposta a avaliações com uma mensagem aleatória do banco, citando o nome do cliente.</span>
+      <span>Preenche a resposta a avaliações e habilita o painel flutuante de envio automático na Shopee.</span>
     </div>
     <input type="checkbox" id="toggle-auto-reply">
   </div>
+  <label for="auto-reply-delay">Intervalo entre respostas automáticas (segundos)</label>
+  <input type="number" id="auto-reply-delay" min="1" max="120" step="1" value="3">
 
   <p style="margin-top:24px;"><button class="btn-primary" id="btn-save">Salvar configurações</button></p>
   <p id="status">Configurações salvas.</p>
