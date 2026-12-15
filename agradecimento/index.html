@@ -1,436 +1,3 @@
-<?php
-/**
- * Página de agradecimento — recebe DOIS parâmetros na URL:
- *
- *   ?pedido=XXX&tipo=fotoima
- *
- * "pedido" é uma string em base64 (URL-safe ou padrão) com os campos
- * abaixo, separados por "|" (pipe):
- *
- *   nome do cliente | id do pedido | cor do envelope
- *
- * "tipo" vem solto na URL (fora do base64) e aceita, por enquanto:
- *   - "fotoima"        → kit de revelação de fotos / fotoímãs
- *   - "ima_decorativo" → kit de ímãs decorativos 3D
- * Se "tipo" não for informado (ou vier com um valor desconhecido), a página
- * assume "fotoima" como padrão.
- *
- * "cor do envelope" vem no mesmo formato usado pelo Shopee Envelope Maker
- * (ver colorPlainLabel() em envelope-renderer.js): um hex sólido em
- * maiúsculas com "#" (ex.: "#C97C54") ou dois hex separados por "-", sem "#"
- * (ex.: "C97C54-0AD9FF"), representando um gradiente. Usamos essa cor só
- * como um toque de identidade visual (acento) nesta página — nunca como
- * plano de fundo inteiro, pra não comprometer a legibilidade.
- */
-
-// ==========================================================================
-// CONFIGURAÇÃO — edite os valores abaixo conforme necessário
-// ==========================================================================
-
-// Número de WhatsApp que recebe o clique do botão "Falar no WhatsApp"
-// (formato internacional, só dígitos: código do país + DDD + número).
-$CONFIG_WHATSAPP_NUMERO = '5511999999999';
-
-// Links das redes sociais exibidos nesta página.
-$CONFIG_INSTAGRAM_URL = 'https://instagram.com/memoriarte.design';
-$CONFIG_TIKTOK_URL    = 'https://tiktok.com/@memoriarte.design';
-$CONFIG_PINTEREST_URL = 'https://pinterest.com/memoriartedesign';
-
-// Cupom de desconto pra próxima compra — troque o código e o texto do
-// desconto quando quiser rodar uma campanha diferente. A validade exibida é
-// calculada automaticamente como o último dia do mês atual (ver mais abaixo),
-// então não precisa mexer em datas aqui.
-$CONFIG_CUPOM_CODIGO   = 'OBRIGADO10';
-$CONFIG_CUPOM_DESCONTO = '10% OFF';
-
-// ==========================================================================
-// DECODIFICAÇÃO DO PARÂMETRO "pedido"
-// ==========================================================================
-
-$nomeCliente = '';
-$idPedido = '';
-$corEnvelopeRaw = '';
-$erro = null;
-
-if (isset($_GET['pedido']) && $_GET['pedido'] !== '') {
-    $token = $_GET['pedido'];
-
-    // Normaliza o base64 antes de decodificar: aceita tanto o alfabeto
-    // padrão quanto o "URL-safe" (- e _ no lugar de + e /), e recompõe o
-    // padding (=) caso tenha sido removido ao montar a URL.
-    $normalizado = strtr($token, '-_', '+/');
-    $restoPadding = strlen($normalizado) % 4;
-    if ($restoPadding > 0) {
-        $normalizado .= str_repeat('=', 4 - $restoPadding);
-    }
-
-    $decodificado = base64_decode($normalizado, true);
-
-    if ($decodificado === false) {
-        $erro = 'Não foi possível decodificar as informações do pedido. Verifique se o link está completo e correto.';
-    } else {
-        $partes = explode('|', $decodificado);
-        $nomeCliente    = isset($partes[0]) ? trim($partes[0]) : '';
-        $idPedido       = isset($partes[1]) ? trim($partes[1]) : '';
-        $corEnvelopeRaw = isset($partes[2]) ? trim($partes[2]) : '';
-
-        if ($nomeCliente === '') {
-            $erro = 'As informações do pedido vieram incompletas.';
-        }
-    }
-} else {
-    $erro = 'Nenhum pedido foi informado na URL (parâmetro "pedido" ausente).';
-}
-
-// "tipo" é um parâmetro solto na URL (não faz parte do base64 de "pedido").
-// Qualquer valor fora da lista conhecida (ou ausente) cai em "fotoima".
-$tipoProduto = isset($_GET['tipo']) ? trim((string) $_GET['tipo']) : '';
-
-// ==========================================================================
-// LOG DE ACESSOS — grava CADA visita (com pedido válido ou não) num arquivo
-// .txt em /agradecimento/logs, um arquivo novo por semana (ex.:
-// "acessos_2026-W34.txt", semana ISO de segunda a domingo). Cada linha traz
-// id do pedido, data E hora, IP e navegador (user agent) de quem acessou.
-//
-// É best-effort: se a pasta não existir e não puder ser criada, ou não tiver
-// permissão de escrita, a página continua funcionando normalmente sem
-// quebrar (nunca deixamos um problema de log derrubar a página do cliente).
-// ==========================================================================
-function registrarAcessoNoLog($idPedidoAcesso) {
-    $pastaLogs = __DIR__ . '/logs';
-
-    if (!is_dir($pastaLogs)) {
-        @mkdir($pastaLogs, 0755, true);
-    }
-    if (!is_dir($pastaLogs) || !is_writable($pastaLogs)) {
-        return;
-    }
-
-    // Protege a pasta de logs de acesso direto pelo navegador (os arquivos
-    // .txt guardam IP e outras informações de quem acessou a página).
-    $htaccess = $pastaLogs . '/.htaccess';
-    if (!file_exists($htaccess)) {
-        @file_put_contents(
-            $htaccess,
-            "<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n" .
-            "<IfModule !mod_authz_core.c>\n    Order deny,allow\n    Deny from all\n</IfModule>\n"
-        );
-    }
-
-    $agora = new DateTime('now');
-    // Nome do arquivo por semana ISO (segunda a domingo) — ex.: acessos_2026-W34.txt
-    $nomeArquivo = 'acessos_' . $agora->format('o-\WW') . '.txt';
-    $caminhoArquivo = $pastaLogs . '/' . $nomeArquivo;
-
-    // X-Forwarded-For pode vir com uma cadeia de IPs (proxy/CDN na frente do
-    // servidor) — o primeiro da lista é o do visitante original.
-    $ipBruto = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? '';
-    $ip = trim(explode(',', $ipBruto)[0]);
-    if ($ip === '') {
-        $ip = 'desconhecido';
-    }
-
-    $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'desconhecido';
-    $idCliente = $idPedidoAcesso !== '' ? $idPedidoAcesso : 'sem-id';
-
-    // Data E hora completas (Y-m-d H:i:s) em cada linha do log.
-    $linha = sprintf(
-        "[%s] id_cliente=%s ip=%s browser=%s\n",
-        $agora->format('Y-m-d H:i:s'),
-        $idCliente,
-        $ip,
-        $userAgent
-    );
-
-    $arquivo = @fopen($caminhoArquivo, 'a');
-    if ($arquivo !== false) {
-        if (flock($arquivo, LOCK_EX)) {
-            fwrite($arquivo, $linha);
-            flock($arquivo, LOCK_UN);
-        }
-        fclose($arquivo);
-    }
-}
-
-registrarAcessoNoLog($idPedido);
-
-/** Escapa valores pra exibição segura em HTML. */
-function h($valor) {
-    return htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
-}
-
-/**
- * Primeiro nome do cliente, pra saudações mais próximas ("Olá, Maria!" em
- * vez do nome completo em blocos de texto corrido).
- */
-function primeiroNome($nomeCompleto) {
-    $partes = preg_split('/\s+/', trim((string) $nomeCompleto));
-    return $partes[0] !== '' ? $partes[0] : (string) $nomeCompleto;
-}
-
-/**
- * Valida e normaliza a cor do envelope recebida na URL pro formato usado
- * nesta página (uma cor sólida em CSS, ou um gradiente entre duas cores).
- * Qualquer coisa fora do padrão esperado (hex de 3 ou 6 dígitos, sozinho ou
- * em par separado por "-") é ignorada e cai no acento padrão da marca — a
- * validação é rígida de propósito, já que esse valor entra direto no CSS da
- * página.
- */
-function corEnvelopeParaCss($raw, $corPadrao = '#c97c54') {
-    $raw = trim((string) $raw);
-    if ($raw === '') {
-        return ['tipo' => 'solid', 'css' => $corPadrao, 'from' => $corPadrao, 'to' => $corPadrao];
-    }
-
-    $hexPattern = '/^#?[0-9A-Fa-f]{3}$|^#?[0-9A-Fa-f]{6}$/';
-
-    if (strpos($raw, '-') !== false) {
-        $lados = explode('-', $raw, 2);
-        $de = trim($lados[0]);
-        $para = trim($lados[1]);
-        if (preg_match($hexPattern, $de) && preg_match($hexPattern, $para)) {
-            $de = '#' . ltrim($de, '#');
-            $para = '#' . ltrim($para, '#');
-            return [
-                'tipo' => 'gradient',
-                'css' => "linear-gradient(135deg, {$de}, {$para})",
-                'from' => $de,
-                'to' => $para,
-            ];
-        }
-        return ['tipo' => 'solid', 'css' => $corPadrao, 'from' => $corPadrao, 'to' => $corPadrao];
-    }
-
-    if (preg_match($hexPattern, $raw)) {
-        $solido = '#' . ltrim($raw, '#');
-        return ['tipo' => 'solid', 'css' => $solido, 'from' => $solido, 'to' => $solido];
-    }
-
-    return ['tipo' => 'solid', 'css' => $corPadrao, 'from' => $corPadrao, 'to' => $corPadrao];
-}
-
-$corEnvelope = corEnvelopeParaCss($corEnvelopeRaw);
-
-/**
- * Converte um hex (#RGB ou #RRGGBB) em "r, g, b" pra montar rgba() em CSS —
- * usado pra criar versões translúcidas ("soft") da cor do envelope em vários
- * pontos da página (ícones, brilhos de fundo, bordas), sem precisar de
- * color-mix()/suporte de navegador mais recente.
- */
-function hexParaRgbComponentes($hex) {
-    $hex = ltrim((string) $hex, '#');
-    if (strlen($hex) === 3) {
-        $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
-    }
-    if (!preg_match('/^[0-9A-Fa-f]{6}$/', $hex)) {
-        $hex = 'c97c54'; // acento padrão da marca, se algo inesperado chegar aqui
-    }
-    return implode(', ', [
-        hexdec(substr($hex, 0, 2)),
-        hexdec(substr($hex, 2, 2)),
-        hexdec(substr($hex, 4, 2)),
-    ]);
-}
-
-function corEnvelopeRgba($hex, $alpha) {
-    return 'rgba(' . hexParaRgbComponentes($hex) . ', ' . $alpha . ')';
-}
-
-$corEnvelopeRgbComponentes = hexParaRgbComponentes($corEnvelope['from']);
-
-// ==========================================================================
-// TEXTOS POR TIPO DE PRODUTO (com variações, cicladas por pedido)
-// ==========================================================================
-// Cada tipo tem um pequeno banco de variações (introdução + 3 blocos de
-// cuidado). A variação exibida é escolhida de forma determinística a partir
-// do id do pedido — assim o mesmo link sempre mostra o mesmo texto (em vez
-// de mudar a cada visita), mas pedidos diferentes tendem a ver textos
-// diferentes.
-
-$textosFotoima = [
-    [
-        'intro' => 'Suas fotos agora ganharam vida e dá para pegar nelas! Para que as suas lembranças continuem lindas e coloridas por muitos e muitos anos, veja três regrinhas simples de amor:',
-        'cards' => [
-            [
-                'icone' => 'fa-solid fa-sun',
-                'titulo' => 'Proteja do sol e da umidade',
-                'texto' => 'O sol fica lindo nas fotos, mas no papel ele pode apagar o brilho das cores com o tempo. Guarde e coloque suas peças em um cantinho seco e longe do sol direto.',
-            ],
-            [
-                'icone' => 'fa-solid fa-box-open',
-                'titulo' => 'Amor em cada detalhe',
-                'texto' => 'Sua encomenda foi cortada e embalada com todo o carinho do mundo. Se algo não chegar perfeito, fale com a gente que fazemos questão de arrumar na hora!',
-            ],
-            [
-                'icone' => 'fa-brands fa-instagram',
-                'titulo' => 'Mostre para o mundo',
-                'texto' => 'A gente ama ver onde as suas memórias vão morar! Tire uma foto do seu cantinho, marque o Ateliê Memoriarte no Instagram e espalhe esse afeto por aí.',
-            ],
-        ],
-    ],
-    [
-        'intro' => 'Sua história saiu da tela e virou um chamego de verdade! Peças feitas à mão pedem apenas um carinho simples para durarem a vida inteira.',
-        'cards' => [
-            [
-                'icone' => 'fa-solid fa-droplet-slash',
-                'titulo' => 'Carinho com o seu papel',
-                'texto' => 'Procure colocar suas fotos e ímãs em um ambiente bem arejado. Evite paredes úmidas ou locais onde bata muito sol no dia a dia.',
-            ],
-            [
-                'icone' => 'fa-solid fa-headset',
-                'titulo' => 'Gente cuidando de gente',
-                'texto' => 'Por trás do seu pacote, existem pessoas de verdade que cuidaram de cada pedacinho. Precisou de ajuda? Nosso atendimento está sempre de portas abertas!',
-            ],
-            [
-                'icone' => 'fa-solid fa-camera',
-                'titulo' => 'Seu lar com a sua cara',
-                'texto' => 'Na geladeira, no painel do quarto ou no cantinho do café: poste uma foto do seu kit e inspire outras pessoas a tirarem suas fotos da tela!',
-            ],
-        ],
-    ],
-    [
-        'intro' => 'O que antes vivia preso no celular, agora traz aconchego para a sua casa. Para guardar esse momento para sempre, guarde essas dicas rápidas:',
-        'cards' => [
-            [
-                'icone' => 'fa-solid fa-sun',
-                'titulo' => 'Cores vivas por mais tempo',
-                'texto' => 'Para proteger suas fotos, evite molhar o papel e proteja-o do calor excessivo. Assim, o brilho de hoje continua o mesmo daqui a muitos anos.',
-            ],
-            [
-                'icone' => 'fa-regular fa-heart',
-                'titulo' => 'Feito com o coração',
-                'texto' => 'Aqui no ateliê, cada pedido é único. Se você não ficou 100% feliz com a sua encomenda, nos avise na hora para deixarmos tudo do jeitinho que você sonhou.',
-            ],
-            [
-                'icone' => 'fa-solid fa-gift',
-                'titulo' => 'Divida essa alegria',
-                'texto' => 'Grave o momento de abrir a caixinha ou tire uma foto bem bonita do seu kit. Vamos adorar ver e repostar no nosso perfil!',
-            ],
-        ],
-    ],
-];
-
-$textosImaDecorativo = [
-    [
-        'intro' => 'Esperamos de coração que você ame o seu novo kit de Ímãs Decorativos tanto quanto a gente amou fazer! Cada pecinha foi produzida à mão para deixar o seu cantinho ainda mais aconchegante.',
-        'cards' => [
-            [
-                'icone' => 'fa-solid fa-images',
-                'titulo' => 'Suas fotos também fora da tela',
-                'texto' => 'Sabia que além de decorar, a gente também transforma as fotos do seu celular em lembranças de papel e fotoímãs cheios de afeto? Dá para juntar tudo no seu espaço!',
-            ],
-            [
-                'icone' => 'fa-solid fa-shapes',
-                'titulo' => 'Monte do seu jeito',
-                'texto' => 'Experimente colocar seus ímãs novos perto de fotos especiais da família e de viagens. Essa mistura deixa a decoração leve, alegre e cheia de significado.',
-            ],
-            [
-                'icone' => 'fa-solid fa-headset',
-                'titulo' => 'A gente cuida de você',
-                'texto' => 'Preparamos tudo com muito capricho, mas se por acaso alguma pecinha precisar de atenção, estamos aqui pertinho para te dar todo o carinho e suporte.',
-            ],
-        ],
-    ],
-    [
-        'intro' => 'Seu kit de Ímãs Decorativos chegou para trazer cor e leveza ao seu dia a dia! E a nossa amizade está só começando...',
-        'cards' => [
-            [
-                'icone' => 'fa-solid fa-images',
-                'titulo' => 'Encha sua casa de fotos',
-                'texto' => 'Gostou da experiência? Traga também suas memórias preferidas para o mundo real! Temos vários formatos fofos de fotos para você combinar com seus ímãs.',
-            ],
-            [
-                'icone' => 'fa-solid fa-palette',
-                'titulo' => 'Um cantinho só seu',
-                'texto' => 'Misture as formas e cores dos seus ímãs no mural ou na geladeira. O importante é criar um espaço onde você olhe e se sinta bem.',
-            ],
-            [
-                'icone' => 'fa-solid fa-headset',
-                'titulo' => 'Sempre ao seu lado',
-                'texto' => 'Cuidamos de cada detalhe com as nossas próprias mãos. Teve qualquer probleminha com a entrega? Fale com a gente que resolvemos rapidinho com você.',
-            ],
-        ],
-    ],
-    [
-        'intro' => 'Que o seu novo kit traga aquele toque de charme e aconchego que a sua casa merece! Foi uma alegria produzir esse mimos para você.',
-        'cards' => [
-            [
-                'icone' => 'fa-solid fa-camera-retro',
-                'titulo' => 'Colecione momentos felizes',
-                'texto' => 'O mundo real é bem mais bonito com o seu toque! Aproveite para transformar suas lembranças em fotos de verdade e encher sua casa de sorrisos.',
-            ],
-            [
-                'icone' => 'fa-solid fa-house',
-                'titulo' => 'Sua casa, suas regras',
-                'texto' => 'Não tem jeito certo ou errado: espalhe seus ímãs onde der mais alegria ao seu dia! O seu cantinho merece essa dose extra de carinho.',
-            ],
-            [
-                'icone' => 'fa-brands fa-whatsapp',
-                'titulo' => 'Feito para te ver sorrir',
-                'texto' => 'Nossa maior felicidade é saber que você sorriu ao abrir o pacote. Se precisar de qualquer ajuda, nosso WhatsApp está a um clique de distância.',
-            ],
-        ],
-    ],
-];
-
-$tiposDisponiveis = [
-    'fotoima' => [
-        'label' => 'Fotoímã',
-        'variacoes' => $textosFotoima,
-    ],
-    'ima_decorativo' => [
-        'label' => 'Ímãs Decorativos 3D',
-        'variacoes' => $textosImaDecorativo,
-    ],
-];
-
-// Tipo desconhecido/ausente cai no conteúdo de "fotoima" por padrão (regra
-// pedida: "caso tipo não seja informado considere fotoima como default"),
-// nunca deixando a página sem o bloco de cuidados.
-$tipoConhecido = isset($tiposDisponiveis[$tipoProduto]);
-$tipoConfig = $tipoConhecido ? $tiposDisponiveis[$tipoProduto] : $tiposDisponiveis['fotoima'];
-$tipoLabel = $tipoConfig['label'];
-
-$variacoes = $tipoConfig['variacoes'];
-// crc32 do id do pedido garante que o mesmo pedido sempre veja a mesma
-// variação de texto, mas pedidos diferentes tendem a se distribuir entre
-// as opções disponíveis.
-$indiceVariacao = count($variacoes) > 0 ? (crc32((string) $idPedido) % count($variacoes)) : 0;
-$conteudo = $variacoes[$indiceVariacao];
-
-// ==========================================================================
-// CUPOM — validade calculada automaticamente (último dia do mês atual)
-// ==========================================================================
-
-$mesesPtBr = [
-    1 => 'janeiro', 2 => 'fevereiro', 3 => 'março', 4 => 'abril',
-    5 => 'maio', 6 => 'junho', 7 => 'julho', 8 => 'agosto',
-    9 => 'setembro', 10 => 'outubro', 11 => 'novembro', 12 => 'dezembro',
-];
-$hoje = new DateTime('now');
-$ultimoDiaMes = (int) $hoje->format('t');
-$nomeMesAtual = $mesesPtBr[(int) $hoje->format('n')];
-$anoAtual = $hoje->format('Y');
-$cupomValidadeTexto = "{$ultimoDiaMes} de {$nomeMesAtual} de {$anoAtual}";
-
-// Título da seção do cupom também varia por pedido (mesma técnica dos
-// textos de cuidado acima), entre a copy nova e a copy original.
-$titulosCupom = [
-    'Um presente do nosso coração para o seu',
-    'Um mimo pra sua próxima compra',
-];
-$indiceTituloCupom = crc32((string) $idPedido . '-cupom') % count($titulosCupom);
-$tituloCupom = $titulosCupom[$indiceTituloCupom];
-
-// ==========================================================================
-// WHATSAPP — link com o nome do cliente e o id do pedido já preenchidos
-// ==========================================================================
-
-$whatsappMensagem = "Olá! Meu nome é {$nomeCliente} e meu pedido é o #{$idPedido}. Vim através da página de agradecimento e gostaria de falar com vocês.";
-$whatsappUrl = 'https://wa.me/' . preg_replace('/\D/', '', $CONFIG_WHATSAPP_NUMERO) . '?text=' . rawurlencode($whatsappMensagem);
-
-$primeiroNomeCliente = primeiroNome($nomeCliente);
-?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -459,9 +26,9 @@ $primeiroNomeCliente = primeiroNome($nomeCliente);
             /* Cor decodificada do parâmetro "pedido" (ver corEnvelopeParaCss()
                no PHP acima) — usada como toque de identidade em vários pontos
                da página: partículas da hero, bolhas de fundo, ícones, bordas. */
-            --cor-envelope: <?= $corEnvelope['css'] ?>;
-            --cor-envelope-solid: <?= $corEnvelope['from'] ?>;
-            --cor-envelope-rgb: <?= $corEnvelopeRgbComponentes ?>;
+            --cor-envelope: #c97c54;
+            --cor-envelope-solid: #c97c54;
+            --cor-envelope-rgb: 201, 124, 84;
         }
 
         .thanks-envelope-accent {
@@ -582,7 +149,7 @@ $primeiroNomeCliente = primeiroNome($nomeCliente);
             width: 20px;
             height: 20px;
             border-radius: 50%;
-            background: <?= $corEnvelope['css'] ?>;
+            background: var(--cor-envelope);
             border: 1px solid rgba(38, 40, 42, 0.15);
             flex-shrink: 0;
         }
@@ -819,24 +386,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
         <div class="container">
             <div class="hero-tag" id="thanks-badge"><span>★</span> Feito à mão e com o coração</div>
-            <?php if ($erro): ?>
-                <h1 class="page-header-title" id="thanks-heading">Puxa, deu um pequeno desencontro...</h1>
-                <p class="page-header-subtitle" id="thanks-subtitle"><?= h($erro) ?> — Mas não se preocupe! É só mandar uma mensagem para a gente no <a href="<?= h($whatsappUrl) ?>" target="_blank" rel="noopener"><strong>WhatsApp</strong></a> que resolvemos tudo num instante para você com o maior carinho.</p>
-            <?php else: ?>
-                <h1 class="page-header-title" id="thanks-heading">Que alegria ter você aqui, <?= h($primeiroNomeCliente) ?>!</h1>
-                <p class="page-header-subtitle" id="thanks-subtitle">Muito obrigado por deixar a gente fazer parte da sua vida! Preparamos o seu pedido com todo o amor do mundo para que as suas lembranças saiam do celular e encham o seu lar de carinho. Separamos aqui embaixo umas dicas bem simples de cuidado e um presente feito especialmente para você.</p>
-                <div class="thanks-order-chip" id="thanks-chip">
-                    <span class="swatch" aria-hidden="true"></span>
-                    Pedido #<?= h($idPedido) ?><?= $tipoLabel !== '' ? ' · ' . h($tipoLabel) : '' ?>
-                </div>
-            <?php endif; ?>
+            <h1 class="page-header-title" id="thanks-heading"></h1>
+            <p class="page-header-subtitle" id="thanks-subtitle"></p>
+            <div class="thanks-order-chip" id="thanks-chip" style="display: none;">
+                <span class="swatch" aria-hidden="true"></span>
+                <span id="thanks-chip-text"></span>
+            </div>
         </div>
         <button type="button" class="thanks-scroll-cue" id="thanksScrollCue" aria-label="Rolar para ver mais conteúdo">
             <i class="fa-solid fa-chevron-down"></i>
         </button>
     </section>
 
-    <?php if (!$erro): ?>
+    <div id="thanks-main-sections">
 
     <!-- ==========================================================================
        SEÇÃO — CUIDADOS COM O PRODUTO (texto varia por tipo de produto/pedido)
@@ -848,17 +410,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 <h2 class="section-title" style="justify-content: center;">Como cuidar dos seus imãs</h2>
             </div>
             <div class="internal-prose" style="text-align: center;">
-                <p><?= h($conteudo['intro']) ?></p>
+                <p id="thanks-care-intro"></p>
             </div>
-            <div class="info-cards-grid">
-                <?php foreach ($conteudo['cards'] as $card): ?>
-                <div class="info-card">
-                    <div class="info-card-icon"><i class="<?= h($card['icone']) ?>"></i></div>
-                    <h3><?= h($card['titulo']) ?></h3>
-                    <p><?= h($card['texto']) ?></p>
-                </div>
-                <?php endforeach; ?>
-            </div>
+            <div class="info-cards-grid" id="thanks-care-cards"></div>
         </div>
     </section>
 
@@ -1208,7 +762,7 @@ Concerteza voltarei a comprar</p>
                     <i class="fa-solid fa-chevron-right"></i>
                 </button>
             </div>
-            <p class="gallery-cta">Quer ver mais ideias fofas para a sua casa? <a href="<?= h($CONFIG_INSTAGRAM_URL) ?>" target="_blank" rel="noopener">Siga o Ateliê Memoriarte no Instagram</a></p>
+            <p class="gallery-cta">Quer ver mais ideias fofas para a sua casa? <a href="https://www.instagram.com/memoriarte.design/" data-social="instagram" target="_blank" rel="noopener">Siga o Ateliê Memoriarte no Instagram</a></p>
         </div>
     </section>
 
@@ -1218,21 +772,21 @@ Concerteza voltarei a comprar</p>
     <section class="internal-content-section coupon-section">
         <div class="container">
             <div class="section-header" style="justify-content: center; align-items: center; text-align: center; border-bottom: none; flex-direction: column; gap: 6px;">
-                <h2 class="section-title" style="justify-content: center;"><?= h($tituloCupom) ?></h2>
+                <h2 class="section-title" id="thanks-coupon-title" style="justify-content: center;">Um presente do nosso coração para o seu</h2>
             </div>
             <div class="promo-card" style="max-width: 640px; margin: 0 auto;">
                 <div class="promo-text">
                     <i class="fa-solid fa-gift"></i>
                     <div>
-                        <h2><?= h($CONFIG_CUPOM_DESCONTO) ?> no seu próximo pedido</h2>
+                        <h2 id="thanks-coupon-discount">10% OFF no seu próximo pedido</h2>
                         <p>A gente sabe que dá vontade de encher a casa inteira de lembranças! Por isso, preparamos esse cupom especial para você continuar trazendo suas melhores memórias para perto de você.</p>
-                        <span class="coupon-urgency">⏱️ Válido até <?= h($cupomValidadeTexto) ?></span>
+                        <span class="coupon-urgency" id="thanks-coupon-expiry"></span>
                     </div>
                 </div>
                 <button class="btn-copy" id="btn-reveal-coupon" type="button"><i class="fa-solid fa-gift"></i> Abrir meu presente</button>
                 <div class="promo-coupon" id="promo-coupon-reveal" style="display: none;">
                     <span class="coupon-label">Cupom</span>
-                    <span class="coupon-code" id="coupon-code-value" data-codigo="<?= h($CONFIG_CUPOM_CODIGO) ?>"></span>
+                    <span class="coupon-code" id="coupon-code-value" data-codigo="OBRIGADO10"></span>
                 </div>
             </div>
         </div>
@@ -1247,21 +801,21 @@ Concerteza voltarei a comprar</p>
                 <h2>Alguma dúvida sobre o seu pedido?</h2>
                 <p>Preparamos tudo com muito carinho. Se algo não estiver perfeito, ou se surgir qualquer dúvida, fale com a gente — já deixamos seu nome e o número do pedido prontos na mensagem.</p>
                 <div class="contact-block-actions">
-                    <a class="btn-whatsapp" href="<?= h($whatsappUrl) ?>" target="_blank" rel="noopener">
+                    <a class="btn-whatsapp" href="https://wa.me/553173167771" id="thanks-whatsapp-btn" target="_blank" rel="noopener">
                         <i class="fa-brands fa-whatsapp"></i> Falar no WhatsApp
                     </a>
                 </div>
                 <div class="contact-block-socials">
-                    <a href="<?= h($CONFIG_INSTAGRAM_URL) ?>" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="<?= h($CONFIG_TIKTOK_URL) ?>" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
-                    <a href="<?= h($CONFIG_PINTEREST_URL) ?>" target="_blank" rel="noopener" aria-label="Pinterest"><i class="fa-brands fa-pinterest"></i></a>
+                    <a href="https://www.instagram.com/memoriarte.design/" data-social="instagram" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://www.tiktok.com/@memoriarte.design" data-social="tiktok" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+                    <a href="https://pinterest.com/memoriartedesign" data-social="pinterest" target="_blank" rel="noopener" aria-label="Pinterest"><i class="fa-brands fa-pinterest"></i></a>
                 </div>
                 <p class="contact-block-tag">Siga a gente pra ver os bastidores de cada pedido saindo do ateliê.</p>
             </div>
         </div>
     </section>
 
-    <?php endif; ?>
+    </div>
 
     <!-- Rodapé do site principal (menu, links institucionais, newsletter,
        drawer do carrinho) removido a pedido — esta é uma landing page
@@ -1269,7 +823,7 @@ Concerteza voltarei a comprar</p>
        só com o copyright, fica logo abaixo do bloco de contato. -->
     <div class="thanks-minimal-footer">
         <div class="container">
-            <p>&copy; <?= h($anoAtual) ?> Ateliê Memoriarte. Todos os direitos reservados.</p>
+            <p>&copy; <span id="thanks-year">2026</span> Ateliê Memoriarte. Todos os direitos reservados.</p>
         </div>
     </div>
 
@@ -1281,6 +835,266 @@ Concerteza voltarei a comprar</p>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/Draggable.min.js"></script>
+    <script>
+        (function () {
+            var CONFIG = {
+                whatsappNumero: '553173167771',
+                instagramUrl: 'https://www.instagram.com/memoriarte.design/',
+                tiktokUrl: 'https://www.tiktok.com/@memoriarte.design',
+                pinterestUrl: 'https://pinterest.com/memoriartedesign',
+                cupomCodigo: 'OBRIGADO10',
+                cupomDesconto: '10% OFF'
+            };
+
+            function decodeBase64Utf8(token) {
+                if (!token) return null;
+                var normalized = String(token).replace(/-/g, '+').replace(/_/g, '/');
+                var mod = normalized.length % 4;
+                if (mod > 0) normalized += '='.repeat(4 - mod);
+                try {
+                    var binary = atob(normalized);
+                    var bytes = new Uint8Array(binary.length);
+                    for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+                    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function corEnvelopeParaCss(raw, corPadrao) {
+                corPadrao = corPadrao || '#c97c54';
+                raw = String(raw || '').trim();
+                if (!raw) return { tipo: 'solid', css: corPadrao, from: corPadrao, to: corPadrao };
+                var hexPattern = /^#?[0-9A-Fa-f]{3}$|^#?[0-9A-Fa-f]{6}$/;
+                if (raw.indexOf('-') !== -1) {
+                    var partes = raw.split('-');
+                    var de = (partes[0] || '').trim();
+                    var para = (partes[1] || '').trim();
+                    if (hexPattern.test(de) && hexPattern.test(para)) {
+                        de = '#' + de.replace(/^#/, '');
+                        para = '#' + para.replace(/^#/, '');
+                        return { tipo: 'gradient', css: 'linear-gradient(135deg, ' + de + ', ' + para + ')', from: de, to: para };
+                    }
+                    return { tipo: 'solid', css: corPadrao, from: corPadrao, to: corPadrao };
+                }
+                if (hexPattern.test(raw)) {
+                    var solido = '#' + raw.replace(/^#/, '');
+                    return { tipo: 'solid', css: solido, from: solido, to: solido };
+                }
+                return { tipo: 'solid', css: corPadrao, from: corPadrao, to: corPadrao };
+            }
+
+            function hexParaRgbComponentes(hex) {
+                hex = String(hex || '').replace(/^#/, '');
+                if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+                if (!/^[0-9A-Fa-f]{6}$/.test(hex)) hex = 'c97c54';
+                return [
+                    parseInt(hex.slice(0, 2), 16),
+                    parseInt(hex.slice(2, 4), 16),
+                    parseInt(hex.slice(4, 6), 16)
+                ].join(', ');
+            }
+
+            function crc32(str) {
+                var crc = 0 ^ (-1);
+                for (var i = 0; i < str.length; i++) {
+                    crc ^= str.charCodeAt(i);
+                    for (var j = 0; j < 8; j++) {
+                        crc = (crc >>> 1) ^ (0xEDB88320 & -(crc & 1));
+                    }
+                }
+                return (crc ^ (-1)) >>> 0;
+            }
+
+            var TEXTOS = {
+                fotoima: {
+                    label: 'Fotoímã',
+                    variacoes: [
+                        {
+                            intro: 'Suas fotos agora ganharam vida e dá para pegar nelas! Para que as suas lembranças continuem lindas e coloridas por muitos e muitos anos, veja três regrinhas simples de amor:',
+                            cards: [
+                                { icone: 'fa-solid fa-sun', titulo: 'Proteja do sol e da umidade', texto: 'O sol fica lindo nas fotos, mas no papel ele pode apagar o brilho das cores com o tempo. Guarde e coloque suas peças em um cantinho seco e longe do sol direto.' },
+                                { icone: 'fa-solid fa-box-open', titulo: 'Amor em cada detalhe', texto: 'Sua encomenda foi cortada e embalada com todo o carinho do mundo. Se algo não chegar perfeito, fale com a gente que fazemos questão de arrumar na hora!' },
+                                { icone: 'fa-brands fa-instagram', titulo: 'Mostre para o mundo', texto: 'A gente ama ver onde as suas memórias vão morar! Tire uma foto do seu cantinho, marque o Ateliê Memoriarte no Instagram e espalhe esse afeto por aí.' }
+                            ]
+                        },
+                        {
+                            intro: 'Sua história saiu da tela e virou um chamego de verdade! Peças feitas à mão pedem apenas um carinho simples para durarem a vida inteira.',
+                            cards: [
+                                { icone: 'fa-solid fa-droplet-slash', titulo: 'Carinho com o seu papel', texto: 'Procure colocar suas fotos e ímãs em um ambiente bem arejado. Evite paredes úmidas ou locais onde bata muito sol no dia a dia.' },
+                                { icone: 'fa-solid fa-headset', titulo: 'Gente cuidando de gente', texto: 'Por trás do seu pacote, existem pessoas de verdade que cuidaram de cada pedacinho. Precisou de ajuda? Nosso atendimento está sempre de portas abertas!' },
+                                { icone: 'fa-solid fa-camera', titulo: 'Seu lar com a sua cara', texto: 'Na geladeira, no painel do quarto ou no cantinho do café: poste uma foto do seu kit e inspire outras pessoas a tirarem suas fotos da tela!' }
+                            ]
+                        },
+                        {
+                            intro: 'O que antes vivia preso no celular, agora traz aconchego para a sua casa. Para guardar esse momento para sempre, guarde essas dicas rápidas:',
+                            cards: [
+                                { icone: 'fa-solid fa-sun', titulo: 'Cores vivas por mais tempo', texto: 'Para proteger suas fotos, evite molhar o papel e proteja-o do calor excessivo. Assim, o brilho de hoje continua o mesmo daqui a muitos anos.' },
+                                { icone: 'fa-regular fa-heart', titulo: 'Feito com o coração', texto: 'Aqui no ateliê, cada pedido é único. Se você não ficou 100% feliz com a sua encomenda, nos avise na hora para deixarmos tudo do jeitinho que você sonhou.' },
+                                { icone: 'fa-solid fa-gift', titulo: 'Divida essa alegria', texto: 'Grave o momento de abrir a caixinha ou tire uma foto bem bonita do seu kit. Vamos adorar ver e repostar no nosso perfil!' }
+                            ]
+                        }
+                    ]
+                },
+                ima_decorativo: {
+                    label: 'Ímãs Decorativos 3D',
+                    variacoes: [
+                        {
+                            intro: 'Esperamos de coração que você ame o seu novo kit de Ímãs Decorativos tanto quanto a gente amou fazer! Cada pecinha foi produzida à mão para deixar o seu cantinho ainda mais aconchegante.',
+                            cards: [
+                                { icone: 'fa-solid fa-images', titulo: 'Suas fotos também fora da tela', texto: 'Sabia que além de decorar, a gente também transforma as fotos do seu celular em lembranças de papel e fotoímãs cheios de afeto? Dá para juntar tudo no seu espaço!' },
+                                { icone: 'fa-solid fa-shapes', titulo: 'Monte do seu jeito', texto: 'Experimente colocar seus ímãs novos perto de fotos especiais da família e de viagens. Essa mistura deixa a decoração leve, alegre e cheia de significado.' },
+                                { icone: 'fa-solid fa-headset', titulo: 'A gente cuida de você', texto: 'Preparamos tudo com muito capricho, mas se por acaso alguma pecinha precisar de atenção, estamos aqui pertinho para te dar todo o carinho e suporte.' }
+                            ]
+                        },
+                        {
+                            intro: 'Seu kit de Ímãs Decorativos chegou para trazer cor e leveza ao seu dia a dia! E a nossa amizade está só começando...',
+                            cards: [
+                                { icone: 'fa-solid fa-images', titulo: 'Encha sua casa de fotos', texto: 'Gostou da experiência? Traga também suas memórias preferidas para o mundo real! Temos vários formatos fofos de fotos para você combinar com seus ímãs.' },
+                                { icone: 'fa-solid fa-palette', titulo: 'Um cantinho só seu', texto: 'Misture as formas e cores dos seus ímãs no mural ou na geladeira. O importante é criar um espaço onde você olhe e se sinta bem.' },
+                                { icone: 'fa-solid fa-headset', titulo: 'Sempre ao seu lado', texto: 'Cuidamos de cada detalhe com as nossas próprias mãos. Teve qualquer probleminha com a entrega? Fale com a gente que resolvemos rapidinho com você.' }
+                            ]
+                        },
+                        {
+                            intro: 'Que o seu novo kit traga aquele toque de charme e aconchego que a sua casa merece! Foi uma alegria produzir esse mimos para você.',
+                            cards: [
+                                { icone: 'fa-solid fa-camera-retro', titulo: 'Colecione momentos felizes', texto: 'O mundo real é bem mais bonito com o seu toque! Aproveite para transformar suas lembranças em fotos de verdade e encher sua casa de sorrisos.' },
+                                { icone: 'fa-solid fa-house', titulo: 'Sua casa, suas regras', texto: 'Não tem jeito certo ou errado: espalhe seus ímãs onde der mais alegria ao seu dia! O seu cantinho merece essa dose extra de carinho.' },
+                                { icone: 'fa-brands fa-whatsapp', titulo: 'Feito para te ver sorrir', texto: 'Nossa maior felicidade é saber que você sorriu ao abrir o pacote. Se precisar de qualquer ajuda, nosso WhatsApp está a um clique de distância.' }
+                            ]
+                        }
+                    ]
+                }
+            };
+
+            var params = new URLSearchParams(window.location.search);
+            var token = params.get('pedido') || '';
+            var tipoParam = (params.get('tipo') || '').trim();
+
+            var nomeCliente = '';
+            var idPedido = '';
+            var corEnvelopeRaw = '';
+            var erro = null;
+
+            if (token !== '') {
+                var decodificado = decodeBase64Utf8(token);
+                if (decodificado === null) {
+                    erro = 'Não foi possível decodificar as informações do pedido. Verifique se o link está completo e correto.';
+                } else {
+                    var partes = decodificado.split('|');
+                    nomeCliente = (partes[0] || '').trim();
+                    idPedido = (partes[1] || '').trim();
+                    corEnvelopeRaw = (partes[2] || '').trim();
+                    if (!nomeCliente) erro = 'As informações do pedido vieram incompletas.';
+                }
+            } else {
+                erro = 'Nenhum pedido foi informado na URL (parâmetro "pedido" ausente).';
+            }
+
+            var corEnvelope = corEnvelopeParaCss(corEnvelopeRaw);
+            var rootStyle = document.documentElement.style;
+            rootStyle.setProperty('--cor-envelope', corEnvelope.css);
+            rootStyle.setProperty('--cor-envelope-solid', corEnvelope.from);
+            rootStyle.setProperty('--cor-envelope-rgb', hexParaRgbComponentes(corEnvelope.from));
+
+            window.__MM_THANKS_STATE__ = { corEnvelopeFrom: corEnvelope.from };
+
+            var whatsappMensagem = 'Olá! Meu nome é ' + nomeCliente + ' e meu pedido é o #' + idPedido + '. Vim através da página de agradecimento e gostaria de falar com vocês.';
+            var whatsappUrl = 'https://wa.me/' + CONFIG.whatsappNumero.replace(/\D/g, '') + '?text=' + encodeURIComponent(whatsappMensagem);
+
+            var tipoConfig = TEXTOS[tipoParam] || TEXTOS.fotoima;
+            var variacoes = tipoConfig.variacoes;
+            var conteudo = variacoes[crc32(String(idPedido)) % variacoes.length];
+
+            var mesesPtBr = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+            var hoje = new Date();
+            var ultimoDiaMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate();
+            var cupomValidadeTexto = ultimoDiaMes + ' de ' + mesesPtBr[hoje.getMonth()] + ' de ' + hoje.getFullYear();
+
+            var titulosCupom = [
+                'Um presente do nosso coração para o seu',
+                'Um mimo pra sua próxima compra'
+            ];
+            var tituloCupom = titulosCupom[crc32(String(idPedido) + '-cupom') % titulosCupom.length];
+
+            document.addEventListener('DOMContentLoaded', function () {
+                var heading = document.getElementById('thanks-heading');
+                var subtitle = document.getElementById('thanks-subtitle');
+                var chip = document.getElementById('thanks-chip');
+                var chipText = document.getElementById('thanks-chip-text');
+                var mainSections = document.getElementById('thanks-main-sections');
+
+                if (erro) {
+                    if (heading) heading.textContent = 'Puxa, deu um pequeno desencontro...';
+                    if (subtitle) {
+                        subtitle.textContent = erro + ' — Mas não se preocupe! É só mandar uma mensagem para a gente no ';
+                        var waInline = document.createElement('a');
+                        waInline.href = whatsappUrl;
+                        waInline.target = '_blank';
+                        waInline.rel = 'noopener';
+                        var strong = document.createElement('strong');
+                        strong.textContent = 'WhatsApp';
+                        waInline.appendChild(strong);
+                        subtitle.appendChild(waInline);
+                        subtitle.appendChild(document.createTextNode(' que resolvemos tudo num instante para você com o maior carinho.'));
+                    }
+                    if (mainSections) mainSections.style.display = 'none';
+                } else {
+                    var primeiroNome = nomeCliente.trim().split(/\s+/)[0] || nomeCliente;
+                    if (heading) heading.textContent = 'Que alegria ter você aqui, ' + primeiroNome + '!';
+                    if (subtitle) {
+                        subtitle.textContent = 'Muito obrigado por deixar a gente fazer parte da sua vida! Preparamos o seu pedido com todo o amor do mundo para que as suas lembranças saiam do celular e encham o seu lar de carinho. Separamos aqui embaixo umas dicas bem simples de cuidado e um presente feito especialmente para você.';
+                    }
+                    if (chip && chipText) {
+                        chipText.textContent = 'Pedido #' + idPedido + (tipoConfig.label ? ' · ' + tipoConfig.label : '');
+                        chip.style.display = '';
+                    }
+
+                    var careIntro = document.getElementById('thanks-care-intro');
+                    if (careIntro) careIntro.textContent = conteudo.intro;
+
+                    var careCards = document.getElementById('thanks-care-cards');
+                    if (careCards) {
+                        careCards.textContent = '';
+                        conteudo.cards.forEach(function (card) {
+                            var el = document.createElement('div');
+                            el.className = 'info-card';
+                            var iconWrap = document.createElement('div');
+                            iconWrap.className = 'info-card-icon';
+                            var iconEl = document.createElement('i');
+                            iconEl.className = card.icone;
+                            iconWrap.appendChild(iconEl);
+                            var h3 = document.createElement('h3');
+                            h3.textContent = card.titulo;
+                            var p = document.createElement('p');
+                            p.textContent = card.texto;
+                            el.append(iconWrap, h3, p);
+                            careCards.appendChild(el);
+                        });
+                    }
+
+                    var couponTitle = document.getElementById('thanks-coupon-title');
+                    if (couponTitle) couponTitle.textContent = tituloCupom;
+                    var couponDiscount = document.getElementById('thanks-coupon-discount');
+                    if (couponDiscount) couponDiscount.textContent = CONFIG.cupomDesconto + ' no seu próximo pedido';
+                    var couponExpiry = document.getElementById('thanks-coupon-expiry');
+                    if (couponExpiry) couponExpiry.textContent = '⏱️ Válido até ' + cupomValidadeTexto;
+                    var couponCode = document.getElementById('coupon-code-value');
+                    if (couponCode) couponCode.setAttribute('data-codigo', CONFIG.cupomCodigo);
+                }
+
+                var waBtn = document.getElementById('thanks-whatsapp-btn');
+                if (waBtn) waBtn.href = whatsappUrl;
+
+                document.querySelectorAll('[data-social="instagram"]').forEach(function (a) { a.href = CONFIG.instagramUrl; });
+                document.querySelectorAll('[data-social="tiktok"]').forEach(function (a) { a.href = CONFIG.tiktokUrl; });
+                document.querySelectorAll('[data-social="pinterest"]').forEach(function (a) { a.href = CONFIG.pinterestUrl; });
+
+                var yearEl = document.getElementById('thanks-year');
+                if (yearEl) yearEl.textContent = String(hoje.getFullYear());
+            });
+        })();
+    </script>
     <script src="./js/common.js"></script>
     <script>
         // ==========================================================================
@@ -1324,7 +1138,7 @@ Concerteza voltarei a comprar</p>
                 particlesJS('particles-js', {
                     particles: {
                         number: { value: 30, density: { enable: true, value_area: 800 } },
-                        color: { value: '<?= addslashes($corEnvelope['from']) ?>' },
+                        color: { value: (window.__MM_THANKS_STATE__ && window.__MM_THANKS_STATE__.corEnvelopeFrom) || '#c97c54' },
                         shape: { type: 'circle' },
                         opacity: {
                             value: 0.28,
