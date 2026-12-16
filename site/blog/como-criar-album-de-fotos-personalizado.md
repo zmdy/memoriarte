@@ -15,7 +15,7 @@ cta_titulo: Seu álbum *feito à mão,* do seu jeito.
 cta_texto: Transforme suas fotos em um álbum artesanal, com páginas de alta gramatura e acabamento pensado para durar.
 cta_botao: Conhecer os álbuns
 cta_link: produtos
-cta_icone: fa-solid fa-book-open
+cta_icone: ai ai-book-open
 ---
 
 Você acorda, olha para o celular e já começa o turbilhão do dia a dia. Enquanto o tempo parece voar, os momentos mais preciosos da vida correm o risco de virar apenas arquivos acumulados na nuvem ou stories esquecidos após 24 horas.

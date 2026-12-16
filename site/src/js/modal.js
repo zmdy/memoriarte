@@ -30,7 +30,7 @@ export function createModal({ id, size = 'md', label, labelledby, className = ''
     <div class="modal-box modal-box--${size} ${className}">
       <div class="modal-body">${html}</div>
       <button type="button" class="modal-close-corner" data-modal-close aria-label="Fechar">
-        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        <i class="ai ai-cross" aria-hidden="true"></i>
       </button>
     </div>`;
 

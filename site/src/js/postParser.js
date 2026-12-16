@@ -79,7 +79,7 @@ export function parsePost(raw, slug) {
       texto: meta.cta_texto || 'Dê vida às fotografias do seu celular com peças artesanais feitas para a sua casa.',
       botao: meta.cta_botao || 'Ver nossos produtos',
       link: meta.cta_link || 'produtos',
-      icone: meta.cta_icone || 'fa-regular fa-images'
+      icone: meta.cta_icone || 'ai ai-image'
     }
   };
 }
@@ -118,7 +118,7 @@ export function renderPostBody(conteudo) {
       const soLink = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(bloco);
       if (soLink) {
         const externo = /^https?:/.test(soLink[2]);
-        return `<p class="post-download"><a class="btn btn-primary" href="${escapeAttr(soLink[2])}"${externo ? ' target="_blank" rel="noopener noreferrer"' : ''} download><i class="fa-solid fa-download" aria-hidden="true"></i> ${soLink[1]}</a></p>`;
+        return `<p class="post-download"><a class="btn btn-primary" href="${escapeAttr(soLink[2])}"${externo ? ' target="_blank" rel="noopener noreferrer"' : ''} download><i class="ai ai-download" aria-hidden="true"></i> ${soLink[1]}</a></p>`;
       }
       return `<p>${inline(bloco)}</p>`;
     })

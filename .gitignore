@@ -3,6 +3,7 @@ Thumbs.db
 node_modules/
 .gemini/
 .agents/
+.agent/
 .vscode/
 xhtml/
 dist/

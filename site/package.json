@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "devDependencies": {
+    "@iconify-json/akar-icons": "^1.2.7",
     "vite": "^5.4.0"
   }
 }

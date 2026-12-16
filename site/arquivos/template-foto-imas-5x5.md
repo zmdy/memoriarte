@@ -14,7 +14,7 @@ cta_titulo: Mais arquivos *para o seu ateliê.*
 cta_texto: Gabaritos e templates gratuitos para produzir foto-ímãs, polaroids e álbuns.
 cta_botao: Ver todos os arquivos
 cta_link: arquivos
-cta_icone: fa-regular fa-images
+cta_icone: ai ai-image
 ---
 
 *Arquivo de exemplo: troque este texto, a imagem e o link de download pelos do seu arquivo.*

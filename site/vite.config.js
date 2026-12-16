@@ -41,11 +41,63 @@ function generateProductCardHtml(p) {
             <strong>${p.preco_formatado}</strong>
           </div>
           <span class="product-card-btn">
-            Ver mais <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            Ver mais <i class="ai ai-arrow-right" aria-hidden="true"></i>
           </span>
         </div>
       </div>
     </a>`;
+}
+
+// Função auxiliar para cards da Home no padrão Ecommex (fashion-card)
+function generateFashionCardHtml(p) {
+  const badgeHtml = p.badge
+    ? `<span class="fashion-card__badge position-absolute rounded-pill bg-orange-600 text-white">${p.badge}</span>`
+    : (p.desconto_pct ? `<span class="fashion-card__badge position-absolute rounded-pill bg-orange-600 text-white">-${p.desconto_pct}%</span>` : '');
+  const waText = encodeURIComponent(`Olá! Gostaria de pedir o produto ${p.nome}.`);
+
+  return `
+    <div class="fashion-card fashion-card--furniture fashion-card--jewel" data-id="${p.id}">
+      <div class="fashion-card__thumb position-relative overflow-hidden tw-rounded-xl bg-slate-25">
+        <a href="produtos/${p.slug}" class="d-block w-100 h-100" aria-label="Ver detalhes de ${p.nome}">
+          <img src="${p.imagem}" alt="${p.nome}" class="w-100 h-100 object-fit-cover" loading="lazy">
+        </a>
+        ${badgeHtml}
+        <div class="fashion-card__actions position-absolute d-flex flex-column">
+          <a href="produtos/${p.slug}" class="fashion-card__action" aria-label="Ver detalhes de ${p.nome}"><i class="ai ai-eye-open"></i></a>
+          <a href="https://wa.me/553173167771?text=${waText}" class="fashion-card__action header-wa-link" target="_blank" rel="noopener noreferrer" aria-label="Pedir ${p.nome} no WhatsApp"><i class="ai ai-whatsapp-fill"></i></a>
+        </div>
+        <a href="produtos/${p.slug}" class="fashion-card__cart position-absolute d-inline-flex align-items-center justify-content-center tw-gap-2 bg-white rounded-pill text-main-600 font-heading fw-semibold">
+          <i class="ai ai-eye-open tw-text-base"></i>
+          Ver Detalhes
+        </a>
+      </div>
+      <div class="fashion-card__body text-center">
+        <h2 class="fashion-card__name fw-semibold text-slate-800 line-clamp-1 h3">
+          <a href="produtos/${p.slug}" class="hover-text-main-600">${p.nome}</a>
+        </h2>
+        <div class="d-flex align-items-center justify-content-center tw-gap-1">
+          <span class="fashion-card__stars d-flex align-items-center text-yellow-600" role="img" aria-label="Avaliação 5.0">
+            <i class="ai ai-star"></i>
+            <i class="ai ai-star"></i>
+            <i class="ai ai-star"></i>
+            <i class="ai ai-star"></i>
+            <i class="ai ai-star"></i>
+          </span>
+          <span class="fashion-card__count text-slate-600">(${p.reviews_count || 82})</span>
+        </div>
+        <div class="fashion-card__meta d-flex align-items-center justify-content-center">
+          <span class="d-inline-flex align-items-center tw-gap-2 text-slate-800">
+            <span class="fashion-card__stock bg-green-600"></span>
+            Em estoque
+          </span>
+          <span class="fashion-card__dot"></span>
+          <span class="d-inline-flex align-items-baseline tw-gap-1">
+            ${p.precos?.preco_original ? `<del class="text-slate-500">${p.precos.preco_original}</del>` : ''}
+            <span class="text-orange-600 fw-bold price-val">${p.preco_formatado}</span>
+          </span>
+        </div>
+      </div>
+    </div>`;
 }
 
 // Função auxiliar que gera o HTML do card do post idêntico ao JS do cliente com URL amigável
@@ -64,11 +116,11 @@ function memoriarteStaticBuildPlugin() {
 
       let output = html;
 
-      // 1. Renderiza produtos na Home
+      // 1. Renderiza produtos na Home com o mesmo card padrão da página de Produtos
       if (output.includes('id="home-products-grid"')) {
         const homeCards = produtos.slice(0, 6).map(generateProductCardHtml).join('\n');
         output = output.replace(
-          /(<div id="home-products-grid"[^>]*>)[\s\S]*?(<\/div>)/,
+          /(<div [^>]*id="home-products-grid"[^>]*>)[\s\S]*?(<\/div>)/,
           `$1\n${homeCards}\n$2`
         );
       }
@@ -77,7 +129,7 @@ function memoriarteStaticBuildPlugin() {
       if (output.includes('id="produtos-grid"')) {
         const allCards = produtos.map(generateProductCardHtml).join('\n');
         output = output.replace(
-          /(<div id="produtos-grid"[^>]*>)[\s\S]*?(<\/div>)/,
+          /(<div [^>]*id="produtos-grid"[^>]*>)[\s\S]*?(<\/div>)/,
           `$1\n${allCards}\n$2`
         );
       }

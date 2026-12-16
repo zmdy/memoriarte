@@ -8,8 +8,8 @@ const img = post => post.imagem
   : '';
 
 const meta = post => `
-  <span><i class="fa-regular fa-clock" aria-hidden="true"></i> ${post.leitura_min} min de leitura</span>
-  <span><i class="fa-regular fa-calendar" aria-hidden="true"></i> <time datetime="${post.data}">${post.data_formatada}</time></span>`;
+  <span><i class="ai ai-clock" aria-hidden="true"></i> ${post.leitura_min} min de leitura</span>
+  <span><i class="ai ai-calendar" aria-hidden="true"></i> <time datetime="${post.data}">${post.data_formatada}</time></span>`;
 
 /** Card com imagem de fundo. `large` mostra resumo e "Ler artigo". */
 function buildFeatureCard(post, large) {
@@ -21,7 +21,7 @@ function buildFeatureCard(post, large) {
         <h3 class="feature-card-title">${post.titulo}</h3>
         ${large
           ? `<p class="feature-card-excerpt">${post.resumo}</p>
-        <span class="feature-card-more">Ler artigo <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>`
+        <span class="feature-card-more">Ler artigo <i class="ai ai-arrow-right" aria-hidden="true"></i></span>`
           : `<div class="feature-card-meta">${meta(post)}</div>`}
       </div>
     </a>`;
@@ -55,7 +55,7 @@ export function buildBlogCard(post) {
 
 /** Card de um arquivo gratuito (grid masonry de /arquivos). */
 export function buildArquivoCard(post) {
-  const formato = post.formato ? `<span><i class="fa-regular fa-file" aria-hidden="true"></i> ${post.formato}</span>` : '';
+  const formato = post.formato ? `<span><i class="ai ai-file" aria-hidden="true"></i> ${post.formato}</span>` : '';
   return `
     <article class="blog-card arquivo-card">
       <a class="blog-card-img" href="arquivos/${post.slug}" tabindex="-1" aria-hidden="true">
@@ -65,7 +65,7 @@ export function buildArquivoCard(post) {
       <div class="blog-card-body">
         <h3 class="blog-card-title"><a href="arquivos/${post.slug}">${post.titulo}</a></h3>
         <p class="blog-card-excerpt">${post.resumo}</p>
-        <div class="blog-card-meta">${formato}<span><i class="fa-regular fa-calendar" aria-hidden="true"></i> <time datetime="${post.data}">${post.data_formatada}</time></span></div>
+        <div class="blog-card-meta">${formato}<span><i class="ai ai-calendar" aria-hidden="true"></i> <time datetime="${post.data}">${post.data_formatada}</time></span></div>
       </div>
     </article>`;
 }

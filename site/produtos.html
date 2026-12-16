@@ -13,27 +13,26 @@
   <!-- Barra de progresso na parte superior do site (header) -->
   <!-- partial:scroll-progress -->
 
-  <!-- ══════════════════════════════════════════════════════
-       HEADER STICKY & NAVEGAÇÃO (IDÊNTICO A HOME1.HTML)
-  ══════════════════════════════════════════════════════ -->
   <!-- partial:header -->
 
   <main>
 
     <!-- ══════════════════════════════════════════════════════
-         PAGE HERO
+         BANNER DO CABEÇALHO COM IMAGEM PRÓPRIA
     ══════════════════════════════════════════════════════ -->
-    <section class="page-hero page-hero--produtos" aria-label="Cabeçalho da página de produtos">
-      <div class="container" style="text-align: center;">
-        <p class="tag-pill tag-pill-header reveal"><i class="fh fh-pictures-folder-memories" aria-hidden="true"></i> Nossas Coleções</p>
-        <h1 class="section-title reveal" style="max-width: 740px; margin: 16px auto;">
-          Peças exclusivas feitas para <span class="accent-text">eternizar</span> seus melhores momentos
-        </h1>
-        <p class="section-subtitle reveal" style="margin: 0 auto;">
-          Clique em qualquer produto para conferir detalhes, adicionar ao carrinho ou fazer seu pedido diretamente pelo WhatsApp com atendimento afetivo.
-        </p>
+    <div class="dz-bnr-inr bg-secondary overlay-black-light dz-bnr-inr-md" style="background-image:url('assets/header/header_produtos.webp');">
+      <div class="container">
+        <div class="dz-bnr-inr-entry text-center">
+          <h1>Nossos Produtos</h1>
+          <nav aria-label="breadcrumb" class="breadcrumb-row">
+            <ul class="breadcrumb justify-content-center">
+              <li class="breadcrumb-item"><a href="./">Início</a></li>
+              <li class="breadcrumb-item active">Produtos</li>
+            </ul>
+          </nav>
+        </div>
       </div>
-    </section>
+    </div>
 
     <!-- ══════════════════════════════════════════════════════
          FILTROS POR CATEGORIA & GRADE DE PRODUTOS
@@ -65,7 +64,7 @@
     ══════════════════════════════════════════════════════ -->
     <section class="section-py" style="background: var(--bg-card); border-top: 1px solid var(--border-color);" aria-label="Arquivos digitais para profissionais">
       <div class="container" style="max-width: 800px; text-align: center;">
-        <p class="tag-pill reveal" style="margin: 0 auto 16px;"><i class="fh fh-store-factory" aria-hidden="true"></i> Para gráficas, papelarias e ateliês</p>
+        <p class="tag-pill reveal" style="margin: 0 auto 16px;"><i class="ai ai-shipping-box-02" aria-hidden="true"></i> Para gráficas, papelarias e ateliês</p>
         <h2 class="section-title reveal">Arquivos digitais prontos para você criar, produzir e vender mais</h2>
         <p class="section-subtitle reveal" style="margin: 0 auto 28px;">
           Dê mais agilidade à sua produção com nossa coleção de arquivos digitais, templates, gabaritos e ilustrações em alta resolução.
@@ -73,7 +72,7 @@
         </p>
         <a href="{{contato.whatsapp_url}}?text=Olá!%20Gostaria%20de%20conhecer%20os%20kits%20digitais%20para%20gráficas."
            target="_blank" rel="noopener noreferrer" class="btn btn-primary reveal">
-          Conheça nossos kits digitais <i class="fa-solid fa-arrow-right"></i>
+          Conheça nossos kits digitais <i class="ai ai-arrow-right"></i>
         </a>
       </div>
     </section>

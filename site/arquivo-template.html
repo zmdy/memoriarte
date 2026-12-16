@@ -27,19 +27,21 @@
 
   <main>
 
-    <section class="page-hero post-hero" style="background-image: linear-gradient(135deg, color-mix(in srgb, var(--bg-card) 90%, transparent), color-mix(in srgb, var(--bg-card) 90%, transparent)), url('{{imagem}}')" aria-label="Título do arquivo">
+    <!-- Banner Medium Pixio -->
+    <div class="dz-bnr-inr bg-secondary overlay-black-light dz-bnr-inr-md" style="background-image:url('{{imagem}}');">
       <div class="container">
-
-        <a href="arquivos" class="post-back" aria-label="Voltar para os arquivos gratuitos">
-          <i class="fa-solid fa-arrow-left"></i> Voltar para os arquivos
-        </a>
-
-        <p class="tag-pill tag-pill-header"><i class="fh fh-pictures-folder-memories" aria-hidden="true"></i> Arquivos gratuitos</p>
-        <h1 class="post-hero-title">{{titulo_html}}</h1>
-        <p class="section-subtitle post-hero-subtitle">{{resumo}}</p>
-
+        <div class="dz-bnr-inr-entry text-center">
+          <h1>{{titulo_html}}</h1>
+          <nav aria-label="breadcrumb" class="breadcrumb-row">
+            <ul class="breadcrumb justify-content-center">
+              <li class="breadcrumb-item"><a href="./">Início</a></li>
+              <li class="breadcrumb-item"><a href="arquivos">Arquivos</a></li>
+              <li class="breadcrumb-item active">{{categoria}}</li>
+            </ul>
+          </nav>
+        </div>
       </div>
-    </section>
+    </div>
 
     <article class="container post-body" aria-label="Detalhes do arquivo">
 
@@ -48,7 +50,7 @@
       <div class="post-meta" aria-label="Informações do arquivo">
         <span class="tag-pill tag-pill--blue">{{categoria}}</span>
         {{meta_extra}}
-        <span><i class="fa-regular fa-calendar" aria-hidden="true"></i> <time datetime="{{data}}">{{data_formatada}}</time></span>
+        <span><i class="ai ai-calendar" aria-hidden="true"></i> <time datetime="{{data}}">{{data_formatada}}</time></span>
       </div>
 
       <div class="post-body-content">

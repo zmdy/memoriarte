@@ -36,7 +36,7 @@ function renderCta(cta) {
           <h3 class="post-cta-title">${titulo}</h3>
           <p>${escapeHtml(cta.texto)}</p>
         </div>
-        <a href="${escapeHtml(link)}" class="btn btn-primary"${externo ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escapeHtml(cta.botao)} <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="${escapeHtml(link)}" class="btn btn-primary"${externo ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escapeHtml(cta.botao)} <i class="ai ai-arrow-right"></i></a>
       </aside>`;
 }
 
@@ -73,8 +73,8 @@ export function renderPostPage(template, post, relatedHtml, section = BLOG_SECTI
     seo_head: seoHead,
     titulo_html: tituloHtml,
     meta_extra: [
-      post.formato && `<span><i class="fa-regular fa-file" aria-hidden="true"></i> ${escapeHtml(post.formato)}</span>`,
-      post.tamanho && `<span><i class="fa-solid fa-weight-hanging" aria-hidden="true"></i> ${escapeHtml(post.tamanho)}</span>`
+      post.formato && `<span><i class="ai ai-file" aria-hidden="true"></i> ${escapeHtml(post.formato)}</span>`,
+      post.tamanho && `<span><i class="ai ai-shipping-box-01" aria-hidden="true"></i> ${escapeHtml(post.tamanho)}</span>`
     ].filter(Boolean).join('\n        '),
     capa,
     cta: renderCta(post.cta),

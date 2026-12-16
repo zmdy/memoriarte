@@ -27,19 +27,23 @@
 
   <main>
 
-    <section class="page-hero post-hero" style="background-image: linear-gradient(135deg, color-mix(in srgb, var(--bg-card) 90%, transparent), color-mix(in srgb, var(--bg-card) 90%, transparent)), url('{{imagem}}')" aria-label="Cabeçalho do produto">
+    <!-- ══════════════════════════════════════════════════════
+         BANNER DO CABEÇALHO COM IMAGEM PRÓPRIA DO PRODUTO
+    ══════════════════════════════════════════════════════ -->
+    <div class="dz-bnr-inr bg-secondary overlay-black-light dz-bnr-inr-md" style="background-image:url('{{imagem}}');">
       <div class="container">
-
-        <a href="produtos" class="post-back" aria-label="Voltar para a página de produtos">
-          <i class="fa-solid fa-arrow-left"></i> Voltar para os produtos
-        </a>
-
-        <p class="tag-pill tag-pill-header"><i class="fh fh-pictures-folder-memories" aria-hidden="true"></i> {{categoria}}</p>
-        <h1 class="post-hero-title">{{nome_html}}</h1>
-        <p class="section-subtitle post-hero-subtitle">{{descricao_curta}}</p>
-
+        <div class="dz-bnr-inr-entry text-center">
+          <h1>{{nome_html}}</h1>
+          <nav aria-label="breadcrumb" class="breadcrumb-row">
+            <ul class="breadcrumb justify-content-center">
+              <li class="breadcrumb-item"><a href="./">Início</a></li>
+              <li class="breadcrumb-item"><a href="produtos">Produtos</a></li>
+              <li class="breadcrumb-item active">{{nome}}</li>
+            </ul>
+          </nav>
+        </div>
       </div>
-    </section>
+    </div>
 
     <section class="produto-section" aria-label="Detalhes e compra de {{nome}}">
       <div class="container">
@@ -53,21 +57,21 @@
       <div class="container">
         <div class="destaques-produto-grid">
           <div class="destaque-produto">
-            <div class="destaque-produto-icone"><i class="fa-solid fa-truck" aria-hidden="true"></i></div>
+            <div class="destaque-produto-icone"><i class="ai ai-truck" aria-hidden="true"></i></div>
             <div class="destaque-produto-texto">
               <h4>Envio para todo o Brasil</h4>
               <p>Com carinho e segurança</p>
             </div>
           </div>
           <div class="destaque-produto">
-            <div class="destaque-produto-icone"><i class="fa-regular fa-credit-card" aria-hidden="true"></i></div>
+            <div class="destaque-produto-icone"><i class="ai ai-credit-card" aria-hidden="true"></i></div>
             <div class="destaque-produto-texto">
               <h4>Pagamento seguro</h4>
               <p>Opções confirmadas via WhatsApp</p>
             </div>
           </div>
           <div class="destaque-produto">
-            <div class="destaque-produto-icone"><i class="fa-solid fa-headset" aria-hidden="true"></i></div>
+            <div class="destaque-produto-icone"><i class="ai ai-headphone" aria-hidden="true"></i></div>
             <div class="destaque-produto-texto">
               <h4>Atendimento personalizado</h4>
               <p>Alinhamos cada detalhe com você</p>
@@ -81,7 +85,7 @@
       <div class="container">
 
         <div class="products-header">
-          <p class="tag-pill tag-pill--blue"><i class="fh fh-pictures-folder-memories" aria-hidden="true"></i> Combina com</p>
+          <p class="tag-pill tag-pill--blue"><i class="ai ai-image" aria-hidden="true"></i> Combina com</p>
           <h2 class="section-title" style="margin-top: 12px;">
             Produtos <span class="accent-text">associados</span>
           </h2>
@@ -101,7 +105,7 @@
 
   <!-- partial:footer -->
 
-  <script type="module" src="/src/js/pageProduto.js"></script>
+  <script type="module" src="src/js/pageProduto.js"></script>
 
 </body>
 </html>

@@ -25,11 +25,11 @@ export const whatsappUrl = (contato, mensagem = '') =>
 export const enderecoTexto = c => [c.endereco.cidade, c.endereco.estado].filter(Boolean).join(' - ');
 
 const REDES = {
-  instagram: ['Instagram', 'fa-brands fa-instagram'],
-  facebook: ['Facebook', 'fa-brands fa-facebook'],
-  tiktok: ['TikTok', 'fa-brands fa-tiktok'],
-  pinterest: ['Pinterest', 'fa-brands fa-pinterest'],
-  youtube: ['YouTube', 'fa-brands fa-youtube']
+  instagram: ['Instagram', 'ai ai-instagram-fill'],
+  facebook: ['Facebook', 'ai ai-facebook-fill'],
+  tiktok: ['TikTok', 'ai ai-tiktok-fill'],
+  pinterest: ['Pinterest', 'ai ai-pinterest-fill'],
+  youtube: ['YouTube', 'ai ai-youtube-fill']
 };
 
 // Sempre aparecem no rodapé (link "#" enquanto a URL em contato.json estiver vazia); as demais só se preenchidas.
@@ -44,7 +44,7 @@ export function redesHtml(contato) {
       const alvo = url ? ` href="${esc(url)}" target="_blank" rel="noopener noreferrer"` : ' href="#"';
       return `<a${alvo} class="social-icon" aria-label="${nome}"><i class="${icone}"></i></a>`;
     });
-  links.push(`<a href="${esc(whatsappUrl(contato))}" class="social-icon" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i></a>`);
+  links.push(`<a href="${esc(whatsappUrl(contato))}" class="social-icon" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer"><i class="ai ai-whatsapp-fill"></i></a>`);
   return links.join('\n            ');
 }
 
@@ -67,7 +67,7 @@ export function tokens() {
     'contato.endereco': enderecoTexto(contato),
     'contato.horario': contato.horario_atendimento,
     'contato.email_item': contato.email
-      ? `<li><a href="mailto:${esc(contato.email)}"><i class="fa-regular fa-envelope"></i> ${esc(contato.email)}</a></li>`
+      ? `<li><a href="mailto:${esc(contato.email)}"><i class="ai ai-envelope"></i> ${esc(contato.email)}</a></li>`
       : '',
     'contato.redes_html': redesHtml(contato)
   };

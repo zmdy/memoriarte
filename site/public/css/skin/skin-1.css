@@ -1,0 +1,53 @@
+:root{
+	/* Memoriarte Brand Colors */
+	--primary: #c97c54;
+	--primary-hover: #b86b43;
+	--primary-dark: #653e2a;
+	
+	--secondary: #26282a;
+	--secondary-hover: #1f1a17;
+	--secondary-light: #f5efe6;
+	--title: #26282a;
+	--bg-light: #fdfcfb;
+	--light-dark: #f5efe6;
+	--theme-text-color: #26282a;
+	--dark: #26282a;
+	--dark-light: #faf2ee;
+	
+	/* Memoriarte Tokens */
+	--accent: #c97c54;
+	--accent-hover: #b86b43;
+	--accent-light: #e9cbbb;
+	--accent-lighter: #faf2ee;
+	--accent-dark: #653e2a;
+	--accent-darker: #281911;
+	--accent-teal: #0a8fa8;
+	--accent-cyan: #0ad9ff;
+	--accent-wa: #25D366;
+	--bg-card: #f5efe6;
+	--bg-card-deep: #ede3d5;
+	--text-main: #26282a;
+	--text-muted: #696d71;
+	--border-color: rgba(38, 40, 42, 0.12);
+
+	/* Typography */
+	--font-body: 'Parkinsans', system-ui, -apple-system, sans-serif;
+	--font-family-base: 'Parkinsans', system-ui, -apple-system, sans-serif;
+	--font-title: 'Parkinsans', sans-serif;
+	--font-accent: 'Fraunces', Georgia, serif;
+	
+	/* Primary RGBA */
+	--rgba-primary-1: rgba(201, 124, 84, 0.1);
+	--rgba-primary-2: rgba(201, 124, 84, 0.2);
+	--rgba-primary-3: rgba(201, 124, 84, 0.3);
+	--rgba-primary-4: rgba(201, 124, 84, 0.4);
+	--rgba-primary-5: rgba(201, 124, 84, 0.5);
+	--rgba-primary-6: rgba(201, 124, 84, 0.6);
+	--rgba-primary-7: rgba(201, 124, 84, 0.7);
+	--rgba-primary-8: rgba(201, 124, 84, 0.8);
+	--rgba-primary-9: rgba(201, 124, 84, 0.9);
+	
+	/* Gradient */
+	--gradient1: linear-gradient(307deg, #f5efe6 1.9%, #faf2ee 67.57%);
+	--gradient2: linear-gradient(307deg, #f5efe6 1.9%, #e9cbbb 85.96%);
+}

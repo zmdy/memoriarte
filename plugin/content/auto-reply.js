@@ -10,7 +10,9 @@
   let enabled = true;
   let geminiEnabled = true;
   let geminiKeySet = false;
+  let delaySec = 3;
   const FILLED_FLAG = 'data-mm-filled';
+  const PAGE_PATH = '/portal/settings/shop/rating';
 
   const messages = {
     5: [
@@ -170,6 +172,7 @@
   }
 
   async function generateInto(modal, textarea, ui) {
+    modal._mmFillState = 'generating';
     const review = collectReview(modal);
     ui.regenerate.disabled = true;
     ui.status.style.color = '#6b5744';
@@ -184,6 +187,7 @@
       ui.status.textContent = (err.message || 'Falha ao gerar') + ' — mantida a mensagem do banco.';
     } finally {
       ui.regenerate.disabled = false;
+      modal._mmFillState = 'done';
     }
   }
 
@@ -199,21 +203,256 @@
     if (geminiEnabled && geminiKeySet) {
       const ui = buildAiBar(textarea);
       ui.regenerate.addEventListener('click', () => generateInto(modal, textarea, ui));
-      generateInto(modal, textarea, ui);
+      modal._mmFillState = 'generating';
+      modal._mmFillPromise = generateInto(modal, textarea, ui);
+    } else {
+      modal._mmFillState = 'done';
+      modal._mmFillPromise = Promise.resolve();
     }
     return true;
   }
   function checkForModal(root) {
     if (!enabled) return;
-    const forms = root.querySelectorAll ? root.querySelectorAll('form[data-testid="reply-modal"]') : [];
-    forms.forEach((form) => {
+    const list = [];
+    if (root.matches && root.matches('form[data-testid="reply-modal"]')) list.push(root);
+    if (root.querySelectorAll) list.push(...root.querySelectorAll('form[data-testid="reply-modal"]'));
+    list.forEach((form) => {
       const modal = form.closest('.eds-react-modal__box') || form;
       if (modal.getAttribute(FILLED_FLAG)) return;
       fillModal(modal);
     });
   }
 
+  // ───────────────────────── Painel Flutuante & Lote Automático ─────────────────────────
+
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  let panel = null;
+  let batchRunning = false;
+  let batchStopRequested = false;
+
+  function isRatingPage() {
+    return location.pathname.includes(PAGE_PATH);
+  }
+
+  function findPendingReplyButtons() {
+    const byTestId = Array.from(document.querySelectorAll('button[data-testid="reply-button"]'));
+    const candidates = byTestId.length
+      ? byTestId
+      : Array.from(document.querySelectorAll('button')).filter((b) => /^responder$/i.test(safeText(b)));
+    return candidates.filter((btn) => {
+      if (btn.disabled || btn.getAttribute('aria-disabled') === 'true') return false;
+      if (btn.offsetParent === null) return false;
+      const label = safeText(btn);
+      if (/visualizar|editar|ver resposta/i.test(label)) return false;
+      return true;
+    });
+  }
+
+  function findSubmitButton(modal) {
+    const form = modal.matches('form') ? modal : modal.querySelector('form[data-testid="reply-modal"]') || modal.querySelector('form');
+    const root = form || modal;
+    const byType = root.querySelector('button[type="submit"]:not([disabled])');
+    if (byType) return byType;
+    const buttons = Array.from(modal.querySelectorAll('button:not([disabled])'));
+    return buttons.find((b) => !/cancelar|fechar|gerar com ia/i.test(safeText(b)) && /enviar|responder|confirmar|submit|reply/i.test(safeText(b))) || null;
+  }
+
+  async function waitForModal(timeoutMs = 5000) {
+    const start = Date.now();
+    while (Date.now() - start < timeoutMs) {
+      if (batchStopRequested) return null;
+      const form = document.querySelector('form[data-testid="reply-modal"]');
+      if (form && form.querySelector('textarea[name="comment"]')) {
+        return form.closest('.eds-react-modal__box') || form;
+      }
+      await sleep(120);
+    }
+    return null;
+  }
+
+  async function waitForModalClose(timeoutMs = 8000) {
+    const start = Date.now();
+    while (Date.now() - start < timeoutMs) {
+      if (!document.querySelector('form[data-testid="reply-modal"]')) return true;
+      await sleep(150);
+    }
+    return false;
+  }
+
+  function setStatus(text, color) {
+    if (!panel) return;
+    const st = panel.querySelector('.mm-ar-status');
+    if (!st) return;
+    st.textContent = text || '';
+    st.style.color = color || '#6b5744';
+  }
+
+  function updatePanelCount() {
+    if (!panel) return;
+    const badge = panel.querySelector('.mm-ar-count');
+    const runBtn = panel.querySelector('.mm-ar-run');
+    const count = findPendingReplyButtons().length;
+    if (badge) badge.textContent = count === 1 ? '1 pendente' : count + ' pendentes';
+    if (runBtn && !batchRunning) {
+      runBtn.disabled = count === 0;
+      runBtn.style.opacity = count === 0 ? '0.55' : '1';
+    }
+  }
+
+  async function runBatch() {
+    if (batchRunning) {
+      batchStopRequested = true;
+      setStatus('Parando após a avaliação atual…', '#a06a3a');
+      return;
+    }
+
+    const runBtn = panel.querySelector('.mm-ar-run');
+    const delayInput = panel.querySelector('.mm-ar-delay');
+    const configuredDelay = Math.max(1, Math.min(120, parseInt(delayInput?.value, 10) || delaySec || 3));
+    delaySec = configuredDelay;
+    chrome.storage.local.set({ autoReplyDelaySec: delaySec });
+
+    const initialTotal = findPendingReplyButtons().length;
+    if (!initialTotal) {
+      setStatus('Nenhuma avaliação pendente encontrada na tela.', '#8a7c6d');
+      return;
+    }
+
+    const stored = await new Promise((resolve) =>
+      chrome.storage.local.get({ geminiEnabled: true, geminiApiKey: '' }, resolve)
+    );
+    geminiEnabled = stored.geminiEnabled;
+    geminiKeySet = Boolean(stored.geminiApiKey);
+
+    batchRunning = true;
+    batchStopRequested = false;
+    runBtn.textContent = '⏹ Parar';
+    runBtn.style.background = '#a06a3a';
+
+    let sent = 0;
+    try {
+      while (!batchStopRequested) {
+        const buttons = findPendingReplyButtons();
+        if (!buttons.length) break;
+
+        const targetBtn = buttons[0];
+        setStatus(`Respondendo ${sent + 1} de ${sent + buttons.length}…`, '#6b5744');
+        targetBtn.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        await sleep(250);
+        if (batchStopRequested) break;
+
+        targetBtn.click();
+        const modal = await waitForModal(5000);
+        if (!modal) {
+          setStatus(`Modal não abriu (${sent} enviadas).`, '#c62828');
+          break;
+        }
+
+        if (!modal.getAttribute(FILLED_FLAG)) fillModal(modal);
+        if (modal._mmFillPromise || modal._mmFillState === 'generating') {
+          setStatus(`Aguardando IA gerar resposta ${sent + 1}…`, '#6b5744');
+          if (modal._mmFillPromise) await modal._mmFillPromise;
+          while (!batchStopRequested && (modal._mmFillState === 'generating' || modal.querySelector('.mm-ai-bar button')?.disabled)) {
+            await sleep(100);
+          }
+        }
+        if (batchStopRequested) break;
+
+        await sleep(350);
+        const submitBtn = findSubmitButton(modal);
+        if (!submitBtn) {
+          setStatus(`Botão Enviar não encontrado (${sent} enviadas).`, '#c62828');
+          break;
+        }
+        submitBtn.click();
+        const closed = await waitForModalClose(8000);
+        if (!closed) {
+          setStatus(`Modal não fechou após enviar (${sent} enviadas).`, '#c62828');
+          break;
+        }
+        sent++;
+        updatePanelCount();
+
+        if (!findPendingReplyButtons().length || batchStopRequested) break;
+        for (let s = delaySec; s > 0 && !batchStopRequested; s--) {
+          setStatus(`${sent} enviada(s). Próxima em ${s}s…`, '#2e7d32');
+          await sleep(1000);
+        }
+      }
+
+      if (batchStopRequested) {
+        setStatus(`Interrompido (${sent} respondida(s)).`, '#a06a3a');
+      } else if (sent > 0) {
+        setStatus(`Concluído! ${sent} avaliação(ões) respondida(s).`, '#2e7d32');
+      }
+    } finally {
+      batchRunning = false;
+      batchStopRequested = false;
+      if (runBtn) {
+        runBtn.textContent = '▶ Responder e enviar todas';
+        runBtn.style.background = '#b3673e';
+      }
+      updatePanelCount();
+    }
+  }
+
+  function ensurePanel() {
+    if (panel) return panel;
+    panel = document.createElement('div');
+    panel.id = 'mm-auto-reply-panel';
+    Object.assign(panel.style, {
+      position: 'fixed', left: '18px', bottom: '18px', zIndex: '999998',
+      width: '268px', background: '#fdfbf8', border: '1px solid #ddcdb9',
+      borderRadius: '12px', padding: '10px 12px', boxShadow: '0 8px 24px rgba(43,33,24,.16)',
+      fontFamily: '-apple-system, Segoe UI, Roboto, Arial, sans-serif', color: '#2b2118', fontSize: '12.5px',
+    });
+
+    panel.innerHTML = `
+      <div class="mm-ar-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <strong style="font-size:13px;color:#6b5744;">💬 Auto-Resposta</strong>
+        <span class="mm-ar-count" style="font-size:11px;background:#f4ece1;color:#8a5230;padding:2px 7px;border-radius:99px;font-weight:600;">0 pendentes</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <label for="mm-ar-delay-input" style="font-size:12px;color:#6b5744;font-weight:600;">Tempo entre respostas (s):</label>
+        <input id="mm-ar-delay-input" class="mm-ar-delay" type="number" min="1" max="120" step="1" value="${delaySec}"
+          style="width:64px;padding:4px 6px;border:1px solid #ddcdb9;border-radius:6px;font-size:12.5px;text-align:center;background:#fff;color:#2b2118;">
+      </div>
+      <button type="button" class="mm-ar-run"
+        style="width:100%;border:0;border-radius:8px;padding:8px 10px;background:#b3673e;color:#fff;font-size:12.5px;font-weight:600;cursor:pointer;">
+        ▶ Responder e enviar todas
+      </button>
+      <div class="mm-ar-status" style="margin-top:7px;font-size:11.5px;color:#6b5744;min-height:16px;line-height:1.35;"></div>
+    `;
+
+    document.body.appendChild(panel);
+    if (typeof memoriarteMakePanelFloating === 'function') {
+      memoriarteMakePanelFloating(panel, { id: 'auto-reply', keep: '.mm-ar-title' });
+    }
+
+    const delayInput = panel.querySelector('.mm-ar-delay');
+    delayInput.addEventListener('change', () => {
+      delaySec = Math.max(1, Math.min(120, parseInt(delayInput.value, 10) || 3));
+      delayInput.value = delaySec;
+      chrome.storage.local.set({ autoReplyDelaySec: delaySec });
+    });
+    panel.querySelector('.mm-ar-run').addEventListener('click', runBatch);
+    updatePanelCount();
+    return panel;
+  }
+
+  function syncRoute() {
+    const show = enabled && isRatingPage();
+    if (show) {
+      ensurePanel();
+      panel.style.display = 'block';
+      updatePanelCount();
+    } else if (panel) {
+      panel.style.display = 'none';
+    }
+  }
+
   let observer = null;
+  let countTimer = null;
   function startObserver() {
     if (observer) return;
     observer = new MutationObserver((mutations) => {
@@ -223,21 +462,37 @@
           checkForModal(node);
         });
       }
+      clearTimeout(countTimer);
+      countTimer = setTimeout(syncRoute, 250);
     });
     observer.observe(document.body, { childList: true, subtree: true });
   }
 
   checkForModal(document.body);
   startObserver();
+  syncRoute();
 
-  chrome.storage.local.get({ autoReplyEnabled: true, geminiEnabled: true, geminiApiKey: '' }, (items) => {
+  chrome.storage.local.get({ autoReplyEnabled: true, autoReplyDelaySec: 3, geminiEnabled: true, geminiApiKey: '' }, (items) => {
     enabled = items.autoReplyEnabled;
+    delaySec = Math.max(1, Math.min(120, parseInt(items.autoReplyDelaySec, 10) || 3));
     geminiEnabled = items.geminiEnabled;
     geminiKeySet = Boolean(items.geminiApiKey);
+    if (panel) {
+      const inp = panel.querySelector('.mm-ar-delay');
+      if (inp) inp.value = delaySec;
+    }
+    syncRoute();
   });
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
-    if (changes.autoReplyEnabled) enabled = changes.autoReplyEnabled.newValue;
+    if (changes.autoReplyEnabled) { enabled = changes.autoReplyEnabled.newValue; syncRoute(); }
+    if (changes.autoReplyDelaySec) {
+      delaySec = Math.max(1, Math.min(120, parseInt(changes.autoReplyDelaySec.newValue, 10) || 3));
+      if (panel) {
+        const inp = panel.querySelector('.mm-ar-delay');
+        if (inp) inp.value = delaySec;
+      }
+    }
     if (changes.geminiEnabled) geminiEnabled = changes.geminiEnabled.newValue;
     if (changes.geminiApiKey) geminiKeySet = Boolean(changes.geminiApiKey.newValue);
   });

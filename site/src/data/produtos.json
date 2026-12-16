@@ -28,9 +28,9 @@
       "assets/produtos/produto-fotoimas2.webp"
     ],
     "selos": [
-      { "icon": "fa-solid fa-wand-magic-sparkles", "texto": "Revelação Premium" },
-      { "icon": "fa-solid fa-shield-halved", "texto": "Manta magnética total no verso" },
-      { "icon": "fa-regular fa-sun", "texto": "Cores que não desbotam" }
+      { "icon": "ai ai-sparkles", "texto": "Revelação Premium" },
+      { "icon": "ai ai-shield", "texto": "Manta magnética total no verso" },
+      { "icon": "ai ai-sun", "texto": "Cores que não desbotam" }
     ],
     "emoji": "🧲",
     "destaque": true,
@@ -62,9 +62,9 @@
       "assets/produtos/produto-revelacao-polaroids2.webp"
     ],
     "selos": [
-      { "icon": "fa-solid fa-wand-magic-sparkles", "texto": "Papel Fuji 300g" },
-      { "icon": "fa-solid fa-shield-halved", "texto": "Química de laboratório" },
-      { "icon": "fa-regular fa-sun", "texto": "Durabilidade de décadas" }
+      { "icon": "ai ai-sparkles", "texto": "Papel Fuji 300g" },
+      { "icon": "ai ai-shield", "texto": "Química de laboratório" },
+      { "icon": "ai ai-sun", "texto": "Durabilidade de décadas" }
     ],
     "emoji": "📷",
     "destaque": true,
@@ -96,9 +96,9 @@
       "assets/produtos/produto-quadros-decorativos2.webp"
     ],
     "selos": [
-      { "icon": "fa-solid fa-wand-magic-sparkles", "texto": "Impressão Fine Art" },
-      { "icon": "fa-solid fa-shield-halved", "texto": "Vidro protetor UV" },
-      { "icon": "fa-regular fa-sun", "texto": "Madeira 100% reflorestada" }
+      { "icon": "ai ai-sparkles", "texto": "Impressão Fine Art" },
+      { "icon": "ai ai-shield", "texto": "Vidro protetor UV" },
+      { "icon": "ai ai-sun", "texto": "Madeira 100% reflorestada" }
     ],
     "emoji": "🖼️",
     "destaque": true,
@@ -132,9 +132,9 @@
       "assets/bg_flowerish.png"
     ],
     "selos": [
-      { "icon": "fa-solid fa-wand-magic-sparkles", "texto": "Costura manual artesanal" },
-      { "icon": "fa-solid fa-shield-halved", "texto": "Papel vergê 240g" },
-      { "icon": "fa-regular fa-sun", "texto": "Capa com gravação afetiva" }
+      { "icon": "ai ai-sparkles", "texto": "Costura manual artesanal" },
+      { "icon": "ai ai-shield", "texto": "Papel vergê 240g" },
+      { "icon": "ai ai-sun", "texto": "Capa com gravação afetiva" }
     ],
     "emoji": "📖",
     "destaque": true,
@@ -168,9 +168,9 @@
       "assets/sunset.jpg"
     ],
     "selos": [
-      { "icon": "fa-solid fa-wand-magic-sparkles", "texto": "Papel pólen sem ácido" },
-      { "icon": "fa-solid fa-shield-halved", "texto": "Kit adesivos inclusos" },
-      { "icon": "fa-regular fa-sun", "texto": "Guarda suas anotações" }
+      { "icon": "ai ai-sparkles", "texto": "Papel pólen sem ácido" },
+      { "icon": "ai ai-shield", "texto": "Kit adesivos inclusos" },
+      { "icon": "ai ai-sun", "texto": "Guarda suas anotações" }
     ],
     "emoji": "📓",
     "destaque": false,
@@ -203,9 +203,9 @@
       "assets/produtos/produto-imas-decorativos3.webp"
     ],
     "selos": [
-      { "icon": "fa-solid fa-wand-magic-sparkles", "texto": "Relevo resinado cristalino" },
-      { "icon": "fa-solid fa-shield-halved", "texto": "Super resistente à água" },
-      { "icon": "fa-regular fa-sun", "texto": "Forte fixação magnética" }
+      { "icon": "ai ai-sparkles", "texto": "Relevo resinado cristalino" },
+      { "icon": "ai ai-shield", "texto": "Super resistente à água" },
+      { "icon": "ai ai-sun", "texto": "Forte fixação magnética" }
     ],
     "emoji": "✨",
     "destaque": false,
@@ -236,15 +236,15 @@
     ],
     "selos": [
       {
-        "icon": "fa-solid fa-wand-magic-sparkles",
+        "icon": "ai ai-sparkles",
         "texto": "Papel fotográfico profissional"
       },
       {
-        "icon": "fa-solid fa-shield-halved",
+        "icon": "ai ai-shield",
         "texto": "Cores fiéis ao original"
       },
       {
-        "icon": "fa-regular fa-sun",
+        "icon": "ai ai-sun",
         "texto": "Com ou sem borda"
       }
     ],
@@ -283,15 +283,15 @@
     ],
     "selos": [
       {
-        "icon": "fa-solid fa-wand-magic-sparkles",
+        "icon": "ai ai-sparkles",
         "texto": "Impressão em papel premium"
       },
       {
-        "icon": "fa-solid fa-shield-halved",
+        "icon": "ai ai-shield",
         "texto": "Corte preciso"
       },
       {
-        "icon": "fa-regular fa-sun",
+        "icon": "ai ai-sun",
         "texto": "Ótima para festas e lembrancinhas"
       }
     ],
@@ -335,15 +335,15 @@
     ],
     "selos": [
       {
-        "icon": "fa-solid fa-wand-magic-sparkles",
+        "icon": "ai ai-sparkles",
         "texto": "Personalizado com nome"
       },
       {
-        "icon": "fa-solid fa-shield-halved",
+        "icon": "ai ai-shield",
         "texto": "Resistente e leve"
       },
       {
-        "icon": "fa-regular fa-sun",
+        "icon": "ai ai-sun",
         "texto": "Ótimo para festas"
       }
     ],
@@ -384,15 +384,15 @@
     ],
     "selos": [
       {
-        "icon": "fa-solid fa-wand-magic-sparkles",
+        "icon": "ai ai-sparkles",
         "texto": "Foto ou arte personalizada"
       },
       {
-        "icon": "fa-solid fa-shield-halved",
+        "icon": "ai ai-shield",
         "texto": "Acrílico transparente"
       },
       {
-        "icon": "fa-regular fa-sun",
+        "icon": "ai ai-sun",
         "texto": "Corrente dourada"
       }
     ],
@@ -431,15 +431,15 @@
     ],
     "selos": [
       {
-        "icon": "fa-solid fa-wand-magic-sparkles",
+        "icon": "ai ai-sparkles",
         "texto": "Sua marca em destaque"
       },
       {
-        "icon": "fa-solid fa-shield-halved",
+        "icon": "ai ai-shield",
         "texto": "Manta magnética resistente"
       },
       {
-        "icon": "fa-regular fa-sun",
+        "icon": "ai ai-sun",
         "texto": "Cores vivas que não desbotam"
       }
     ],

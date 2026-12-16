@@ -16,7 +16,7 @@ cta_titulo: Sua produção *mais rápida* e profissional.
 cta_texto: Veja outros gabaritos e templates gratuitos e acelere o seu fluxo de trabalho.
 cta_botao: Ver todos os arquivos
 cta_link: arquivos
-cta_icone: fa-regular fa-images
+cta_icone: ai ai-image
 ---
 
 *Arquivo de exemplo: troque este texto, a imagem e o link de download pelos do seu arquivo.*

@@ -154,7 +154,7 @@ export function openLeadModal(contexto = 'geral') {
     html: `
       <div class="modal-header">
         <div>
-          <h3 id="lead-title" class="modal-title"><i class="fa-brands fa-whatsapp" style="color: var(--wa-solid);" aria-hidden="true"></i> ${doCarrinho ? 'Seu pedido está quase pronto!' : 'Vamos criar algo especial juntos?'}</h3>
+          <h3 id="lead-title" class="modal-title"><i class="ai ai-whatsapp-fill" style="color: var(--wa-solid);" aria-hidden="true"></i> ${doCarrinho ? 'Seu pedido está quase pronto!' : 'Vamos criar algo especial juntos?'}</h3>
           <p class="modal-subtitle">${doCarrinho
             ? 'Só precisamos de alguns dados para finalizar com carinho. Em seguida, enviamos seus itens direto para o WhatsApp, onde confirmamos fotos, prazo e frete.'
             : 'Conte o que você tem em mente e receba um atendimento personalizado, direto no WhatsApp. É rápido e sem compromisso.'}</p>
@@ -178,9 +178,9 @@ export function openLeadModal(contexto = 'geral') {
         </label>
         <p class="lead-error" id="lead-error" hidden></p>
         <button type="submit" class="btn-checkout-wpp lead-submit">
-          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> ${doCarrinho ? 'Enviar meu pedido no WhatsApp' : 'Falar com o ateliê'} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          <i class="ai ai-whatsapp-fill" aria-hidden="true"></i> ${doCarrinho ? 'Enviar meu pedido no WhatsApp' : 'Falar com o ateliê'} <i class="ai ai-arrow-right" aria-hidden="true"></i>
         </button>
-        <p class="lead-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> ${doCarrinho ? 'Nada é cobrado agora: confirmamos tudo com você antes de finalizar.' : 'Resposta rápida e sem compromisso. Seus dados são usados só para o seu atendimento.'}</p>
+        <p class="lead-note"><i class="ai ai-lock-on" aria-hidden="true"></i> ${doCarrinho ? 'Nada é cobrado agora: confirmamos tudo com você antes de finalizar.' : 'Resposta rápida e sem compromisso. Seus dados são usados só para o seu atendimento.'}</p>
       </form>`
   });
 
@@ -263,6 +263,57 @@ export function renderProdutos(containerSelector, options = {}) {
   updateHeaderWhatsAppLinks();
 }
 
+export function buildFashionCard(p) {
+  const badgeHtml = p.badge
+    ? `<span class="fashion-card__badge position-absolute rounded-pill bg-orange-600 text-white">${p.badge}</span>`
+    : (p.desconto_pct ? `<span class="fashion-card__badge position-absolute rounded-pill bg-orange-600 text-white">-${p.desconto_pct}%</span>` : '');
+  const waText = encodeURIComponent(`Olá! Gostaria de pedir o produto ${p.nome}.`);
+
+  return `
+    <div class="fashion-card fashion-card--furniture fashion-card--jewel" data-id="${p.id}">
+      <div class="fashion-card__thumb position-relative overflow-hidden tw-rounded-xl bg-slate-25">
+        <a href="produtos/${p.slug}" class="d-block w-100 h-100" aria-label="Ver detalhes de ${p.nome}">
+          <img src="${p.imagem}" alt="${p.nome}" class="w-100 h-100 object-fit-cover" loading="lazy">
+        </a>
+        ${badgeHtml}
+        <div class="fashion-card__actions position-absolute d-flex flex-column">
+          <a href="produtos/${p.slug}" class="fashion-card__action" aria-label="Ver detalhes de ${p.nome}"><i class="ai ai-eye-open"></i></a>
+          <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${waText}" class="fashion-card__action header-wa-link" target="_blank" rel="noopener noreferrer" aria-label="Pedir ${p.nome} no WhatsApp"><i class="ai ai-whatsapp-fill"></i></a>
+        </div>
+        <a href="produtos/${p.slug}" class="fashion-card__cart position-absolute d-inline-flex align-items-center justify-content-center tw-gap-2 bg-white rounded-pill text-main-600 font-heading fw-semibold">
+          <i class="ai ai-eye-open tw-text-base"></i>
+          Ver Detalhes
+        </a>
+      </div>
+      <div class="fashion-card__body text-center">
+        <h2 class="fashion-card__name fw-semibold text-slate-800 line-clamp-1 h3">
+          <a href="produtos/${p.slug}" class="hover-text-main-600">${p.nome}</a>
+        </h2>
+        <div class="d-flex align-items-center justify-content-center tw-gap-1">
+          <span class="fashion-card__stars d-flex align-items-center text-yellow-600" role="img" aria-label="Avaliação 5.0">
+            <i class="ai ai-star"></i>
+            <i class="ai ai-star"></i>
+            <i class="ai ai-star"></i>
+            <i class="ai ai-star"></i>
+            <i class="ai ai-star"></i>
+          </span>
+          <span class="fashion-card__count text-slate-600">(${p.reviews_count || 82})</span>
+        </div>
+        <div class="fashion-card__meta d-flex align-items-center justify-content-center">
+          <span class="d-inline-flex align-items-center tw-gap-2 text-slate-800">
+            <span class="fashion-card__stock bg-green-600"></span>
+            Em estoque
+          </span>
+          <span class="fashion-card__dot"></span>
+          <span class="d-inline-flex align-items-baseline tw-gap-1">
+            ${p.precos?.preco_original ? `<del class="text-slate-500">${p.precos.preco_original}</del>` : ''}
+            <span class="text-orange-600 fw-bold price-val">${p.preco_formatado}</span>
+          </span>
+        </div>
+      </div>
+    </div>`;
+}
+
 function buildProductCard(produto) {
   const imgTag = produto.imagem
     ? `<img src="${produto.imagem}" alt="${produto.nome}" loading="lazy">`
@@ -287,7 +338,7 @@ function buildProductCard(produto) {
             <strong>${produto.preco_formatado}</strong>
           </div>
           <span class="product-card-btn">
-            Ver mais <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            Ver mais <i class="ai ai-arrow-right" aria-hidden="true"></i>
           </span>
         </div>
       </div>
@@ -385,10 +436,10 @@ export function bindProdutoCompra(raiz, produtoId) {
   addCartBtn.addEventListener('click', () => {
     addCartBtn.disabled = true;
     addItemToCart(produto, selectedQty);
-    addCartBtn.innerHTML = '<i class="fa-solid fa-check"></i> Adicionado ao carrinho!';
+    addCartBtn.innerHTML = '<i class="ai ai-check"></i> Adicionado ao carrinho!';
     setTimeout(() => {
       addCartBtn.disabled = false;
-      addCartBtn.innerHTML = '<i class="fa-solid fa-cart-shopping"></i> Adicionar ao carrinho';
+      addCartBtn.innerHTML = '<i class="ai ai-cart"></i> Adicionar ao carrinho';
       openCartModal();
     }, 500);
   });
@@ -432,11 +483,11 @@ export function openCartModal() {
 
   const emptyHtml = `
     <div class="cart-empty-state">
-      <div class="cart-empty-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+      <div class="cart-empty-icon"><i class="ai ai-cart"></i></div>
       <h4>Seu carrinho está vazio</h4>
       <p>Que tal escolher fotos e memórias especiais para eternizar?</p>
       <a href="produtos" class="btn btn-primary" id="btn-cart-empty-go">
-        Ver catálogo de produtos <i class="fa-solid fa-arrow-right"></i>
+        Ver catálogo de produtos <i class="ai ai-arrow-right"></i>
       </a>
     </div>
   `;
@@ -461,7 +512,7 @@ export function openCartModal() {
               <button class="cart-qty-btn" data-action="increase" data-id="${item.id}" aria-label="Aumentar quantidade de ${item.nome}">+</button>
             </div>
             <button class="cart-item-remove" data-id="${item.id}" aria-label="Remover ${item.nome}">
-              <i class="fa-regular fa-trash-can" aria-hidden="true"></i><span>Remover</span>
+              <i class="ai ai-trash-can" aria-hidden="true"></i><span>Remover</span>
             </button>
           </div>
         </div>
@@ -470,13 +521,13 @@ export function openCartModal() {
 
     <div class="cart-summary-card">
       <a class="cart-shipping-note" href="${wppUrl}" target="_blank" rel="noopener noreferrer">
-        <i class="fa-solid fa-truck" aria-hidden="true"></i>
+        <i class="ai ai-truck" aria-hidden="true"></i>
         <span><strong>Frete calculado pelo seu CEP</strong><small>Confirmamos a melhor opção de envio pelo WhatsApp.</small></span>
-        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        <i class="ai ai-chevron-right" aria-hidden="true"></i>
       </a>
     <div class="cart-coupon">
       ${resumo.cupom ? `
-        <div class="cart-coupon-applied"><span><i class="fa-solid fa-ticket" aria-hidden="true"></i> Cupom <strong>${resumo.cupom.codigo}</strong> aplicado</span><button type="button" id="btn-remove-coupon">Remover</button></div>` : `
+        <div class="cart-coupon-applied"><span><i class="ai ai-ticket" aria-hidden="true"></i> Cupom <strong>${resumo.cupom.codigo}</strong> aplicado</span><button type="button" id="btn-remove-coupon">Remover</button></div>` : `
         <form id="cart-coupon-form" class="cart-coupon-form"><input type="text" id="cart-coupon-input" placeholder="Cupom de desconto" value="${getCouponCode()}" autocomplete="off" aria-label="Cupom de desconto"><button type="submit">Aplicar</button></form>`}
       ${erroCupom ? `<p class="cart-coupon-error">${erroCupom}</p>` : ''}
     </div>
@@ -499,12 +550,12 @@ export function openCartModal() {
     </div>
     <div class="cart-modal-cta">
       <a href="${wppUrl}" target="_blank" rel="noopener noreferrer" class="btn-checkout-wpp">
-        <i class="fa-brands fa-whatsapp" style="font-size: 19px;"></i> Continuar pedido no WhatsApp <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        <i class="ai ai-whatsapp-fill" style="font-size: 19px;"></i> Continuar pedido no WhatsApp <i class="ai ai-arrow-right" aria-hidden="true"></i>
       </a>
-      <p class="cart-checkout-note"><i class="fa-solid fa-lock" aria-hidden="true"></i><span>Você poderá confirmar fotos, personalização,<br> frete e prazo antes de finalizar.</span></p>
+      <p class="cart-checkout-note"><i class="ai ai-lock-on" aria-hidden="true"></i><span>Você poderá confirmar fotos, personalização,<br> frete e prazo antes de finalizar.</span></p>
       <div class="cart-footer-actions">
-        <button class="btn-clear-cart" id="btn-clear-all-cart"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Limpar carrinho</button>
-        <button class="btn-continue-shopping" id="btn-continue-shopping"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Continuar comprando</button>
+        <button class="btn-clear-cart" id="btn-clear-all-cart"><i class="ai ai-trash-can" aria-hidden="true"></i> Limpar carrinho</button>
+        <button class="btn-continue-shopping" id="btn-continue-shopping"><i class="ai ai-arrow-left" aria-hidden="true"></i> Continuar comprando</button>
       </div>
     </div>
   `;
@@ -515,7 +566,7 @@ export function openCartModal() {
     label: 'Carrinho de Memórias',
     html: `
       <div class="cart-modal-header modal-header">
-        <div><h3 class="modal-title"><i class="fa-solid fa-cart-shopping" style="color: var(--accent);" aria-hidden="true"></i> Seu Carrinho</h3>
+        <div><h3 class="modal-title"><i class="ai ai-cart" style="color: var(--accent);" aria-hidden="true"></i> Seu Carrinho</h3>
         <p class="cart-item-count modal-subtitle">${cart.reduce((acc, item) => acc + item.qty, 0)} produtos escolhidos</p></div>
       </div>
 

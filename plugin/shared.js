@@ -32,6 +32,7 @@ const MEMORIARTE_DEFAULTS = {
   apiToken: '',
   formatPresets: [],
   autoReplyEnabled: true,
+  autoReplyDelaySec: 3,
   chatGrabberEnabled: true,
   ratingExporterEnabled: true,
 };
