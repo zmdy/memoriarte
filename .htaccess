@@ -13,6 +13,10 @@ Options -MultiViews -Indexes
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # 0. Sub-apps independentes (agradecimento, criador) precisam da barra final para assets relativos
+  RewriteCond %{REQUEST_URI} ^(.*/(?:agradecimento|criador))$ [NC]
+  RewriteRule ^ %1/ [R=301,L,NE]
+
   # 1. /index e /index.html → raiz
   # (os destinos usam %{REQUEST_URI}, que já traz o caminho completo: funciona na raiz e em subpastas)
   RewriteCond %{THE_REQUEST} \s[^\s?]*/index(?:\.html)?[?\s] [NC]
@@ -24,7 +28,8 @@ Options -MultiViews -Indexes
   RewriteCond %{REQUEST_URI} ^(.+)\.html$ [NC]
   RewriteRule ^ %1 [R=301,L,NE]
 
-  # 3. Barra final: /blog/ → /blog
+  # 3. Barra final: /blog/ → /blog (exceto sub-apps agradecimento/ e criador/)
+  RewriteCond %{REQUEST_URI} !/(?:agradecimento|criador)/$ [NC]
   RewriteCond %{REQUEST_URI} ^(.+)/$
   RewriteRule ^.+/$ %1 [R=301,L,NE]
 
