@@ -1,0 +1,1 @@
+import{i,a as t,b as e,c as r,u as o,d as s,e as n,h as d,f as p,g as c}from"./produtos-D6WrZcZl.js";i();t();e();r();o();s();n();const a=document.querySelector(".produto-compra");a&&d(a,a.dataset.produtoId);requestAnimationFrame(()=>p());c();

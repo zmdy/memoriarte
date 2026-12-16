@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <!-- Páginas em /produtos/<slug>: assets e links relativos partem da raiz do site -->
+  <base href="../">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Journals de Fotos e Memórias | Ateliê Memoriarte</title>
+  <meta name="description" content="Cadernos para combinar fotos e textos, criando um diário de memórias. Cadernos para combinar fotos, textos e pequenos detalhes, criando um diário único das…">
+  <link rel="canonical" href="https://www.memoriarte.com.br/produtos/journals-fotos">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="theme-color" content="#c97c54">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Ateliê Memoriarte">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Journals de Fotos e Memórias | Ateliê Memoriarte">
+  <meta property="og:description" content="Cadernos para combinar fotos e textos, criando um diário de memórias. Cadernos para combinar fotos, textos e pequenos detalhes, criando um diário único das…">
+  <meta property="og:url" content="https://www.memoriarte.com.br/produtos/journals-fotos">
+  <meta property="og:image" content="https://www.memoriarte.com.br/assets/bg_flowerish.png">
+  <meta property="og:image:alt" content="Journals de Fotos e Memórias">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Journals de Fotos e Memórias | Ateliê Memoriarte">
+  <meta name="twitter:description" content="Cadernos para combinar fotos e textos, criando um diário de memórias. Cadernos para combinar fotos, textos e pequenos detalhes, criando um diário único das…">
+  <meta name="twitter:image" content="https://www.memoriarte.com.br/assets/bg_flowerish.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Journals de Fotos e Memórias","description":"Cadernos para combinar fotos e textos, criando um diário de memórias.","sku":"MEMO-JRN-05","image":["https://www.memoriarte.com.br/assets/bg_flowerish.png","https://www.memoriarte.com.br/assets/bg_flowerish.png","https://www.memoriarte.com.br/assets/travel.jpg","https://www.memoriarte.com.br/assets/friends.jpg","https://www.memoriarte.com.br/assets/sunset.jpg"],"brand":{"@type":"Brand","name":"Ateliê Memoriarte"},"category":"Journals, Cadernos Afetivos","offers":{"@type":"Offer","url":"https://www.memoriarte.com.br/produtos/journals-fotos","priceCurrency":"BRL","price":"50.00","availability":"https://schema.org/InStock","seller":{"@id":"https://www.memoriarte.com.br/#organization"}}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://www.memoriarte.com.br/"},{"@type":"ListItem","position":2,"name":"Produtos","item":"https://www.memoriarte.com.br/produtos"},{"@type":"ListItem","position":3,"name":"Journals de Fotos e Memórias","item":"https://www.memoriarte.com.br/produtos/journals-fotos"}]}</script>
+
+    <!-- Favicon Oficial do Ateliê -->
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon-CeBDA-tI.svg">
+  <link rel="alternate icon" type="image/png" href="./assets/favicon-DE17esCU.png">
+
+  <!-- Google Fonts: Parkinsans (padrão) & Fraunces (destaque) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=Parkinsans:wght@300..800&display=swap" rel="stylesheet">
+
+  <!-- Akar Icons -->
+  <link rel="stylesheet" href="css/akar-icons.css">
+
+  <!-- Bootstrap Utilities para Header/Footer Padronizados -->
+  <link rel="stylesheet" href="ecommex/css/bootstrap.min.css">
+
+  <!-- Memoriarte Design System & Ecommex Header/Footer/Banner Overrides -->
+  <link rel="stylesheet" href="css/memoriarte-ecommex.css?v=14">
+  <script type="module" crossorigin src="./assets/produto-template-C_4Th8yU.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/produtos-D6WrZcZl.js">
+  <link rel="stylesheet" crossorigin href="./assets/produtos-DfViI_SG.css">
+</head>
+<body>
+
+  <!--
+    TEMPLATE DAS PÁGINAS DE PRODUTO
+    Não é uma página publicada: no `npm run build`, o plugin memoriarte-produtos
+    gera dist/produtos/<slug>.html para cada produto de src/data/produtos.json usando este modelo.
+    Placeholders (chaves duplas): seo_titulo, seo_descricao, seo_head, nome, nome_html, descricao_curta,
+    categoria, imagem, id, compra e associados.
+  -->
+
+  <div id="scroll-progress" role="progressbar" aria-label="Progresso da página" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+
+
+  <!-- ==================== Mobile Side Overlay ==================== -->
+<div class="side-overlay"></div>
+
+<!-- ==================== Mobile Menu Drawer Start (Menu Lateral) ==================== -->
+<div class="mobile-menu d-lg-none scroll-sm position-fixed bg-white overflow-y-auto" id="mobileMenuDrawer" role="dialog" aria-modal="true" aria-label="Menu principal">
+  <div class="mobile-menu__header d-flex align-items-center justify-content-between p-3 border-bottom">
+    <a href="./" class="mobile-menu__logo d-inline-block">
+      <img src="logo-horizontal.svg" alt="Ateliê Memoriarte" style="max-height: 34px; width: auto;">
+    </a>
+    <button type="button" aria-label="Fechar menu" class="close-button rounded-circle d-flex justify-content-center align-items-center border-0 bg-transparent text-slate-700"> 
+      <i class="ai ai-cross tw-text-xl"></i>
+    </button>
+  </div>
+
+  <div class="mobile-menu__inner p-3">
+    <!-- Campo de Busca no Menu Lateral (estilo da referência) -->
+    <div class="mobile-menu__search mb-3">
+      <form action="produtos" method="GET" class="position-relative">
+        <input type="search" name="busca" placeholder="Encontre em nossa loja" class="form-control mobile-search-input pe-5" autocomplete="off">
+        <button type="submit" class="mobile-search-btn position-absolute top-50 end-0 translate-middle-y me-2 border-0 bg-transparent text-slate-500" aria-label="Buscar produtos">
+          <i class="ai ai-search"></i>
+        </button>
+      </form>
+    </div>
+
+    <!-- Links de Navegação com Divisores e Chevron -->
+    <div class="mobile-menu__menu">
+      <ul class="mobile-menu__nav list-unstyled mb-0">
+        <li class="mobile-menu__item">
+          <a href="./" class="mobile-menu__link d-flex align-items-center justify-content-between py-2 border-bottom text-slate-800 text-decoration-none" data-nav="home">
+            <span class="fw-semibold">HOME</span>
+            <i class="ai ai-chevron-right text-slate-400 tw-text-xs"></i>
+          </a>
+        </li>
+        <li class="mobile-menu__item">
+          <a href="produtos" class="mobile-menu__link d-flex align-items-center justify-content-between py-2 border-bottom text-slate-800 text-decoration-none" data-nav="produtos">
+            <span class="fw-semibold">TODOS OS PRODUTOS</span>
+            <i class="ai ai-chevron-right text-slate-400 tw-text-xs"></i>
+          </a>
+        </li>
+        <li class="mobile-menu__item">
+          <a href="produtos" class="mobile-menu__sublink d-block py-1 ps-3 border-bottom text-slate-600 text-decoration-none tw-text-sm">
+            <span>Revelação de Fotos & Polaroids</span>
+          </a>
+          <a href="produtos" class="mobile-menu__sublink d-block py-1 ps-3 border-bottom text-slate-600 text-decoration-none tw-text-sm">
+            <span>Foto Ímãs de Geladeira</span>
+          </a>
+          <a href="produtos" class="mobile-menu__sublink d-block py-1 ps-3 border-bottom text-slate-600 text-decoration-none tw-text-sm">
+            <span>Quadros Decorativos Fine Art</span>
+          </a>
+        </li>
+        <li class="mobile-menu__item">
+          <a href="blog" class="mobile-menu__link d-flex align-items-center justify-content-between py-2 border-bottom text-slate-800 text-decoration-none" data-nav="blog">
+            <span class="fw-semibold">BLOG & ARTIGOS</span>
+            <i class="ai ai-chevron-right text-slate-400 tw-text-xs"></i>
+          </a>
+        </li>
+        <li class="mobile-menu__item">
+          <a href="sobre" class="mobile-menu__link d-flex align-items-center justify-content-between py-2 border-bottom text-slate-800 text-decoration-none" data-nav="sobre">
+            <span class="fw-semibold">SOBRE O ATELIÊ</span>
+            <i class="ai ai-chevron-right text-slate-400 tw-text-xs"></i>
+          </a>
+        </li>
+        <li class="mobile-menu__item">
+          <a href="arquivos" class="mobile-menu__link d-flex align-items-center justify-content-between py-2 border-bottom text-slate-800 text-decoration-none" data-nav="arquivos">
+            <span class="fw-semibold">PARA GRÁFICAS</span>
+            <i class="ai ai-chevron-right text-slate-400 tw-text-xs"></i>
+          </a>
+        </li>
+      </ul>
+
+      <!-- Ações no Rodapé do Menu Lateral -->
+      <div class="mobile-menu__footer mt-4 pt-2">
+        <a href="https://wa.me/553173167771" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp-drawer w-100 d-flex align-items-center justify-content-center tw-gap-2 rounded-pill py-2 mb-2 header-wa-link">
+          <i class="ai ai-whatsapp-fill tw-text-lg"></i>
+          <span>Falar no WhatsApp</span>
+        </a>
+        <a href="produtos" class="btn btn-outline-main w-100 d-flex align-items-center justify-content-center tw-gap-2 rounded-pill py-2">
+          <i class="ai ai-cart"></i>
+          <span>Ver Carrinho</span>
+        </a>
+        <div class="text-center text-slate-500 tw-text-xs mt-3">
+          <span>Belo Horizonte - MG • Envio para todo o Brasil</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ==================== Mobile Menu Drawer End ==================== -->
+
+<!-- ============================ Top header Start ============================ -->
+<div class="top-header top-header--memoriarte">
+  <div class="container container-two">
+    <div class="top-header__inner d-flex align-items-center justify-content-between tw-gap-4">
+      <!-- Telefone / Contato (visível apenas em telas grandes) -->
+      <div class="d-none d-lg-flex align-items-center tw-gap-4">
+        <a href="https://wa.me/553173167771" target="_blank" rel="noopener noreferrer" class="top-header__link d-flex align-items-center tw-gap-2 text-white header-wa-link">
+          <i class="ai ai-phone tw-text-base"></i>
+          <span>(31) 7316-7771</span>
+        </a>
+      </div>
+
+      <!-- Mensagem de Frete / Promoção (No mobile exibe APENAS esta mensagem centralizada) -->
+      <div class="top-header__promo d-flex align-items-center justify-content-center text-center text-white text-decoration-none mx-auto w-100">
+        <span class="d-none d-md-inline">Frete fixo para todo o Brasil • Envio com carinho em até 48h</span>
+        <span class="d-inline d-md-none fw-medium">Frete fixo • Envio em até 48h</span>
+      </div>
+
+      <!-- Localização e Envio (visível apenas em telas grandes) -->
+      <div class="d-none d-lg-flex align-items-center tw-gap-4">
+        <span class="top-header__link d-flex align-items-center tw-gap-2 text-white">
+          <i class="ai ai-truck tw-text-lg"></i>
+          <span>Envio para todo o Brasil</span>
+        </span>
+        <span class="top-header__divider"></span>
+        <span class="top-header__link d-flex align-items-center tw-gap-1 text-white">
+          <i class="ai ai-location tw-text-base"></i>
+          <span>Belo Horizonte - MG</span>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ============================ Top header End ============================ -->
+
+<!-- ==================== Header Four Start Here ==================== -->
+<header class="header header-four tw-transition-all tw-z-99">
+  <div class="header-four__bar bg-white border-bottom border-slate-100">
+    <div class="container container-two">
+      <div class="header-four__inner d-flex align-items-center justify-content-between tw-gap-2">
+        
+        <!-- Botão Hambúrguer Mobile (à esquerda como na referência) -->
+        <button type="button" class="toggle-mobileMenu d-lg-none tw-leading-none text-heading border-0 bg-transparent p-0" aria-label="Abrir menu">
+          <i class="ai ai-three-line-horizontal tw-text-xl"></i>
+        </button>
+
+        <!-- Logo e Menu Desktop -->
+        <div class="d-flex align-items-center tw-gap-lg-8 tw-gap-2">
+          <div class="logo flex-shrink-0">
+            <a href="./" class="link d-flex align-items-center" aria-label="Ateliê Memoriarte — Início">
+              <img src="logo-horizontal.svg" alt="Ateliê Memoriarte" class="header-logo-img">
+            </a>
+          </div>
+          <div class="header-four__menu d-lg-block d-none">
+            <ul class="nav-menu d-lg-flex align-items-center header-four__nav list-unstyled mb-0">
+              <li class="nav-menu__item"><a href="./" class="nav-menu__link" data-nav="home">Início</a></li>
+              <li class="nav-menu__item"><a href="produtos" class="nav-menu__link" data-nav="produtos">Produtos</a></li>
+              <li class="nav-menu__item"><a href="blog" class="nav-menu__link" data-nav="blog">Blog</a></li>
+              <li class="nav-menu__item"><a href="sobre" class="nav-menu__link" data-nav="sobre">Sobre o Ateliê</a></li>
+              <li class="nav-menu__item"><a href="arquivos" class="nav-menu__link" data-nav="arquivos">Para Gráficas</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Ações do Header -->
+        <div class="d-flex align-items-center tw-gap-3 flex-shrink-0">
+          <div class="header-actions d-flex align-items-center tw-gap-2">
+            <!-- Buscar produtos: visível apenas no desktop (oculto no mobile conforme solicitado) -->
+            <a href="produtos" class="header-action d-none d-lg-flex tw-w-10 tw-h-10 bg-white border border-slate-200 rounded-circle justify-content-center align-items-center text-heading tw-text-base position-relative hover-bg-main-600 hover-text-white" aria-label="Buscar produtos">
+              <i class="ai ai-search"></i>
+            </a>
+            <!-- Carrinho: visível tanto no desktop quanto no mobile -->
+            <a href="produtos" class="header-action tw-w-10 tw-h-10 bg-white border border-slate-200 rounded-circle d-flex justify-content-center align-items-center text-heading tw-text-base position-relative hover-bg-main-600 hover-text-white" aria-label="Carrinho">
+              <i class="ai ai-cart"></i>
+              <span class="header-action__badge tw-w-5 tw-h-5 rounded-circle text-white d-flex justify-content-center align-items-center position-absolute font-heading fw-semibold tw-text-xs" id="cart-counter">0</span>
+            </a>
+          </div>
+          <!-- WhatsApp: visível apenas no desktop (oculto no mobile conforme solicitado) -->
+          <a href="https://wa.me/553173167771" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp-header d-none d-lg-inline-flex align-items-center justify-content-center tw-gap-2 rounded-pill tw-h-10 tw-px-5 py-0 font-heading fw-semibold tw-text-13-px header-wa-link">
+            <i class="ai ai-whatsapp-fill tw-text-base"></i>
+            <span>WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+<!-- ==================== Header Four End Here ==================== -->
+
+<script>
+  (function() {
+    try {
+      var p = window.location.pathname.replace(/\/+$/, '');
+      var links = document.querySelectorAll('.header-four__nav .nav-menu__link, .mobile-menu__nav .mobile-menu__link');
+      var matched = false;
+      links.forEach(function(l) {
+        var h = l.getAttribute('href');
+        if (h && h !== './' && (p.endsWith('/' + h) || p.indexOf('/' + h + '/') !== -1 || p.indexOf('/' + h + '.') !== -1)) {
+          l.classList.add('active');
+          matched = true;
+        }
+      });
+      if (!matched) {
+        var homeLinks = document.querySelectorAll('[data-nav="home"]');
+        if (homeLinks.length && (p.endsWith('/site') || p.endsWith('/site/index.html') || p === '' || p.endsWith('/site_memoriarte/site'))) {
+          homeLinks.forEach(function(hl) { hl.classList.add('active'); });
+        }
+      }
+    } catch(e) {}
+
+    // Controle do Menu Lateral (Drawer) Mobile
+    var drawer = document.getElementById('mobileMenuDrawer');
+    var overlay = document.querySelector('.side-overlay');
+    var openBtn = document.querySelector('.toggle-mobileMenu');
+    var closeBtn = document.querySelector('.mobile-menu .close-button');
+
+    function openDrawer() {
+      if (drawer) drawer.classList.add('active');
+      if (overlay) overlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDrawer() {
+      if (drawer) drawer.classList.remove('active');
+      if (overlay) overlay.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    if (openBtn) openBtn.addEventListener('click', openDrawer);
+    if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+    if (overlay) overlay.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeDrawer();
+    });
+
+    // Controle do Header Fixo no Desktop ao rolar a página
+    function checkFixedHeader() {
+      var header = document.querySelector('.header.header-four');
+      if (!header) return;
+      if (window.innerWidth >= 992) {
+        if (window.scrollY >= 40) {
+          header.classList.add('fixed-header');
+        } else {
+          header.classList.remove('fixed-header');
+        }
+      } else {
+        header.classList.remove('fixed-header');
+      }
+    }
+    window.addEventListener('scroll', checkFixedHeader, { passive: true });
+    window.addEventListener('resize', checkFixedHeader);
+    checkFixedHeader();
+  })();
+</script>
+
+  <main>
+
+    <!-- ══════════════════════════════════════════════════════
+         BANNER DO CABEÇALHO COM IMAGEM PRÓPRIA DO PRODUTO
+    ══════════════════════════════════════════════════════ -->
+    <div class="dz-bnr-inr bg-secondary overlay-black-light dz-bnr-inr-md" style="background-image:url('assets/bg_flowerish.png');">
+      <div class="container">
+        <div class="dz-bnr-inr-entry text-center">
+          <h1>Journals de Fotos e <span class="accent-text">Memórias</span></h1>
+          <nav aria-label="breadcrumb" class="breadcrumb-row">
+            <ul class="breadcrumb justify-content-center">
+              <li class="breadcrumb-item"><a href="./">Início</a></li>
+              <li class="breadcrumb-item"><a href="produtos">Produtos</a></li>
+              <li class="breadcrumb-item active">Journals de Fotos e Memórias</li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <section class="produto-section" aria-label="Detalhes e compra de Journals de Fotos e Memórias">
+      <div class="container">
+        <div class="produto-compra" data-produto-id="journals-fotos">
+
+      <div class="produto-galeria">
+        <div class="produto-foto">
+          <img src="assets/bg_flowerish.png" alt="Journals de Fotos e Memórias" id="produto-imagem-ativa">
+          
+          <button type="button" class="produto-seta produto-seta--prev" data-gallery-step="-1" aria-label="Foto anterior"><i class="ai ai-chevron-left" aria-hidden="true"></i></button>
+          <button type="button" class="produto-seta produto-seta--next" data-gallery-step="1" aria-label="Próxima foto"><i class="ai ai-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        
+        <div class="produto-miniaturas" role="group" aria-label="Fotos do produto">
+          
+          <button type="button" class="produto-miniatura active" data-index="0" aria-label="Ver foto 1" aria-pressed="true">
+            <img src="assets/bg_flowerish.png" alt="Journals de Fotos e Memórias, foto 1" loading="lazy">
+          </button>
+          <button type="button" class="produto-miniatura" data-index="1" aria-label="Ver foto 2" aria-pressed="false">
+            <img src="assets/travel.jpg" alt="Journals de Fotos e Memórias, foto 2" loading="lazy">
+          </button>
+          <button type="button" class="produto-miniatura" data-index="2" aria-label="Ver foto 3" aria-pressed="false">
+            <img src="assets/friends.jpg" alt="Journals de Fotos e Memórias, foto 3" loading="lazy">
+          </button>
+          <button type="button" class="produto-miniatura" data-index="3" aria-label="Ver foto 4" aria-pressed="false">
+            <img src="assets/sunset.jpg" alt="Journals de Fotos e Memórias, foto 4" loading="lazy">
+          </button>
+        </div>
+      </div>
+
+      <div class="produto-info">
+        <p class="tag-pill tag-pill--blue"><i class="ai ai-image" aria-hidden="true"></i> EXCLUSIVO</p>
+
+        
+        <p class="produto-avaliacao">
+          <span class="produto-estrelas" aria-hidden="true"><i class="ai ai-star" aria-hidden="true"></i><i class="ai ai-star" aria-hidden="true"></i><i class="ai ai-star" aria-hidden="true"></i><i class="ai ai-star" aria-hidden="true"></i><i class="ai ai-star" aria-hidden="true"></i></span>
+          <span><strong>4.9</strong> · 37 avaliações de clientes</span>
+        </p>
+
+        <p class="produto-descricao">Cadernos para combinar fotos, textos e pequenos detalhes, criando um diário único das suas memórias. Perfeito para viagens, primeiro ano do bebê, casamentos ou o dia a dia.</p>
+
+        <div class="produto-preco">
+          <div class="produto-preco-linha">
+            <strong class="produto-preco-atual" id="modal-display-price">R$ 50,00</strong>
+            <s class="produto-preco-original" id="modal-display-original">R$ 62,00</s>
+            <span class="produto-desconto" id="modal-display-discount">19% OFF</span>
+          </div>
+          <p class="produto-preco-unidade" id="modal-unit-price" hidden></p>
+          
+        </div>
+
+        <div class="produto-quantidade">
+          <span class="produto-rotulo">Quantidade</span>
+          <div class="produto-quantidade-linha">
+            <div class="produto-qtd">
+              <button type="button" id="btn-qty-minus" aria-label="Diminuir quantidade">−</button>
+              <input type="text" id="input-product-qty" value="1 journal" readonly aria-label="Quantidade">
+              <button type="button" id="btn-qty-plus" aria-label="Aumentar quantidade">+</button>
+            </div>
+            <p class="produto-kit"><i class="ai ai-image" aria-hidden="true"></i> Acompanha kit de cartelas e adesivos</p>
+          </div>
+        </div>
+
+        <div class="produto-acoes">
+          <button type="button" class="btn btn-primary" id="btn-modal-add-cart">
+            <i class="ai ai-cart" aria-hidden="true"></i> Adicionar ao carrinho
+          </button>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa" id="btn-modal-buy-wpp">
+            <i class="ai ai-whatsapp-fill" aria-hidden="true"></i> Comprar no WhatsApp
+          </a>
+        </div>
+
+        
+        <ul class="produto-selos">
+          <li><span class="highlight-icon"><i class="ai ai-sparkles" aria-hidden="true"></i></span><span>Papel pólen sem ácido</span></li><li><span class="highlight-icon"><i class="ai ai-shield" aria-hidden="true"></i></span><span>Kit adesivos inclusos</span></li><li><span class="highlight-icon"><i class="ai ai-sun" aria-hidden="true"></i></span><span>Guarda suas anotações</span></li>
+        </ul>
+      </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="destaques-produto" aria-label="Diferenciais do ateliê">
+      <div class="container">
+        <div class="destaques-produto-grid">
+          <div class="destaque-produto">
+            <div class="destaque-produto-icone"><i class="ai ai-truck" aria-hidden="true"></i></div>
+            <div class="destaque-produto-texto">
+              <h4>Envio para todo o Brasil</h4>
+              <p>Com carinho e segurança</p>
+            </div>
+          </div>
+          <div class="destaque-produto">
+            <div class="destaque-produto-icone"><i class="ai ai-credit-card" aria-hidden="true"></i></div>
+            <div class="destaque-produto-texto">
+              <h4>Pagamento seguro</h4>
+              <p>Opções confirmadas via WhatsApp</p>
+            </div>
+          </div>
+          <div class="destaque-produto">
+            <div class="destaque-produto-icone"><i class="ai ai-headphone" aria-hidden="true"></i></div>
+            <div class="destaque-produto-texto">
+              <h4>Atendimento personalizado</h4>
+              <p>Alinhamos cada detalhe com você</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-py" style="background: var(--bg-card); border-top: 1px solid var(--border-color);" aria-label="Produtos associados">
+      <div class="container">
+
+        <div class="products-header">
+          <p class="tag-pill tag-pill--blue"><i class="ai ai-image" aria-hidden="true"></i> Combina com</p>
+          <h2 class="section-title" style="margin-top: 12px;">
+            Produtos <span class="accent-text">associados</span>
+          </h2>
+          <p class="section-subtitle" style="margin: 0 auto;">
+            Outras peças do ateliê que combinam com a sua escolha.
+          </p>
+        </div>
+
+        <div class="products-grid" aria-label="Produtos associados">
+
+    <a class="product-card reveal" data-id="foto-imas" href="produtos/foto-imas" aria-label="Ver detalhes de Foto Ímãs de Geladeira">
+      <div class="product-card-img">
+        <img src="assets/produtos/produto-fotoimas.webp" alt="Foto Ímãs de Geladeira" loading="lazy"><img class="product-card-img-alt" src="assets/produtos/produto-fotoimas2.webp" alt="" loading="lazy" aria-hidden="true">
+      </div>
+      <div class="product-card-body">
+        <p class="product-card-cat">imas</p>
+        <h3 class="product-card-name">Foto Ímãs de Geladeira</h3>
+        <p class="product-card-desc">Ímãs fotográficos para decorar geladeiras, murais e painéis magnéticos.</p>
+        <div class="product-card-footer">
+          <div class="product-price">
+            <span>Kits a partir de</span>
+            <strong>R$ 30,00</strong>
+          </div>
+          <span class="product-card-btn">
+            Ver mais <i class="ai ai-arrow-right" aria-hidden="true"></i>
+          </span>
+        </div>
+      </div>
+    </a>
+
+    <a class="product-card reveal" data-id="revelacao-fotos" href="produtos/revelacao-fotos" aria-label="Ver detalhes de Revelação de Fotos Polaroid">
+      <div class="product-card-img">
+        <img src="assets/produtos/produto-revelacao-polaroids.webp" alt="Revelação de Fotos Polaroid" loading="lazy"><img class="product-card-img-alt" src="assets/produtos/produto-revelacao-polaroids2.webp" alt="" loading="lazy" aria-hidden="true">
+      </div>
+      <div class="product-card-body">
+        <p class="product-card-cat">revelacao</p>
+        <h3 class="product-card-name">Revelação de Fotos Polaroid</h3>
+        <p class="product-card-desc">Fotos que não desbotam, reveladas em laboratório profissional.</p>
+        <div class="product-card-footer">
+          <div class="product-price">
+            <span>Kits a partir de</span>
+            <strong>R$ 25,00</strong>
+          </div>
+          <span class="product-card-btn">
+            Ver mais <i class="ai ai-arrow-right" aria-hidden="true"></i>
+          </span>
+        </div>
+      </div>
+    </a>
+
+    <a class="product-card reveal" data-id="quadros-decorativos" href="produtos/quadros-decorativos" aria-label="Ver detalhes de Quadros Decorativos Fine Art">
+      <div class="product-card-img">
+        <img src="assets/produtos/produto-quadros-decorativos.webp" alt="Quadros Decorativos Fine Art" loading="lazy"><img class="product-card-img-alt" src="assets/produtos/produto-quadros-decorativos2.webp" alt="" loading="lazy" aria-hidden="true">
+      </div>
+      <div class="product-card-body">
+        <p class="product-card-cat">quadros</p>
+        <h3 class="product-card-name">Quadros Decorativos Fine Art</h3>
+        <p class="product-card-desc">Quadros personalizados para transformar fotografias em decoração afetiva.</p>
+        <div class="product-card-footer">
+          <div class="product-price">
+            <span>Kits a partir de</span>
+            <strong>R$ 50,00</strong>
+          </div>
+          <span class="product-card-btn">
+            Ver mais <i class="ai ai-arrow-right" aria-hidden="true"></i>
+          </span>
+        </div>
+      </div>
+    </a>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer" aria-label="Rodapé">
+    <div class="container container-two">
+      <div class="footer-grid">
+
+        <div>
+          <a href="./" class="footer-brand-logo" aria-label="Ateliê Memoriarte — Início"><img src="logo-horizontal.svg" alt="Ateliê Memoriarte" width="705" height="83" loading="lazy"></a>
+          <p class="footer-brand-desc">
+            Transformamos fotografias e arquivos digitais em objetos que você pode tocar, sentir e reviver.
+            Produzido com cuidado e carinho em Belo Horizonte - MG.
+          </p>
+          <div class="footer-social" aria-label="Redes sociais do ateliê">
+            <a href="https://www.instagram.com/memoriarte.design/" target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="Instagram"><i class="ai ai-instagram-fill"></i></a>
+            <a href="https://www.facebook.com/profile.php?id=61590184095904" target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="Facebook"><i class="ai ai-facebook-fill"></i></a>
+            <a href="https://www.tiktok.com/@memoriarte.design" target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="TikTok"><i class="ai ai-tiktok-fill"></i></a>
+            <a href="#" class="social-icon" aria-label="Pinterest"><i class="ai ai-pinterest-fill"></i></a>
+            <a href="https://wa.me/553173167771" class="social-icon" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer"><i class="ai ai-whatsapp-fill"></i></a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Coleções</h4>
+          <ul>
+            <li><a href="produtos/revelacao-fotos">Revelação de Fotos</a></li>
+            <li><a href="produtos/foto-imas">Foto Ímãs</a></li>
+            <li><a href="produtos/imas-3d">Ímãs Decorativos</a></li>
+            <li><a href="produtos/tirinhas-de-fotos">Tirinhas de Fotos</a></li>
+            <li><a href="produtos/chaveiros-decorativos">Chaveiros</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>O Ateliê</h4>
+          <ul>
+            <li><a href="sobre">Quem somos</a></li>
+            <li><a href="blog">Blog & Artigos</a></li>
+            <li><a href="arquivos">Arquivos gratuitos</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Atendimento</h4>
+          <ul>
+            <li><a href="https://wa.me/553173167771" target="_blank" rel="noopener noreferrer"><i class="ai ai-whatsapp-fill"></i> Fale no WhatsApp</a></li>
+            <li><a href="produtos">Catálogo Completo</a></li>
+            <li><a href="https://shopee.com.br/shop/1377332249" target="_blank" rel="noopener noreferrer">Loja na Shopee</a></li>
+            <li><a href="#">Prazos e Entregas</a></li>
+            <li><a href="#">Garantia e Cuidados</a></li>
+            <li><a href="mailto:memoriarte.design@gmail.com"><i class="ai ai-envelope"></i> memoriarte.design@gmail.com</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2026 Ateliê Memoriarte. Todos os direitos reservados.</p>
+        <p>Desacelere. Respire. Relembre. ♡</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Botão flutuante do WhatsApp (click to chat) em todas as páginas; o JS atualiza o link com os itens do carrinho -->
+  <a href="https://wa.me/553173167771?text=Ol%C3%A1!%20Gostaria%20de%20falar%20com%20a%20Memoriarte%20Ateli%C3%AA%20e%20Design." class="wa-float header-wa-link" id="btn-float-wa"
+     target="_blank" rel="noopener noreferrer" aria-label="Falar com o ateliê no WhatsApp">
+    <i class="ai ai-whatsapp-fill" aria-hidden="true"></i>
+  </a>
+
+
+
+</body>
+</html>

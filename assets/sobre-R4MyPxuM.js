@@ -1,0 +1,1 @@
+import{i,a,b as t,c as s,u as e,d as r,e as n,f as o,g as m}from"./produtos-D6WrZcZl.js";import{i as d}from"./avaliacoes-CY7gT879.js";import{i as p}from"./faq-XUZwRihx.js";i();a();t();s();e();r();n();d();p();requestAnimationFrame(()=>o());m();
